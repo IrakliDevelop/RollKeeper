@@ -570,6 +570,8 @@ describe('DmDashboardPage — deleting a campaign', () => {
     );
     expect(globalThis.fetch).toHaveBeenCalledWith('/api/campaign/ALPHA', {
       method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dmId: 'dm-local' }),
     });
   });
 });
