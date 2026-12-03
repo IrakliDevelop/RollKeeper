@@ -14,6 +14,8 @@ import {
   LaserTool,
   PingTool,
   AutoSave,
+  createRenderHooks,
+  exportImage,
   type CameraAnimator,
   type CameraView,
   type ElementActivationEvent,
@@ -23,7 +25,12 @@ import {
   type Viewport,
 } from '@fieldnotes/core';
 import type { PathTool } from '@fieldnotes/vtt';
-import { FogTool, MeasureTool, TemplateTool } from '@fieldnotes/vtt';
+import {
+  FogRenderer,
+  FogTool,
+  MeasureTool,
+  TemplateTool,
+} from '@fieldnotes/vtt';
 import type { FieldNotesCanvasRef } from '@fieldnotes/react';
 import { useLocationStore } from '@/store/locationStore';
 import type { FogAppearance } from '@/types/battlemap';
@@ -35,6 +42,7 @@ import {
 } from '@/lib/battlemapSync';
 import { openTvDisplay } from '@/lib/openTvDisplay';
 import { uploadAsset } from '@/utils/uploadAsset';
+import { uploadCanvasImage } from './canvasAssets';
 import { useShareWithPlayers } from './useShareWithPlayers';
 import {
   ensureCanonicalLayers,
@@ -155,21 +163,6 @@ function proxyUrl(url: string): string {
     return `/api/assets/proxy?url=${encodeURIComponent(url)}`;
   }
   return url;
-}
-
-/** Upload to S3 via /api/assets/upload; base64 data-URL fallback when S3 is
- *  not configured. Returns the canonical (non-proxied) src to store. */
-async function uploadCanvasImage(file: File): Promise<string> {
-  try {
-    return await uploadAsset(file, `canvas-${Date.now()}`);
-  } catch {
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
 }
 
 export interface DmLocationEditorState {
@@ -1697,7 +1690,7 @@ export function useDmLocationEditor(
 
       let blob: Blob | null = null;
       try {
-        blob = await vp.exportImage({
+        blob = await exportImage(vp, {
           scale: 2,
           scaleMode: 'fit',
           maxDimension: 4096,
@@ -1705,12 +1698,19 @@ export function useDmLocationEditor(
           format: 'jpeg',
           quality: 0.85,
           filter: (el: { id: string }) => !currentDmOnly[el.id],
-          ...(fogEnabled
+          // The live fog plugin's export hook paints the viewport's current
+          // mode (the DM's editor preview). Start from an empty hook surface
+          // and paint the fog explicitly as players see it, with the applied
+          // player style — the same approach as `exportBattleMap`.
+          renderHooks: createRenderHooks(),
+          // Players get the same snapshot whichever app theme the DM has on.
+          theme: 'light',
+          ...(fogState
             ? {
-                fog: {
-                  state: fogState,
-                  mode: 'player' as const,
-                  style: resolvePlayerFogStyle(location.fogAppearance),
+                afterElements: (ctx: CanvasRenderingContext2D) => {
+                  new FogRenderer({
+                    playerStyle: resolvePlayerFogStyle(location.fogAppearance),
+                  }).renderForExport(ctx, fogState, 'player');
                 },
               }
             : {}),

@@ -29,6 +29,12 @@ export interface StartRelayOptions {
   /** Cross-instance ephemeral and durable-operation fan-out. */
   fanout?: HubFanout;
   /**
+   * Browser origins allowed to open a socket (env `RELAY_ALLOWED_ORIGINS`,
+   * comma-separated); any other `Origin` gets HTTP 403. Unset or empty admits
+   * every origin, and requests without an `Origin` header always pass.
+   */
+  allowedOrigins?: readonly string[];
+  /**
    * Hub presence throttle window in ms. Test-only seam: production
    * (`main()`) never sets it, so the sync-server default applies.
    */
@@ -100,13 +106,15 @@ export async function startRelay(
     createFogServerPlugin({
       authorize: policies.authorizeFog,
       // Only authenticated RollKeeper battle-map roles receive fog state.
-      // Scene bytes remain independently filtered by `canRead` below.
+      // Scene bytes remain independently filtered by `canRead` below. vtt
+      // 0.19 requires the snapshot and live-op filters as a pair, so a live
+      // fog op can never reach a viewer the snapshot filter refuses.
       filterSnapshot: (snapshot, viewer) =>
-        viewer.role === 'dm' ||
-        viewer.role === 'player' ||
-        viewer.role === 'display'
-          ? snapshot
-          : null,
+        policies.canReadFog(viewer) ? snapshot : null,
+      filterOp: (op, viewer) => (policies.canReadFog(viewer) ? op : null),
+      // Elements fully under fog are withheld per viewer (vtt 0.20). Every
+      // relay instance behind the fan-out bus must run sync-server 0.33+.
+      seesUnderFog: policies.seesUnderFog,
     }),
     createBufferedElementLocalityPlugin(),
   ];
@@ -134,7 +142,10 @@ export async function startRelay(
   });
   const { hub, wss, close } = createSyncServer({
     server,
-    ...policies,
+    authorizeLayer: policies.authorizeLayer,
+    canRead: policies.canRead,
+    canReadLayer: policies.canReadLayer,
+    resolvePresenceAudience: policies.resolvePresenceAudience,
     authorize: authorizeMovement,
     resolveAudience: ({ element }) =>
       getMovementVisibility(element) === 'dm' ? 'dm' : element.audience,
@@ -142,6 +153,9 @@ export async function startRelay(
     plugins,
     backend,
     ...(opts.fanout ? { fanout: opts.fanout } : {}),
+    ...(opts.allowedOrigins?.length
+      ? { allowedOrigins: opts.allowedOrigins }
+      : {}),
     ...(opts.presenceThrottleMs !== undefined
       ? { presenceThrottleMs: opts.presenceThrottleMs }
       : {}),
@@ -195,6 +209,14 @@ export async function startRelay(
   };
 }
 
+/** Parses the comma-separated `RELAY_ALLOWED_ORIGINS` value. */
+export function parseAllowedOrigins(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(origin => origin.length > 0);
+}
+
 async function main(): Promise<void> {
   const secret = process.env.BATTLEMAP_RELAY_SECRET;
   if (!secret) {
@@ -243,6 +265,7 @@ async function main(): Promise<void> {
     backend,
     fanout: fanout ? new EphemeralHubFanout(fanout) : undefined,
     gateLog: process.env.RELAY_GATE_LOG === '1',
+    allowedOrigins: parseAllowedOrigins(process.env.RELAY_ALLOWED_ORIGINS),
   });
   console.log(`[relay] listening on :${port}`);
 

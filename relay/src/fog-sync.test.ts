@@ -378,8 +378,10 @@ describe('fog-of-war sync (real relay)', () => {
       op: {
         kind: 'upsert',
         element: {
+          // Outside the fog bounds set below, so the under-fog gate never
+          // withholds it: this test is about the audience filter alone.
           ...createShape({
-            position: { x: 50, y: 50 },
+            position: { x: 1000, y: 1000 },
             size: { w: 10, h: 10 },
           }),
           id: 'public-marker',
@@ -421,6 +423,101 @@ describe('fog-of-war sync (real relay)', () => {
 
     dm.ws.close();
     player.ws.close();
+  }, 10_000);
+
+  it('withholds elements fully under fog from players and the display until the fog is revealed', async () => {
+    const room = nextRoom();
+    const dm = connect('dm', 'dm-1', port, room);
+    const player = connect('player', 'char1', port, room);
+    const display = connect('display', 'tv-1', port, room);
+    await Promise.all([dm.opened, player.opened, display.opened]);
+    await admit(dm, player, display);
+
+    const bounds = { x: 0, y: 0, w: 512, h: 512 };
+    send(
+      dm.ws,
+      fogMeta('dm-1', 1, makeDef('covered', 'gen-gate-1', bounds, 64))
+    );
+    await player.waitFor(m => m.op.kind === 'fog-meta' && m.from !== 'hub');
+
+    const shape = (
+      id: string,
+      x: number,
+      extra: Record<string, unknown> = {}
+    ) => ({
+      from: 'dm-1',
+      op: {
+        kind: 'upsert',
+        element: {
+          ...createShape({ position: { x, y: 50 }, size: { w: 10, h: 10 } }),
+          id,
+          ...extra,
+        },
+      },
+    });
+    send(dm.ws, shape('ambush', 50));
+    // The player's own character token, placed by the DM on their behalf.
+    send(
+      dm.ws,
+      shape('own-token', 100, { tokenKind: 'player', characterId: 'char1' })
+    );
+    send(dm.ws, shape('in-the-open', 1000));
+
+    const ids = (elements: unknown) =>
+      (elements as Array<{ id: string }>).map(e => e.id).sort();
+    const liveIds = (peer: ReturnType<typeof connect>) =>
+      peer.messages
+        .filter(m => m.op.kind === 'upsert')
+        .map(m => (m.op.element as { id: string }).id);
+    const upsertOf = (id: string) => (m: Envelope) =>
+      m.op.kind === 'upsert' && (m.op.element as { id: string }).id === id;
+
+    // `in-the-open` was sent last, so its arrival means the two fogged
+    // upserts before it were already routed.
+    await player.waitFor(upsertOf('in-the-open'));
+    await display.waitFor(upsertOf('in-the-open'));
+    expect(liveIds(player)).toContain('own-token');
+    expect(liveIds(player)).not.toContain('ambush');
+    expect(liveIds(display)).not.toContain('ambush');
+    expect(liveIds(display)).not.toContain('own-token');
+
+    send(player.ws, { from: 'char1', op: { kind: 'request-snapshot' } });
+    const playerSnapshot = await player.waitFor(
+      m => m.op.kind === 'snapshot' && m.op.to === 'char1'
+    );
+    expect(ids(playerSnapshot.op.elements)).toEqual([
+      'in-the-open',
+      'own-token',
+    ]);
+
+    send(display.ws, { from: 'tv-1', op: { kind: 'request-snapshot' } });
+    const displaySnapshot = await display.waitFor(
+      m => m.op.kind === 'snapshot' && m.op.to === 'tv-1'
+    );
+    expect(ids(displaySnapshot.op.elements)).toEqual(['in-the-open']);
+
+    send(dm.ws, { from: 'dm-1', op: { kind: 'request-snapshot' } });
+    const dmSnapshot = await dm.waitFor(
+      m => m.op.kind === 'snapshot' && m.op.to === 'dm-1'
+    );
+    expect(ids(dmSnapshot.op.elements)).toEqual([
+      'ambush',
+      'in-the-open',
+      'own-token',
+    ]);
+
+    // Revealing the fog delivers what it was hiding, live.
+    send(
+      dm.ws,
+      fogMeta('dm-1', 2, makeDef('revealed', 'gen-gate-2', bounds, 64))
+    );
+    await player.waitFor(upsertOf('ambush'));
+    await display.waitFor(upsertOf('ambush'));
+    await display.waitFor(upsertOf('own-token'));
+
+    dm.ws.close();
+    player.ws.close();
+    display.ws.close();
   }, 10_000);
 
   it('fog state survives DM disconnect and reconnect', async () => {

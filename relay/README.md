@@ -13,6 +13,7 @@ Auth = short-lived HMAC tokens minted by the Next.js app (`/api/campaign/[code]/
 | `REDIS_URL` | no | Upstash TCP URL; enables buffered persistence and cross-instance ephemeral presence/poke fan-out |
 | `FLUSH_INTERVAL_MS` | no | default 3000 |
 | `ROOM_TTL_SECONDS` | no | default 172800 (2 days) |
+| `RELAY_ALLOWED_ORIGINS` | no | comma-separated browser origins allowed to connect (e.g. `https://rollkeeper.app`); any other `Origin` gets HTTP 403. Unset admits every origin |
 | `RELAY_GATE_LOG` | no | `1` logs admitted identities and presence kinds + field names — manual verification only, never in production |
 
 When Redis is enabled, the relay opens one backend connection plus dedicated publish and subscribe

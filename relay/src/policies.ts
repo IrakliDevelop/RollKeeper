@@ -3,12 +3,16 @@ import type {
   Authorize,
   AuthorizeLayer,
   CanRead,
+  CanReadLayer,
   OwnedElement,
+  ResolvePresenceAudience,
 } from '@fieldnotes/sync-server';
 import type { FogAuthorizationContext } from '@fieldnotes/vtt/server';
 import { verifyBattleMapToken } from './token.js';
 
 export const DM_AUDIENCE = 'dm';
+/** Mirrors `PLAYER_TOKEN_KIND` in the app's `PlayerTokenTool.ts`. */
+export const PLAYER_TOKEN_KIND = 'player';
 
 /**
  * The whole security model of the live battle map lives in these hooks.
@@ -22,6 +26,13 @@ export function makePolicies(secret: string): {
   authorizeFog: (context: FogAuthorizationContext) => boolean;
   authorizeLayer: AuthorizeLayer;
   canRead: CanRead;
+  canReadFog: (viewer: { role?: string }) => boolean;
+  canReadLayer: CanReadLayer;
+  seesUnderFog: (
+    viewer: { role?: string; userId?: string },
+    element: { ownerId?: unknown; tokenKind?: unknown; characterId?: unknown }
+  ) => boolean;
+  resolvePresenceAudience: ResolvePresenceAudience;
 } {
   const authenticate: Authenticate = ({ req, room }) => {
     const url = new URL(req.url ?? '', 'http://relay');
@@ -71,8 +82,53 @@ export function makePolicies(secret: string): {
     return userId !== undefined && layerId === `player-${userId}`;
   };
 
+  // sync-server 0.31 checks presence against `canRead` and requires these two
+  // hooks next to it. Presence (cursors, laser, ping, measure, movement
+  // previews, camera focus) stays room-visible: it resolves to no audience,
+  // which `canRead` admits for every role.
+  const resolvePresenceAudience: ResolvePresenceAudience = () => undefined;
+
+  // Layer definitions are presentation-only (never element bytes), so every
+  // room member receives all of them.
+  const canReadLayer: CanReadLayer = () => true;
+
   const authorizeFog = ({ role, userId }: FogAuthorizationContext) =>
     role === 'dm' && typeof userId === 'string' && userId.length > 0;
 
-  return { authenticate, authorize, authorizeFog, authorizeLayer, canRead };
+  // Only authenticated RollKeeper battle-map roles receive fog state, in the
+  // snapshot and in live fog ops alike.
+  const canReadFog = ({ role }: { role?: string }) =>
+    role === 'dm' || role === 'player' || role === 'display';
+
+  // The relay withholds an element that lies fully under fog (vtt 0.20) unless
+  // this returns true. The DM sees everything. A player still receives what
+  // is theirs — elements they created, and their own character's token even
+  // when the DM placed it — so their token never vanishes from their own map.
+  // Everyone else's elements, and everything for the display, arrive only
+  // once the fog over them is revealed.
+  const seesUnderFog = (
+    viewer: { role?: string; userId?: string },
+    element: { ownerId?: unknown; tokenKind?: unknown; characterId?: unknown }
+  ): boolean => {
+    if (viewer.role === 'dm') return true;
+    if (viewer.role !== 'player') return false;
+    const { userId } = viewer;
+    if (typeof userId !== 'string' || userId.length === 0) return false;
+    if (element.ownerId === userId) return true;
+    return (
+      element.tokenKind === PLAYER_TOKEN_KIND && element.characterId === userId
+    );
+  };
+
+  return {
+    authenticate,
+    authorize,
+    authorizeFog,
+    authorizeLayer,
+    canRead,
+    canReadFog,
+    canReadLayer,
+    seesUnderFog,
+    resolvePresenceAudience,
+  };
 }

@@ -117,9 +117,6 @@ function makeStubViewport() {
     transaction: <T>(operation: () => T): T => operation(),
     loadJSON: vi.fn(),
     exportJSON: vi.fn(() => '{}'),
-    exportImage: vi.fn(async () => {
-      throw new Error('exportImage unavailable in jsdom');
-    }),
     addImage: vi.fn(),
     removeGrid: vi.fn(),
     addGrid: vi.fn(),

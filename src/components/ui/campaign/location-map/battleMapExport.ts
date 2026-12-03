@@ -1,4 +1,9 @@
-import { createRenderHooks, type ExportImageOptions } from '@fieldnotes/core';
+import {
+  createRenderHooks,
+  exportImage,
+  type ExportImageOptions,
+  type Viewport,
+} from '@fieldnotes/core';
 import { FogRenderer, type FogStateV1, type FogStyle } from '@fieldnotes/vtt';
 
 import { createStandaloneMarkerRegistry } from './markerPainter';
@@ -26,6 +31,21 @@ export interface BattleMapExportResult {
 export interface ExportCapableViewport {
   exportImage(options: ExportImageOptions): Promise<Blob | null>;
   getVisibleRect(): { x: number; y: number; w: number; h: number };
+}
+
+/**
+ * Adapts a live viewport to the export seam. Core 0.111 moved export off
+ * `Viewport` into the standalone `exportImage(viewport, options)`, which
+ * still completes the options with the viewport's registry and theme.
+ */
+export function toExportViewport(
+  viewport: Viewport | null
+): ExportCapableViewport | null {
+  if (!viewport) return null;
+  return {
+    exportImage: options => exportImage(viewport, options),
+    getVisibleRect: () => viewport.getVisibleRect(),
+  };
 }
 
 const JPEG_QUALITY = 0.85;
@@ -60,6 +80,9 @@ export async function exportBattleMap(
     scaleMode: 'fit',
     padding: 0,
     format: req.format,
+    // The file is the same whichever app theme the exporter has on: a
+    // viewport export would otherwise follow the board's dark theme.
+    theme: 'light',
     // The live fog plugin exports its current editor/player mode. RollKeeper
     // chooses the audience independently below, so start with an empty hook
     // surface and add only the requested player fog renderer.

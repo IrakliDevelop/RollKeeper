@@ -5,6 +5,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { FieldNotesCanvas, ViewportContext } from '@fieldnotes/react';
 import { BattleMapMinimap } from '@/components/ui/campaign/location-map/BattleMapMinimap';
 import { BattleMapExportControl } from '@/components/ui/campaign/location-map/BattleMapExportControl';
+import { toExportViewport } from '@/components/ui/campaign/location-map/battleMapExport';
+import { canvasAssetResolver } from '@/components/ui/campaign/location-map/canvasAssets';
+import { useBoardTheme } from '@/components/ui/campaign/location-map/useBoardTheme';
 import { BattleMapViewsControl } from '@/components/ui/campaign/location-map/BattleMapViewsControl';
 import { PresenceControl } from '@/components/ui/campaign/location-map/PresenceControl';
 import MarkerDetailPanel from '@/components/ui/campaign/location-map/MarkerDetailPanel';
@@ -39,6 +42,7 @@ export type { DmBattleMapCanvasProps };
  * init/persistence/connection wiring.
  */
 export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
+  const boardTheme = useBoardTheme();
   const {
     children,
     sessionControls,
@@ -156,11 +160,13 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
         <FieldNotesCanvas
           tools={tools}
           defaultTool="hand"
+          theme={boardTheme}
           onReady={handleReady}
           className="h-full w-full"
           snapToGrid
           options={{
             plugins: [fogPlugin],
+            assets: canvasAssetResolver,
             requiredCapabilities: ['vtt:fog'],
           }}
         />
@@ -197,7 +203,7 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
             fogPresetControls={fogPresetControls}
             exportControl={
               <BattleMapExportControl
-                getViewport={() => viewport}
+                getViewport={() => toExportViewport(viewport)}
                 name={battleMap?.name ?? 'battle-map'}
                 mapImageSize={battleMap?.mapImageSize}
                 getDmOnlyElements={() =>

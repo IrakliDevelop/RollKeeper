@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { exportSvg } from '@fieldnotes/core';
 import type { ShapeKind, AlignEdge, ArrowStrokeStyle } from '@fieldnotes/core';
 import type {
   ArrowToolOptions,
@@ -394,7 +395,7 @@ export function FieldNotesDemoToolbar({
 
   const handleExportSvg = async () => {
     try {
-      const svg = await viewport.exportSVG({ padding: 24 });
+      const svg = await exportSvg(viewport, { padding: 24 });
       const blob = new Blob([svg], { type: 'image/svg+xml' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

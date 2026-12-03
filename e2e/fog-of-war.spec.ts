@@ -104,8 +104,8 @@ test('DM opts in, authors fog, previews players, and reloads persisted fog', asy
     .click();
 
   const options = page.getByRole('group', { name: 'Fog of war options' });
-  await expect(options).toContainText('visually covers the map');
-  await expect(options).toContainText('does not remove the map image');
+  await expect(options).toContainText('fully under fog');
+  await expect(options).toContainText('partly revealed is sent');
   const fogAppearance = options.getByRole('combobox', {
     name: 'Fog appearance',
   });

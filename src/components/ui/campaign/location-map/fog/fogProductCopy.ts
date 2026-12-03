@@ -1,5 +1,5 @@
 export const FOG_SECURITY_EXPLANATION =
-  'Fog visually covers the map for players. It does not remove the map image from their device. Use DM-only for notes, tokens, and markers that must not be sent.';
+  'Players are not sent anything fully under fog, including the map image while all of it is covered. Anything partly revealed is sent.';
 
 export const FOG_ENABLE_TITLE = 'Enable fog of war';
 export const FOG_ENABLE_DESCRIPTION =

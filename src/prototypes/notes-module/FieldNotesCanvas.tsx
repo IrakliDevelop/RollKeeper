@@ -15,12 +15,13 @@ import {
   LaserTool,
   AutoSave,
   IndexedDBAdapter,
+  minimapFeature,
   type Tool,
   type Viewport,
 } from '@fieldnotes/core';
 import {
   FieldNotesCanvas as Canvas,
-  CanvasElement,
+  HostElement,
   ViewportContext,
   type FieldNotesCanvasRef,
 } from '@fieldnotes/react';
@@ -264,7 +265,7 @@ function NoteCardOnCanvas({ note, onView, onEdit }: NoteCardOnCanvasProps) {
   );
 }
 
-// ─── Placed note (tracked so CanvasElement can render it) ───
+// ─── Placed note (tracked so HostElement can render it) ───
 
 interface PlacedNote {
   id: string;
@@ -714,7 +715,7 @@ export default function FieldNotesCanvasPage({
                 dotRadius: 1,
               },
               camera: { minZoom: 0.1, maxZoom: 5 },
-              minimap: true,
+              plugins: [minimapFeature()],
               contextMenu: true,
             }}
             onReady={handleReady}
@@ -726,7 +727,7 @@ export default function FieldNotesCanvasPage({
               const note = getNoteById(placed.noteId);
               if (!note) return null;
               return (
-                <CanvasElement
+                <HostElement
                   key={placed.id}
                   position={placed.position}
                   size={{ w: 280, h: 240 }}
@@ -736,7 +737,7 @@ export default function FieldNotesCanvasPage({
                     onView={setViewingNote}
                     onEdit={n => setEditingNote({ ...n })}
                   />
-                </CanvasElement>
+                </HostElement>
               );
             })}
           </Canvas>
