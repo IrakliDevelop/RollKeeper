@@ -63,4 +63,44 @@ describe('GET /api/assets/proxy', () => {
     expect(response.status).toBe(403);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  async function proxyWithContentType(contentType: string) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response('<svg onload="alert(1)"/>', {
+          headers: { 'content-type': contentType },
+        })
+      )
+    );
+    const assetUrl =
+      'https://rollkeeper-test.s3.us-west-2.amazonaws.com/notes-assets/a.svg';
+    return GET(
+      new NextRequest(
+        `http://localhost/api/assets/proxy?url=${encodeURIComponent(assetUrl)}`
+      )
+    );
+  }
+
+  it('serves an SVG as an inert document', async () => {
+    const response = await proxyWithContentType('image/svg+xml');
+
+    expect(response.headers.get('content-type')).toBe('image/svg+xml');
+    expect(response.headers.get('content-security-policy')).toContain(
+      'sandbox'
+    );
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
+  it('downgrades a non-media content type to a download', async () => {
+    const response = await proxyWithContentType('text/html; charset=utf-8');
+
+    expect(response.headers.get('content-type')).toBe(
+      'application/octet-stream'
+    );
+    expect(response.headers.get('content-disposition')).toBe('attachment');
+    expect(response.headers.get('content-security-policy')).toContain(
+      'sandbox'
+    );
+  });
 });

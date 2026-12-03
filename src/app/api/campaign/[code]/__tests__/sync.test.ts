@@ -4,6 +4,7 @@ import {
   getRedisStore,
   getRedisSet,
   seedRedis,
+  seedRedisSet,
 } from '@/test/mocks/redis';
 import {
   createNextRequest,
@@ -16,6 +17,7 @@ import { NextRequest } from 'next/server';
 describe('POST /api/campaign/[code]/sync', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis('campaign:ABC123', { dmId: 'dm-1', campaignName: 'Test' });
   });
 
   it('syncs player data and returns success', async () => {
@@ -48,7 +50,26 @@ describe('POST /api/campaign/[code]/sync', () => {
     expect(playerSet.has('player-1')).toBe(true);
   });
 
-  it('works even when campaign key is missing (resilient)', async () => {
+  it('still syncs when the campaign record expired but the roster survives', async () => {
+    resetRedis();
+    seedRedisSet('campaign:ABC123:players', ['__init__']);
+    const req = createNextRequest('/api/campaign/ABC123/sync', {
+      method: 'POST',
+      body: {
+        playerId: 'player-1',
+        characterData: createMockCharacterState(),
+      },
+    });
+
+    const res = await POST(
+      req as NextRequest,
+      createRouteParams({ code: 'ABC123' })
+    );
+
+    expect(res.status).toBe(200);
+  });
+
+  it('returns 404 and stores nothing for a code that was never a campaign', async () => {
     const req = createNextRequest('/api/campaign/MISSING/sync', {
       method: 'POST',
       body: {
@@ -61,10 +82,10 @@ describe('POST /api/campaign/[code]/sync', () => {
       req as NextRequest,
       createRouteParams({ code: 'MISSING' })
     );
-    expect(res.status).toBe(200);
 
-    const stored = getRedisStore().get('campaign:MISSING:player:player-1');
-    expect(stored).toBeDefined();
+    expect(res.status).toBe(404);
+    expect(getRedisStore().has('campaign:MISSING:player:player-1')).toBe(false);
+    expect(getRedisSet('campaign:MISSING:players').has('player-1')).toBe(false);
   });
 
   it('returns 400 when playerId is missing', async () => {

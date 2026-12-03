@@ -31,6 +31,7 @@ async function push(characterData: unknown) {
 describe('POST /api/campaign/[code]/sync — players poke', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis('campaign:ABC123', { dmId: 'dm-1', campaignName: 'Test' });
     vi.mocked(sendBattleMapPokeToLiveRooms).mockClear();
   });
 

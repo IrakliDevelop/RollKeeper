@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { deleteAvatarFromS3 } from '@/utils/s3Upload';
+import { S3_KEY_PREFIXES } from '@/utils/s3ObjectKey';
+import { deleteOwnedS3Object } from '@/utils/s3Upload';
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -10,7 +11,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'No URL provided' }, { status: 400 });
     }
 
-    await deleteAvatarFromS3(url);
+    const allowed = await deleteOwnedS3Object(url, S3_KEY_PREFIXES.npcPortrait);
+    if (!allowed) {
+      return NextResponse.json({ error: 'URL not allowed' }, { status: 400 });
+    }
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error('NPC portrait deletion error:', error);

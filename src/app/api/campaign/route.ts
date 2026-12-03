@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { rejectHybridGuestPrivilegeEscalation } from '@/lib/guestRouteResponses';
 import {
@@ -12,7 +14,7 @@ function generateCampaignCode(): string {
   const chars = 'ABCDEFGHIJKLMNPQRSTUVWXYZ0123456789';
   let code = '';
   for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += chars[randomInt(chars.length)];
   }
   return code;
 }

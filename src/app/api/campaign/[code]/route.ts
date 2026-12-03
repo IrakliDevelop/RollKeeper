@@ -17,10 +17,12 @@ import { authorizeHybridGuestRoute } from '@/lib/supabase/guestSessionServer';
 import { authorizeCampaignMembershipRoute } from '@/lib/supabase/campaignMembershipServer';
 import { validateCampaignMembershipMutation } from '@/lib/campaignMembershipSecurity';
 
+type CoreMutationAuthority = 'legacy' | 'account';
+
 async function authorizeCampaignCoreMutation(
   request: NextRequest,
   code: string
-): Promise<NextResponse | null> {
+): Promise<NextResponse | CoreMutationAuthority> {
   const membership = await authorizeCampaignMembershipRoute(code, true);
   if (membership.mode === 'denied') {
     return NextResponse.json(
@@ -28,7 +30,7 @@ async function authorizeCampaignCoreMutation(
       { status: membership.status }
     );
   }
-  if (membership.mode !== 'account') return null;
+  if (membership.mode !== 'account') return 'legacy';
   const security = validateCampaignMembershipMutation(request);
   if (!security.ok) {
     return NextResponse.json(
@@ -45,7 +47,14 @@ async function authorizeCampaignCoreMutation(
       { status: 403 }
     );
   }
-  return null;
+  return 'account';
+}
+
+async function readRequestDmId(request: NextRequest): Promise<string | null> {
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') return null;
+  const dmId = (body as { dmId?: unknown }).dmId;
+  return typeof dmId === 'string' && dmId.length > 0 ? dmId : null;
 }
 
 export async function GET(
@@ -81,15 +90,14 @@ export async function GET(
 
     await refreshCampaignTTL(redis, code);
 
+    // dmId is the DM's only credential in legacy mode, so it never leaves
+    // the server.
     return NextResponse.json({
       code,
-      campaign:
-        guest.mode === 'guest' || membership.mode === 'account'
-          ? {
-              campaignName: campaign.campaignName,
-              createdAt: campaign.createdAt,
-            }
-          : campaign,
+      campaign: {
+        campaignName: campaign.campaignName,
+        createdAt: campaign.createdAt,
+      },
     });
   } catch (error) {
     console.error('Error fetching campaign:', error);
@@ -108,8 +116,8 @@ export async function PUT(
   if (guestDenied) return guestDenied;
   try {
     const { code } = await params;
-    const membershipDenied = await authorizeCampaignCoreMutation(request, code);
-    if (membershipDenied) return membershipDenied;
+    const authority = await authorizeCampaignCoreMutation(request, code);
+    if (authority instanceof NextResponse) return authority;
     const body = await request.json();
     const { dmId, campaignName, createdAt } = body;
 
@@ -168,16 +176,28 @@ export async function DELETE(
   if (guestDenied) return guestDenied;
   try {
     const { code } = await params;
-    const membershipDenied = await authorizeCampaignCoreMutation(request, code);
-    if (membershipDenied) return membershipDenied;
+    const authority = await authorizeCampaignCoreMutation(request, code);
+    if (authority instanceof NextResponse) return authority;
     const redis = getRedis();
 
-    const exists = await redis.exists(campaignKey(code));
-    if (!exists) {
+    const existingRaw = await redis.get<string>(campaignKey(code));
+    if (!existingRaw) {
       return NextResponse.json(
         { error: 'Campaign not found' },
         { status: 404 }
       );
+    }
+
+    if (authority === 'legacy') {
+      const existing: CampaignData =
+        typeof existingRaw === 'string' ? JSON.parse(existingRaw) : existingRaw;
+      const dmId = await readRequestDmId(request);
+      if (!dmId || existing.dmId !== dmId) {
+        return NextResponse.json(
+          { error: 'dmId does not match campaign owner' },
+          { status: 403 }
+        );
+      }
     }
 
     const playerIds = await redis.smembers(campaignPlayersKey(code));
