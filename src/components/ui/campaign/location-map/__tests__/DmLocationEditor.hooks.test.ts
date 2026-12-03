@@ -6,8 +6,12 @@ import {
   createHtmlElement,
   createShape,
 } from '@fieldnotes/core';
-import { FogManager } from '@fieldnotes/vtt';
-import type { CanvasElement, Viewport } from '@fieldnotes/core';
+import { FogManager, FogRenderer } from '@fieldnotes/vtt';
+import type {
+  CanvasElement,
+  ExportImageOptions,
+  Viewport,
+} from '@fieldnotes/core';
 import type { FieldNotesCanvasRef } from '@fieldnotes/react';
 import { useDmLocationEditor } from '../DmLocationEditor.hooks';
 import { MARKER_HTML_TYPE, buildMarkerData } from '../markerData';
@@ -16,6 +20,14 @@ import { useLocationStore } from '@/store/locationStore';
 import type { LocationMap } from '@/types/location';
 
 const autoSaveClear = vi.hoisted(() => vi.fn(async () => {}));
+// jsdom has no canvas 2D context, so the real exportImage cannot run.
+// handleSyncToPlayers tolerates the throw (it falls through to the JSON
+// payload); individual tests override the result with mockResolvedValueOnce.
+const exportImageMock = vi.hoisted(() =>
+  vi.fn(async (): Promise<Blob | null> => {
+    throw new Error('exportImage unavailable in jsdom');
+  })
+);
 
 vi.mock('@/lib/fieldnotesVtt', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/fieldnotesVtt')>()),
@@ -38,6 +50,7 @@ vi.mock('@fieldnotes/core', async importOriginal => {
   const actual = await importOriginal<typeof import('@fieldnotes/core')>();
   return {
     ...actual,
+    exportImage: exportImageMock,
     AutoSave: class {
       start = vi.fn();
       stop = vi.fn();
@@ -111,13 +124,9 @@ function makeStubViewport() {
     },
     loadJSON: vi.fn(),
     exportJSON: vi.fn(() => '{}'),
-    // jsdom has no canvas 2D context, so the real exportImage cannot run.
-    // handleSyncToPlayers already tolerates this (it catches and falls
-    // through to the JSON payload), and the marker projection must be built
-    // from exportJSON regardless of whether a snapshot was produced.
-    exportImage: vi.fn(async () => {
-      throw new Error('exportImage unavailable in jsdom');
-    }),
+    // Export goes through core's standalone `exportImage` (mocked above):
+    // the marker projection must be built from exportJSON regardless of
+    // whether a snapshot was produced.
     addImage: vi.fn(),
     removeGrid: vi.fn(),
     addGrid: vi.fn(),
@@ -461,7 +470,7 @@ describe('useDmLocationEditor — handleSyncToPlayers marker projection', () => 
       base: 'covered',
       cellSize: 8,
     });
-    vi.spyOn(vp, 'exportImage').mockResolvedValue(
+    exportImageMock.mockResolvedValueOnce(
       new Blob(['masked'], { type: 'image/jpeg' })
     );
     const fetchMock = vi.fn(async (url: string) => {
@@ -501,9 +510,9 @@ describe('useDmLocationEditor — handleSyncToPlayers marker projection', () => 
       base: 'covered',
       cellSize: 8,
     });
-    const exportImageMock = vi
-      .spyOn(vp, 'exportImage')
-      .mockResolvedValue(new Blob(['masked'], { type: 'image/jpeg' }));
+    exportImageMock.mockResolvedValueOnce(
+      new Blob(['masked'], { type: 'image/jpeg' })
+    );
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }))
@@ -513,13 +522,30 @@ describe('useDmLocationEditor — handleSyncToPlayers marker projection', () => 
       await result.current.handleSyncToPlayers();
     });
 
-    expect(exportImageMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        fog: expect.objectContaining({
-          mode: 'player',
-          style: CLOUDY_PRESET.playerStyle,
-        }),
-      })
+    // The snapshot never relies on the live plugin's export hook (which
+    // paints the DM's editor preview): it starts from an empty hook surface
+    // and paints player fog itself, in the applied player style.
+    const [exportedViewport, options] = exportImageMock.mock
+      .calls[0] as unknown as [Viewport, ExportImageOptions];
+    expect(exportedViewport).toBe(vp);
+    expect(options).not.toHaveProperty('fog');
+    expect(options.renderHooks?.imageExport.has('afterElements')).toBe(false);
+    const renderForExport = vi
+      .spyOn(FogRenderer.prototype, 'renderForExport')
+      .mockImplementation(() => {});
+    const ctx = {} as CanvasRenderingContext2D;
+    options.afterElements?.(ctx, 100, 100);
+    expect(renderForExport).toHaveBeenCalledWith(
+      ctx,
+      vp.fog.getState(),
+      'player'
     );
+    const renderer = renderForExport.mock.contexts[0] as FogRenderer;
+    expect(renderer.getResolvedStyle('player')).toEqual(
+      new FogRenderer({
+        playerStyle: CLOUDY_PRESET.playerStyle,
+      }).getResolvedStyle('player')
+    );
+    renderForExport.mockRestore();
   });
 });

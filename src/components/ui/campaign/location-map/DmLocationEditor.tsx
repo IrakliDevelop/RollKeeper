@@ -9,6 +9,9 @@ import DmLocationToolOptions from './DmLocationToolOptions';
 import DmLocationLayersPanel from './DmLocationLayersPanel';
 import MarkerDetailPanel from './MarkerDetailPanel';
 import { BattleMapExportControl } from './BattleMapExportControl';
+import { toExportViewport } from './battleMapExport';
+import { canvasAssetResolver } from './canvasAssets';
+import { useBoardTheme } from './useBoardTheme';
 import { BattleMapViewsControl } from './BattleMapViewsControl';
 import { PresenceControl } from './PresenceControl';
 import { useDmLocationEditor } from './DmLocationEditor.hooks';
@@ -32,7 +35,11 @@ import {
   setViewportFogStyle,
 } from '@/lib/fieldnotesVtt';
 
+/** Background dot colour on the paper theme; dark boards use core's. */
+const LIGHT_BOARD_PATTERN = '#cbd5e1';
+
 export default function DmLocationEditor(props: DmLocationEditorProps) {
+  const boardTheme = useBoardTheme(LIGHT_BOARD_PATTERN);
   const linkEncounter = useBattleMapStore(s => s.linkEncounter);
   const unlinkEncounter = useBattleMapStore(s => s.unlinkEncounter);
   const { toasts, addToast, dismissToast } = useToast();
@@ -209,7 +216,7 @@ export default function DmLocationEditor(props: DmLocationEditorProps) {
               fogControls={fogControls}
               exportControl={
                 <BattleMapExportControl
-                  getViewport={getViewport}
+                  getViewport={() => toExportViewport(getViewport())}
                   name={props.location.name}
                   mapImageSize={props.location.mapImageSize}
                   getDmOnlyElements={getDmOnlyElements}
@@ -350,15 +357,16 @@ export default function DmLocationEditor(props: DmLocationEditorProps) {
                 ref={canvasRef}
                 tools={tools}
                 defaultTool="hand"
+                theme={boardTheme}
                 options={{
                   background: {
                     pattern: 'dots',
-                    color: '#cbd5e1',
                     spacing: 24,
                     dotRadius: 1,
                   },
                   camera: { minZoom: 0.1, maxZoom: 5 },
                   plugins: [fogPlugin],
+                  assets: canvasAssetResolver,
                   requiredCapabilities: ['vtt:fog'],
                 }}
                 onReady={handleReady}

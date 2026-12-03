@@ -43,6 +43,10 @@ import { MeasureTool } from '@fieldnotes/vtt';
 import { BattleMapMinimap } from './BattleMapMinimap';
 import { PlayerMapToolControls } from './PlayerMapToolControls';
 import { BattleMapExportControl } from './BattleMapExportControl';
+import { toExportViewport } from './battleMapExport';
+import { canvasAssetResolver } from './canvasAssets';
+import { useBoardTheme } from './useBoardTheme';
+import { fitPlayerCamera } from './playerCameraFit';
 import { PlayerHandTool } from './PlayerHandTool';
 import {
   createManagedBattleMapConnection,
@@ -383,6 +387,7 @@ export function PlayerBattleMapCanvas({
   onOpenOwnSheet,
   onOpenPartySheet,
 }: PlayerBattleMapCanvasProps) {
+  const boardTheme = useBoardTheme();
   const fogPlugin = useMemo(() => createRollKeeperFogPlugin(), []);
   const [publishedMarkers, setPublishedMarkers] =
     useState<PublicMarkerDetail[]>(suppliedMarkers);
@@ -779,7 +784,12 @@ export function PlayerBattleMapCanvas({
         setStatus(s);
         onStatusProp?.(s);
         if (s === 'live') {
-          requestAnimationFrame(() => vp.fitToContent(60));
+          requestAnimationFrame(() =>
+            fitPlayerCamera(
+              vp,
+              fogManager.getState()?.definition.bounds ?? null
+            )
+          );
           // Managed sendPresence drops while not live, so the attach-time
           // frame may be lost; announce on every live transition (first
           // connect AND reconnect) — the heartbeat self-heals otherwise.
@@ -911,10 +921,12 @@ export function PlayerBattleMapCanvas({
         <FieldNotesCanvas
           tools={tools}
           defaultTool="hand"
+          theme={boardTheme}
           onReady={handleReady}
           className="h-full w-full"
           options={{
             plugins: [fogPlugin],
+            assets: canvasAssetResolver,
             requiredCapabilities: ['vtt:fog'],
           }}
           snapToGrid
@@ -937,7 +949,7 @@ export function PlayerBattleMapCanvas({
               }}
               exportControl={
                 <BattleMapExportControl
-                  getViewport={() => viewport}
+                  getViewport={() => toExportViewport(viewport)}
                   name="battle-map"
                   getFogState={() => getViewportFogManager(viewport).getState()}
                   getFogStyle={() =>

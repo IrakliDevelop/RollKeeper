@@ -6,8 +6,16 @@ import { signBattleMapToken } from './token.js';
 
 const SECRET = 'test-secret';
 const ROOM = 'ABC123_bm-1';
-const { authenticate, authorize, authorizeLayer, canRead } =
-  makePolicies(SECRET);
+const {
+  authenticate,
+  authorize,
+  authorizeLayer,
+  canRead,
+  canReadFog,
+  canReadLayer,
+  resolvePresenceAudience,
+  seesUnderFog,
+} = makePolicies(SECRET);
 
 function req(url: string): { req: IncomingMessage; room: string } {
   return { req: { url } as IncomingMessage, room: ROOM };
@@ -325,5 +333,81 @@ describe('authorizeLayer', () => {
         op: upsertOp('player-undefined'),
       })
     ).toBe(false);
+  });
+});
+
+describe('read hooks required next to canRead (sync-server 0.31)', () => {
+  it('presence resolves to no audience, which canRead admits for every role', () => {
+    const audience = resolvePresenceAudience({
+      userId: 'p1',
+      role: 'player',
+      room: ROOM,
+      lane: 'default',
+      data: { kind: 'ping' },
+    });
+    expect(audience).toBeUndefined();
+    for (const role of ['dm', 'player', 'display']) {
+      expect(canRead({ userId: 'u', role, room: ROOM, audience })).toBe(true);
+    }
+  });
+
+  it('every room member receives every layer definition', () => {
+    const layer = { id: 'layer-map' } as never;
+    for (const role of ['dm', 'player', 'display']) {
+      expect(canReadLayer({ userId: 'u', role, room: ROOM, layer })).toBe(true);
+    }
+  });
+
+  it('only battle-map roles read fog', () => {
+    expect(canReadFog({ role: 'dm' })).toBe(true);
+    expect(canReadFog({ role: 'player' })).toBe(true);
+    expect(canReadFog({ role: 'display' })).toBe(true);
+    expect(canReadFog({ role: 'spectator' })).toBe(false);
+    expect(canReadFog({})).toBe(false);
+  });
+});
+
+describe('seesUnderFog', () => {
+  const monster = { ownerId: 'dm-1', tokenKind: 'combatant' };
+
+  it('the DM sees everything under fog', () => {
+    expect(seesUnderFog({ role: 'dm', userId: 'dm-1' }, monster)).toBe(true);
+  });
+
+  it('a player sees only what is theirs', () => {
+    const viewer = { role: 'player', userId: 'char1' };
+    expect(seesUnderFog(viewer, monster)).toBe(false);
+    expect(seesUnderFog(viewer, { ownerId: 'char1' })).toBe(true);
+    // Their own character's token, even when the DM placed it.
+    expect(
+      seesUnderFog(viewer, {
+        ownerId: 'dm-1',
+        tokenKind: 'player',
+        characterId: 'char1',
+      })
+    ).toBe(true);
+    // Another player's token, and a non-token element naming their id.
+    expect(
+      seesUnderFog(viewer, {
+        ownerId: 'char2',
+        tokenKind: 'player',
+        characterId: 'char2',
+      })
+    ).toBe(false);
+    expect(
+      seesUnderFog(viewer, { ownerId: 'dm-1', characterId: 'char1' })
+    ).toBe(false);
+  });
+
+  it('the display, unknown roles and a player without an id see nothing under fog', () => {
+    const own = { ownerId: 'tv-1' };
+    expect(seesUnderFog({ role: 'display', userId: 'tv-1' }, own)).toBe(false);
+    expect(seesUnderFog({ userId: 'tv-1' }, own)).toBe(false);
+    expect(seesUnderFog({ role: 'player' }, { ownerId: undefined })).toBe(
+      false
+    );
+    expect(seesUnderFog({ role: 'player', userId: '' }, { ownerId: '' })).toBe(
+      false
+    );
   });
 });

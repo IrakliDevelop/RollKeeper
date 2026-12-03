@@ -139,9 +139,11 @@ describe('attachFogPersistence', () => {
 });
 
 describe('fogProductCopy', () => {
-  it('contains required visual-vs-secure explanation terms', () => {
-    expect(FOG_SECURITY_EXPLANATION).toContain('visually');
-    expect(FOG_SECURITY_EXPLANATION).toContain('does not remove');
+  it('says what the relay withholds under fog without overclaiming', () => {
+    // The relay withholds only what is fully covered (vtt 0.20
+    // `seesUnderFog`); partly revealed content still reaches players.
+    expect(FOG_SECURITY_EXPLANATION).toContain('fully under fog');
+    expect(FOG_SECURITY_EXPLANATION).toContain('partly revealed is sent');
     expect(FOG_SECURITY_EXPLANATION.toLowerCase()).not.toContain('secure');
     expect(FOG_SECURITY_EXPLANATION.toLowerCase()).not.toContain('private');
   });
