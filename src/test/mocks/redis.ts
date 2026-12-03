@@ -109,7 +109,13 @@ export const mockRedis = {
     return count;
   }),
 
-  exists: vi.fn(async (key: string) => (store.has(key) ? 1 : 0)),
+  exists: vi.fn(
+    async (...keys: string[]) =>
+      keys.filter(
+        key =>
+          store.has(key) || sets.has(key) || lists.has(key) || hashes.has(key)
+      ).length
+  ),
 
   sadd: vi.fn(async (key: string, ...members: string[]) => {
     if (!sets.has(key)) sets.set(key, new Set());

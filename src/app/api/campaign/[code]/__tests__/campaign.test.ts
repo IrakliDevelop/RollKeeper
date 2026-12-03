@@ -35,6 +35,17 @@ describe('GET /api/campaign/[code]', () => {
     expect(data.campaign.campaignName).toBe('Test Campaign');
   });
 
+  it('never returns the dmId', async () => {
+    seedRedis('campaign:ABC123', createMockCampaignData());
+
+    const res = await GET(
+      createNextRequest('/api/campaign/ABC123') as NextRequest,
+      createRouteParams({ code: 'ABC123' })
+    );
+
+    expect(JSON.stringify(await res.json())).not.toContain('dm-test-123');
+  });
+
   it('returns 404 when campaign is missing', async () => {
     const req = createNextRequest('/api/campaign/XXXXXX');
     const res = await GET(
@@ -163,7 +174,10 @@ describe('DELETE /api/campaign/[code]', () => {
     seedRedisSet('campaign:ABC123:players', ['__init__', 'player-1']);
     seedRedis('campaign:ABC123:player:player-1', { playerId: 'player-1' });
 
-    const req = createNextRequest('/api/campaign/ABC123', { method: 'DELETE' });
+    const req = createNextRequest('/api/campaign/ABC123', {
+      method: 'DELETE',
+      body: { dmId: 'dm-test-123' },
+    });
     const res = await DELETE(
       req as NextRequest,
       createRouteParams({ code: 'ABC123' })
@@ -172,6 +186,27 @@ describe('DELETE /api/campaign/[code]', () => {
     expect(res.status).toBe(200);
     expect(getRedisStore().has('campaign:ABC123')).toBe(false);
     expect(getRedisStore().has('campaign:ABC123:player:player-1')).toBe(false);
+  });
+
+  it.each([
+    ['a wrong dmId', { dmId: 'dm-EVIL' }],
+    ['no dmId', undefined],
+  ])('returns 403 and keeps the campaign with %s', async (_label, body) => {
+    seedRedis('campaign:ABC123', createMockCampaignData());
+    seedRedisSet('campaign:ABC123:players', ['__init__', 'player-1']);
+    seedRedis('campaign:ABC123:player:player-1', { playerId: 'player-1' });
+
+    const res = await DELETE(
+      createNextRequest('/api/campaign/ABC123', {
+        method: 'DELETE',
+        body,
+      }) as NextRequest,
+      createRouteParams({ code: 'ABC123' })
+    );
+
+    expect(res.status).toBe(403);
+    expect(getRedisStore().has('campaign:ABC123')).toBe(true);
+    expect(getRedisStore().has('campaign:ABC123:player:player-1')).toBe(true);
   });
 
   it('returns 404 when campaign does not exist', async () => {

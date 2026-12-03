@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   getRedis,
+  campaignKey,
   campaignPlayersKey,
   campaignPlayerKey,
   campaignRemovedKey,
@@ -104,6 +105,19 @@ export async function POST(
     }
 
     const redis = getRedis();
+
+    // A campaign whose record expired but whose roster survives still accepts
+    // syncs; a code with neither was never a campaign.
+    const known = await redis.exists(
+      campaignKey(code),
+      campaignPlayersKey(code)
+    );
+    if (!known) {
+      return NextResponse.json(
+        { error: 'Campaign not found' },
+        { status: 404 }
+      );
+    }
 
     const playerData: CampaignPlayerData = {
       playerId,

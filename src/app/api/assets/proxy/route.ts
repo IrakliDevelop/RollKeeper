@@ -2,6 +2,32 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const MAX_PROXY_SIZE = 50 * 1024 * 1024; // 50 MB
 
+const PROXIED_CONTENT_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/avif',
+  'image/svg+xml',
+  'video/mp4',
+  'video/webm',
+]);
+
+// The response is served from our own origin, so a stored SVG or mislabelled
+// file must never run as a document here.
+const INERT_DOCUMENT_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  'X-Content-Type-Options': 'nosniff',
+};
+
+function safeContentType(upstream: string | null): string {
+  const mediaType = upstream?.split(';')[0].trim().toLowerCase() ?? '';
+  return PROXIED_CONTENT_TYPES.has(mediaType)
+    ? mediaType
+    : 'application/octet-stream';
+}
+
 function configuredS3Hostname(): string | null {
   const bucket = process.env.AWS_S3_BUCKET_NAME;
   const region = process.env.AWS_S3_REGION;
@@ -67,8 +93,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const contentType =
-      upstream.headers.get('content-type') || 'application/octet-stream';
+    const contentType = safeContentType(upstream.headers.get('content-type'));
     const body = await upstream.arrayBuffer();
 
     return new NextResponse(body, {
@@ -77,6 +102,10 @@ export async function GET(request: NextRequest) {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
         'Access-Control-Allow-Origin': '*',
+        ...INERT_DOCUMENT_HEADERS,
+        ...(contentType === 'application/octet-stream'
+          ? { 'Content-Disposition': 'attachment' }
+          : {}),
       },
     });
   } catch (error) {

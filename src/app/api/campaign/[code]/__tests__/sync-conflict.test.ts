@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { resetRedis, getRedisStore, mockRedis } from '@/test/mocks/redis';
+import {
+  resetRedis,
+  seedRedis,
+  getRedisStore,
+  mockRedis,
+} from '@/test/mocks/redis';
 import {
   createNextRequest,
   createRouteParams,
@@ -36,6 +41,7 @@ function storedCharacter() {
 describe('POST /api/campaign/[code]/sync — revision gating', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis('campaign:ABC123', { dmId: 'dm-1', campaignName: 'Test' });
     mockRedis.get.mockClear();
     mockRedis.eval.mockClear();
   });

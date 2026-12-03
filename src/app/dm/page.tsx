@@ -116,7 +116,11 @@ export default function DmDashboardPage() {
     if (!confirmed) return;
 
     try {
-      await fetch(`/api/campaign/${campaign.code}`, { method: 'DELETE' });
+      await fetch(`/api/campaign/${campaign.code}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dmId }),
+      });
     } catch {
       // Redis data may already be gone
     }

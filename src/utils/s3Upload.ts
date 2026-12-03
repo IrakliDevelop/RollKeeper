@@ -9,6 +9,8 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 
+import { resolveOwnedS3Key, type S3KeyPrefix } from '@/utils/s3ObjectKey';
+
 // Validate required environment variables before initializing S3 client
 function getRequiredEnvVar(name: string): string {
   const value = process.env[name];
@@ -65,29 +67,31 @@ export async function uploadAvatarToS3(
 }
 
 /**
- * Delete an avatar from S3
+ * Delete one of our own objects from S3.
  * @param fileUrl - The full URL of the file to delete
+ * @param prefix - The only key prefix this caller may delete under
+ * @returns false when the URL is not an object this caller may delete
  */
-export async function deleteAvatarFromS3(fileUrl: string): Promise<void> {
+export async function deleteOwnedS3Object(
+  fileUrl: string,
+  prefix: S3KeyPrefix
+): Promise<boolean> {
+  const key = resolveOwnedS3Key(
+    fileUrl,
+    `${BUCKET_NAME}.s3.${AWS_S3_REGION}.amazonaws.com`,
+    prefix
+  );
+  if (!key) return false;
+
   try {
-    // Extract the key from the URL
-    const urlParts = fileUrl.split('.amazonaws.com/');
-    if (urlParts.length < 2) {
-      throw new Error('Invalid S3 URL');
-    }
-
-    const key = urlParts[1];
-
-    const command = new DeleteObjectCommand({
-      Bucket: BUCKET_NAME,
-      Key: key,
-    });
-
-    await s3Client.send(command);
+    await s3Client.send(
+      new DeleteObjectCommand({ Bucket: BUCKET_NAME, Key: key })
+    );
   } catch (error) {
     console.error('Error deleting from S3:', error);
     // Don't throw - deletion failures shouldn't break the app
   }
+  return true;
 }
 
 /**
