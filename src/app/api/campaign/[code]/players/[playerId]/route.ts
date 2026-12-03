@@ -4,13 +4,13 @@ import {
   campaignKey,
   campaignPlayersKey,
   campaignPlayerKey,
-  campaignMessagesKey,
   campaignEffectsKey,
   campaignTransfersKey,
   campaignRemovedKey,
   SLIDING_TTL_SECONDS,
 } from '@/lib/redis';
 import { verifyDmAuthority } from '@/lib/dmAuth';
+import { deleteDmMessages } from '@/lib/dmMessageQueue';
 import {
   guestDeniedResponse,
   requireGuestPlayerBinding,
@@ -250,7 +250,7 @@ export async function DELETE(
     await Promise.all([
       redis.srem(campaignPlayersKey(code), playerId),
       redis.del(campaignPlayerKey(code, playerId)),
-      redis.del(campaignMessagesKey(code, playerId)),
+      deleteDmMessages(redis, code, playerId),
       redis.del(campaignEffectsKey(code, playerId)),
       redis.del(campaignTransfersKey(code, playerId)),
     ]);

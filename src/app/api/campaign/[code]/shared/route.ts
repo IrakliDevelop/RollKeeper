@@ -3,7 +3,6 @@ import {
   getRedis,
   getRawRedis,
   campaignSharedKey,
-  campaignMessagesKey,
   campaignEffectsKey,
   campaignTransfersKey,
   campaignPlayersKey,
@@ -23,6 +22,11 @@ import {
   enqueueItemTransfer,
   acknowledgeItemTransfers,
 } from '@/lib/itemTransferQueue';
+import {
+  acknowledgeDmMessage,
+  enqueueDmMessage,
+  readDmMessages,
+} from '@/lib/dmMessageQueue';
 import type {
   DmMessage,
   DmEffect,
@@ -169,19 +173,14 @@ export async function GET(
     let xpAwards: DmXpAwardEnvelope[] = [];
 
     if (playerId) {
-      const [messagesRaw, effectsRaw, countersRaw, transfersRaw] =
+      const [messagesRead, effectsRaw, countersRaw, transfersRaw] =
         await Promise.all([
-          redis.get<string>(campaignMessagesKey(code, playerId)),
+          readDmMessages(redis, code, playerId),
           redis.get<string>(campaignEffectsKey(code, playerId)),
           redis.get<string>(campaignSharedKey(code, 'counters')),
           redis.get<string>(campaignTransfersKey(code, playerId)),
         ]);
-      if (messagesRaw) {
-        messages =
-          typeof messagesRaw === 'string'
-            ? JSON.parse(messagesRaw)
-            : messagesRaw;
-      }
+      messages = messagesRead;
       if (effectsRaw) {
         dmEffects =
           typeof effectsRaw === 'string' ? JSON.parse(effectsRaw) : effectsRaw;
@@ -351,31 +350,21 @@ export async function POST(
           { status: 400 }
         );
       }
-
-      // Append message to each target player's queue
-      const pipeline = redis.pipeline();
-      for (const pid of playerIds) {
-        const key = campaignMessagesKey(code, pid);
-        // We need to read-modify-write; use pipeline for reads first
-        pipeline.get(key);
+      // The id is the message's hash field in each player's queue.
+      if (typeof message.id !== 'string' || message.id === '') {
+        return NextResponse.json(
+          { error: 'message.id must be a non-empty string' },
+          { status: 400 }
+        );
       }
-      const results = await pipeline.exec();
 
-      const writePipeline = redis.pipeline();
-      for (let i = 0; i < playerIds.length; i++) {
-        const key = campaignMessagesKey(code, playerIds[i]);
-        const existing = results[i];
-        let queue: DmMessage[] = [];
-        if (existing) {
-          queue =
-            typeof existing === 'string' ? JSON.parse(existing) : existing;
-        }
-        queue.push(message);
-        writePipeline.set(key, JSON.stringify(queue), {
-          ex: SLIDING_TTL_SECONDS,
-        });
-      }
-      await writePipeline.exec();
+      await enqueueDmMessage(
+        redis,
+        code,
+        playerIds,
+        message,
+        SLIDING_TTL_SECONDS
+      );
 
       await refreshCampaignTTL(redis, code);
       return NextResponse.json({ success: true });
@@ -647,21 +636,16 @@ export async function DELETE(
       );
     }
 
-    const key = campaignMessagesKey(code, playerId);
-    const raw = await redis.get<string>(key);
-
-    if (raw) {
-      const messages: DmMessage[] =
-        typeof raw === 'string' ? JSON.parse(raw) : raw;
-      const filtered = messages.filter(m => m.id !== messageId);
-
-      if (filtered.length === 0) {
-        await redis.del(key);
-      } else {
-        await redis.set(key, JSON.stringify(filtered), {
-          ex: SLIDING_TTL_SECONDS,
-        });
-      }
+    // Message ids are strings; any other id never matched a message before
+    // either, so it stays a successful no-op.
+    if (typeof messageId === 'string') {
+      await acknowledgeDmMessage(
+        redis,
+        code,
+        playerId,
+        messageId,
+        SLIDING_TTL_SECONDS
+      );
     }
 
     return NextResponse.json({ success: true });

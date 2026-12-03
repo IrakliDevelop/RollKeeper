@@ -3,8 +3,10 @@ import {
   resetRedis,
   seedRedis,
   seedRedisSet,
+  seedRedisHash,
   getRedisStore,
   getRedisSet,
+  getRedisHashes,
 } from '@/test/mocks/redis';
 import {
   createNextRequest,
@@ -21,6 +23,9 @@ function seedCampaignWithPlayers() {
   seedRedisSet('campaign:ABC123:players', ['player-1', 'player-2']);
   seedRedis('campaign:ABC123:player:player-1', createMockPlayerData());
   seedRedis('campaign:ABC123:messages:player-1', '[]');
+  seedRedisHash('campaign:ABC123:dm-messages:player-1', {
+    'msg-1': JSON.stringify({ id: 'msg-1' }),
+  });
   seedRedis('campaign:ABC123:effects:player-1', '[]');
   seedRedis('campaign:ABC123:transfers:player-1', '[]');
 }
@@ -56,6 +61,9 @@ describe('DELETE /api/campaign/[code]/players/[playerId]', () => {
     expect(getRedisSet('campaign:ABC123:players').has('player-2')).toBe(true);
     expect(getRedisStore().has('campaign:ABC123:player:player-1')).toBe(false);
     expect(getRedisStore().has('campaign:ABC123:messages:player-1')).toBe(
+      false
+    );
+    expect(getRedisHashes().has('campaign:ABC123:dm-messages:player-1')).toBe(
       false
     );
     expect(getRedisStore().has('campaign:ABC123:effects:player-1')).toBe(false);
