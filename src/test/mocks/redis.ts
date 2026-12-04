@@ -24,8 +24,43 @@ export function seedRedisList(key: string, values: string[]) {
   lists.set(key, [...values]);
 }
 
+export function seedRedisHash(key: string, fields: Record<string, string>) {
+  hashes.set(key, new Map(Object.entries(fields)));
+}
+
 export function getRedisStore() {
   return store;
+}
+
+export function getRedisHashes() {
+  return hashes;
+}
+
+/**
+ * Makes plain `get` calls on keys containing `keyFragment` (every key when it
+ * is omitted) yield to the timer queue after reading, for the duration of
+ * `run`. Two requests that each do GET -> change -> SET then both read before
+ * either writes, the interleaving real network latency produces. Without it
+ * the in-memory mock settles a request's GET and SET in one microtask run and
+ * a lost-update race never shows.
+ */
+export async function withSlowReads<T>(
+  run: () => Promise<T>,
+  keyFragment = ''
+): Promise<T> {
+  const original = mockRedis.get.getMockImplementation();
+  mockRedis.get.mockImplementation(async (key: string) => {
+    const value = store.get(key) ?? null;
+    if (key.includes(keyFragment)) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    return value;
+  });
+  try {
+    return await run();
+  } finally {
+    if (original) mockRedis.get.mockImplementation(original);
+  }
 }
 
 export function getRedisSet(key: string): Set<string> {
@@ -39,6 +74,7 @@ export function getRedisLists() {
 interface MockPipeline {
   get(key: string): MockPipeline;
   set(key: string, value: string): MockPipeline;
+  hset(key: string, kv: Record<string, unknown>): MockPipeline;
   zadd(
     key: string,
     scoreMember: { score: number; member: string }
@@ -65,6 +101,10 @@ const makePipeline = (): MockPipeline => {
         );
         return 'OK';
       });
+      return pipeline;
+    },
+    hset: (key: string, kv: Record<string, unknown>) => {
+      commands.push(() => mockRedis.hset(key, kv));
       return pipeline;
     },
     zadd: (key: string, scoreMember: { score: number; member: string }) => {
@@ -267,12 +307,17 @@ export const mockRedis = {
     throw new Error('mockRedis.eval: unrecognized script');
   }),
 
-  hset: vi.fn(async (key: string, field: string, value: string) => {
+  // Same signature as @upstash/redis: `hset(key, { field: value, ... })`,
+  // resolving to the number of fields that were new.
+  hset: vi.fn(async (key: string, kv: Record<string, unknown>) => {
     if (!hashes.has(key)) hashes.set(key, new Map());
     const h = hashes.get(key)!;
-    const isNew = !h.has(field);
-    h.set(field, typeof value === 'string' ? value : JSON.stringify(value));
-    return isNew ? 1 : 0;
+    let added = 0;
+    for (const [field, value] of Object.entries(kv)) {
+      if (!h.has(field)) added++;
+      h.set(field, typeof value === 'string' ? value : JSON.stringify(value));
+    }
+    return added;
   }),
 
   hget: vi.fn(async (key: string, field: string) => {
@@ -286,14 +331,20 @@ export const mockRedis = {
     for (const f of fields) {
       if (h.delete(f)) removed++;
     }
+    // Redis removes a hash once its last field is gone.
+    if (h.size === 0) hashes.delete(key);
     return removed;
   }),
 
-  hgetall: vi.fn(async (key: string) => {
-    const h = hashes.get(key);
-    if (!h || h.size === 0) return null;
-    return Object.fromEntries(h.entries());
-  }),
+  // The real client parses JSON field values; this mock returns stored text,
+  // so callers must handle both (the return type allows either).
+  hgetall: vi.fn(
+    async (key: string): Promise<Record<string, unknown> | null> => {
+      const h = hashes.get(key);
+      if (!h || h.size === 0) return null;
+      return Object.fromEntries(h.entries());
+    }
+  ),
 
   expire: vi.fn<(key: string, seconds: number) => Promise<number>>(
     async () => 1
@@ -322,6 +373,8 @@ vi.mock('@/lib/redis', () => ({
     `campaign:${code}:shared:${feature}`,
   campaignMessagesKey: (code: string, playerId: string) =>
     `campaign:${code}:messages:${playerId}`,
+  campaignMessageHashKey: (code: string, playerId: string) =>
+    `campaign:${code}:dm-messages:${playerId}`,
   campaignEffectsKey: (code: string, playerId: string) =>
     `campaign:${code}:effects:${playerId}`,
   campaignTransfersKey: (code: string, playerId: string) =>

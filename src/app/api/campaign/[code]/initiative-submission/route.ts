@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRedis, refreshCampaignTTL, SLIDING_TTL_SECONDS } from '@/lib/redis';
 import {
-  getRedis,
-  campaignSharedKey,
-  refreshCampaignTTL,
-  SLIDING_TTL_SECONDS,
-} from '@/lib/redis';
+  clearInitiativeSubmissions,
+  readInitiativeSubmissions,
+  removeInitiativeSubmission,
+  storeInitiativeSubmission,
+} from '@/lib/initiativeSubmissionStore';
 import type { InitiativeSubmission } from '@/types/sharedState';
 import {
   guestDeniedResponse,
@@ -12,19 +13,6 @@ import {
   requireGuestPlayerBinding,
 } from '@/lib/guestRouteResponses';
 import { authorizeHybridGuestRoute } from '@/lib/supabase/guestSessionServer';
-
-const KEY_FEATURE = 'initiativeSubmissions';
-
-type SubmissionRecord = Record<string, InitiativeSubmission>;
-
-async function readRecord(
-  redis: ReturnType<typeof getRedis>,
-  code: string
-): Promise<SubmissionRecord> {
-  const raw = await redis.get<string>(campaignSharedKey(code, KEY_FEATURE));
-  if (!raw) return {};
-  return typeof raw === 'string' ? JSON.parse(raw) : raw;
-}
 
 // Player submits (or resubmits) their initiative total for the active request.
 export async function POST(
@@ -58,17 +46,16 @@ export async function POST(
       );
     }
     const redis = getRedis();
-    const record = await readRecord(redis, code);
-    record[body.playerId] = {
-      requestId: body.requestId,
-      playerId: body.playerId,
-      value: body.value,
-      submittedAt: Date.now(),
-    };
-    await redis.set(
-      campaignSharedKey(code, KEY_FEATURE),
-      JSON.stringify(record),
-      { ex: SLIDING_TTL_SECONDS }
+    await storeInitiativeSubmission(
+      redis,
+      code,
+      {
+        requestId: body.requestId,
+        playerId: body.playerId,
+        value: body.value,
+        submittedAt: Date.now(),
+      },
+      SLIDING_TTL_SECONDS
     );
     await refreshCampaignTTL(redis, code);
     return NextResponse.json({ success: true });
@@ -90,7 +77,7 @@ export async function GET(
   if (guestDenied) return guestDenied;
   try {
     const { code } = await params;
-    const submissions = await readRecord(getRedis(), code);
+    const submissions = await readInitiativeSubmissions(getRedis(), code);
     return NextResponse.json({ submissions });
   } catch (error) {
     console.error('Error reading initiative submissions:', error);
@@ -113,17 +100,9 @@ export async function DELETE(
     const playerId = request.nextUrl.searchParams.get('playerId');
     const redis = getRedis();
     if (!playerId) {
-      await redis.del(campaignSharedKey(code, KEY_FEATURE));
+      await clearInitiativeSubmissions(redis, code);
     } else {
-      const record = await readRecord(redis, code);
-      if (playerId in record) {
-        delete record[playerId];
-        await redis.set(
-          campaignSharedKey(code, KEY_FEATURE),
-          JSON.stringify(record),
-          { ex: SLIDING_TTL_SECONDS }
-        );
-      }
+      await removeInitiativeSubmission(redis, code, playerId);
     }
     return NextResponse.json({ success: true });
   } catch (error) {

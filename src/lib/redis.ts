@@ -62,8 +62,14 @@ export function campaignSharedKey(code: string, feature: string): string {
   return `campaign:${code}:shared:${feature}`;
 }
 
+/** Legacy JSON-array DM message queue; read and acked only, never written. */
 export function campaignMessagesKey(code: string, playerId: string): string {
   return `campaign:${code}:messages:${playerId}`;
+}
+
+/** DM message queue as a hash: field = message id, value = message JSON. */
+export function campaignMessageHashKey(code: string, playerId: string): string {
+  return `campaign:${code}:dm-messages:${playerId}`;
 }
 
 export function campaignEffectsKey(code: string, playerId: string): string {

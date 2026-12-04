@@ -6,7 +6,14 @@ const { calendarWriteAllowed } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase/calendarServer', () => ({
   calendarProjectionWriteAllowed: calendarWriteAllowed,
 }));
-import { resetRedis, seedRedis, getRedisStore } from '@/test/mocks/redis';
+import {
+  resetRedis,
+  seedRedis,
+  seedRedisHash,
+  getRedisStore,
+  getRedisHashes,
+  withSlowReads,
+} from '@/test/mocks/redis';
 import {
   createNextRequest,
   createRouteParams,
@@ -34,7 +41,17 @@ const campaignEffectsKey = (code: string, playerId: string) =>
   `campaign:${code}:effects:${playerId}`;
 const campaignTransfersKey = (code: string, playerId: string) =>
   `campaign:${code}:transfers:${playerId}`;
+const campaignMessageHashKey = (code: string, playerId: string) =>
+  `campaign:${code}:dm-messages:${playerId}`;
 const campaignKey = (code: string) => `campaign:${code}`;
+
+/** A player's hash-stored messages, sorted by id (all fixtures share sentAt). */
+function storedMessages(playerId: string): DmMessage[] {
+  const hash = getRedisHashes().get(campaignMessageHashKey('TEST', playerId));
+  return [...(hash?.values() ?? [])]
+    .map(value => JSON.parse(value) as DmMessage)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
 
 beforeEach(() => {
   calendarWriteAllowed.mockReset();
@@ -440,22 +457,17 @@ describe('POST /api/campaign/[code]/shared', () => {
 
     expect(res.status).toBe(200);
 
-    const p1Raw = getRedisStore().get(campaignMessagesKey('TEST', 'player-1'));
-    const p2Raw = getRedisStore().get(campaignMessagesKey('TEST', 'player-2'));
-    expect(p1Raw).toBeDefined();
-    expect(p2Raw).toBeDefined();
-
-    const p1Messages: DmMessage[] = JSON.parse(p1Raw!);
-    const p2Messages: DmMessage[] = JSON.parse(p2Raw!);
+    const p1Messages = storedMessages('player-1');
+    const p2Messages = storedMessages('player-2');
     expect(p1Messages[0].id).toBe('msg-broadcast');
     expect(p2Messages[0].id).toBe('msg-broadcast');
   });
 
   it('appends message to existing queue', async () => {
     seedRedis(campaignKey('TEST'), createMockCampaignData());
-    seedRedis(campaignMessagesKey('TEST', 'player-1'), [
-      makeMessage('msg-existing'),
-    ]);
+    seedRedisHash(campaignMessageHashKey('TEST', 'player-1'), {
+      'msg-existing': JSON.stringify(makeMessage('msg-existing')),
+    });
 
     const req = createNextRequest('/api/campaign/TEST/shared', {
       method: 'POST',
@@ -467,8 +479,7 @@ describe('POST /api/campaign/[code]/shared', () => {
     });
     await POST(req as NextRequest, createRouteParams({ code: 'TEST' }));
 
-    const raw = getRedisStore().get(campaignMessagesKey('TEST', 'player-1'))!;
-    const messages: DmMessage[] = JSON.parse(raw);
+    const messages = storedMessages('player-1');
     expect(messages).toHaveLength(2);
     expect(messages[0].id).toBe('msg-existing');
     expect(messages[1].id).toBe('msg-new');
@@ -922,31 +933,25 @@ describe('DELETE /api/campaign/[code]/shared', () => {
     }
   );
 
-  it(
-    'a batch ack of a 25-entry purchase never loses an entry, in one request',
-    async () => {
-      // Reproduces the exact shape of a full-size shop purchase batch: 25
-      // transfers, one shared queue.
-      const ids = Array.from({ length: 25 }, (_, i) => `wand-${i}`);
-      seedRedis(
-        campaignTransfersKey('TEST', 'player-1'),
-        ids.map(id => makeTransfer(id))
-      );
+  it('a batch ack of a 25-entry purchase never loses an entry, in one request', async () => {
+    // Reproduces the exact shape of a full-size shop purchase batch: 25
+    // transfers, one shared queue.
+    const ids = Array.from({ length: 25 }, (_, i) => `wand-${i}`);
+    seedRedis(
+      campaignTransfersKey('TEST', 'player-1'),
+      ids.map(id => makeTransfer(id))
+    );
 
-      const batchReq = createNextRequest('/api/campaign/TEST/shared', {
-        method: 'DELETE',
-        body: { playerId: 'player-1', type: 'transfers', transferIds: ids },
-      });
-      await DELETE(
-        batchReq as NextRequest,
-        createRouteParams({ code: 'TEST' })
-      );
+    const batchReq = createNextRequest('/api/campaign/TEST/shared', {
+      method: 'DELETE',
+      body: { playerId: 'player-1', type: 'transfers', transferIds: ids },
+    });
+    await DELETE(batchReq as NextRequest, createRouteParams({ code: 'TEST' }));
 
-      expect(
-        getRedisStore().has(campaignTransfersKey('TEST', 'player-1'))
-      ).toBe(false);
-    }
-  );
+    expect(getRedisStore().has(campaignTransfersKey('TEST', 'player-1'))).toBe(
+      false
+    );
+  });
 
   it(
     'Slice 3 final review, Important finding: N concurrent single-id acks ' +
@@ -1011,7 +1016,10 @@ describe('DELETE /api/campaign/[code]/shared', () => {
         method: 'POST',
         body: {
           feature: 'item_transfer',
-          data: { transfer: makeTransfer('transfer-gift-1'), playerId: 'player-1' },
+          data: {
+            transfer: makeTransfer('transfer-gift-1'),
+            playerId: 'player-1',
+          },
         },
       });
 
@@ -1025,4 +1033,159 @@ describe('DELETE /api/campaign/[code]/shared', () => {
       expect(remaining.map(t => t.id)).toEqual(['transfer-gift-1']);
     }
   );
+});
+
+describe('DM message queue', () => {
+  beforeEach(() => {
+    resetRedis();
+    seedRedis(campaignKey('TEST'), createMockCampaignData());
+  });
+
+  const sendMessage = (message: DmMessage, playerIds: string[]) =>
+    POST(
+      createNextRequest('/api/campaign/TEST/shared', {
+        method: 'POST',
+        body: {
+          feature: 'message',
+          data: { message, playerIds },
+          dmId: 'dm-test-123',
+        },
+      }) as NextRequest,
+      createRouteParams({ code: 'TEST' })
+    );
+
+  const ackMessage = (messageId: string) =>
+    DELETE(
+      createNextRequest('/api/campaign/TEST/shared', {
+        method: 'DELETE',
+        body: { playerId: 'player-1', messageId },
+      }) as NextRequest,
+      createRouteParams({ code: 'TEST' })
+    );
+
+  const readMessages = async (playerId: string): Promise<DmMessage[]> => {
+    const res = await GET(
+      new NextRequest(
+        `http://localhost/api/campaign/TEST/shared?playerId=${playerId}`
+      ),
+      createRouteParams({ code: 'TEST' })
+    );
+    const data: SharedCampaignState = await res.json();
+    return data.messages;
+  };
+
+  const readIds = async (playerId: string) =>
+    (await readMessages(playerId)).map(m => m.id);
+
+  it('keeps every message when several are sent to one player at once', async () => {
+    const ids = Array.from({ length: 5 }, (_, i) => `msg-${i + 1}`);
+    const responses = await Promise.all(
+      ids.map(id => sendMessage(makeMessage(id), ['player-1', 'player-2']))
+    );
+    expect(responses.map(res => res.status)).toEqual(ids.map(() => 200));
+
+    expect((await readIds('player-1')).sort()).toEqual([...ids].sort());
+    expect((await readIds('player-2')).sort()).toEqual([...ids].sort());
+  });
+
+  it('an ack racing an enqueue neither resurrects the acked message nor drops the new one', async () => {
+    await sendMessage(makeMessage('msg-read'), ['player-1']);
+
+    await withSlowReads(
+      () =>
+        Promise.all([
+          ackMessage('msg-read'),
+          sendMessage(makeMessage('msg-new'), ['player-1']),
+        ]),
+      ':messages:'
+    );
+
+    expect(await readIds('player-1')).toEqual(['msg-new']);
+  });
+
+  it('concurrent acks of different messages remove both', async () => {
+    for (const id of ['msg-1', 'msg-2', 'msg-3']) {
+      await sendMessage(makeMessage(id), ['player-1']);
+    }
+
+    await Promise.all([ackMessage('msg-1'), ackMessage('msg-3')]);
+
+    expect(await readIds('player-1')).toEqual(['msg-2']);
+  });
+
+  it('returns messages in send order, ties by id, legacy queue first', async () => {
+    seedRedis(campaignMessagesKey('TEST', 'player-1'), [
+      makeMessage('legacy-b'),
+      makeMessage('legacy-a'),
+    ]);
+    const sentAt = (id: string, at: string) => ({
+      ...makeMessage(id),
+      sentAt: at,
+    });
+    await sendMessage(sentAt('msg-late', '2025-01-03T00:00:00.000Z'), [
+      'player-1',
+    ]);
+    await sendMessage(sentAt('msg-tie-b', '2025-01-02T00:00:00.000Z'), [
+      'player-1',
+    ]);
+    await sendMessage(sentAt('msg-early', '2025-01-01T00:00:00.000Z'), [
+      'player-1',
+    ]);
+    await sendMessage(sentAt('msg-tie-a', '2025-01-02T00:00:00.000Z'), [
+      'player-1',
+    ]);
+
+    expect(await readIds('player-1')).toEqual([
+      'legacy-b',
+      'legacy-a',
+      'msg-early',
+      'msg-tie-a',
+      'msg-tie-b',
+      'msg-late',
+    ]);
+  });
+
+  it('delivers and acks messages left in the legacy queue', async () => {
+    seedRedis(campaignMessagesKey('TEST', 'player-1'), [
+      makeMessage('legacy-1'),
+      makeMessage('legacy-2'),
+    ]);
+    await sendMessage(makeMessage('msg-new'), ['player-1']);
+
+    expect(await readIds('player-1')).toEqual([
+      'legacy-1',
+      'legacy-2',
+      'msg-new',
+    ]);
+
+    await ackMessage('legacy-1');
+    expect(await readIds('player-1')).toEqual(['legacy-2', 'msg-new']);
+
+    await ackMessage('legacy-2');
+    expect(getRedisStore().has(campaignMessagesKey('TEST', 'player-1'))).toBe(
+      false
+    );
+    expect(await readIds('player-1')).toEqual(['msg-new']);
+  });
+
+  it('acking the last message removes the hash', async () => {
+    await sendMessage(makeMessage('msg-1'), ['player-1']);
+    await ackMessage('msg-1');
+
+    expect(
+      getRedisHashes().has(campaignMessageHashKey('TEST', 'player-1'))
+    ).toBe(false);
+    expect(await readIds('player-1')).toEqual([]);
+  });
+
+  it('rejects a message without a non-empty string id', async () => {
+    for (const id of [undefined, '', 42]) {
+      const res = await sendMessage(
+        { ...makeMessage(), id } as unknown as DmMessage,
+        ['player-1']
+      );
+      expect(res.status).toBe(400);
+    }
+    expect(await readIds('player-1')).toEqual([]);
+  });
 });
