@@ -123,6 +123,7 @@ export function NpcInflictsEditor({
       level={3}
       heading="Conditions it inflicts"
       wrapHeading
+      stickyHeading
       trailing={
         <NpcInflictsPicker
           ref={pickerRef}

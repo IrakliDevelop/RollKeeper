@@ -45,6 +45,8 @@ export interface SectionProps
   framed?: boolean;
   /** Allow a wide toolbar to move below its heading on narrow screens. */
   wrapHeading?: boolean;
+  /** Keep the heading and its controls visible while scrolling this section. */
+  stickyHeading?: boolean;
   /** Stable per-device preference key. Omit for an always-open section. */
   collapsible?: string;
   /** Controlled local disclosure when no stable preference key is available. */
@@ -75,6 +77,7 @@ const SectionView = React.forwardRef<HTMLElement, SectionViewProps>(
       contentClassName,
       framed,
       wrapHeading = false,
+      stickyHeading = false,
       children,
       ...props
     },
@@ -100,6 +103,7 @@ const SectionView = React.forwardRef<HTMLElement, SectionViewProps>(
         <div
           className={cn(
             'border-divider flex items-center justify-between gap-3 border-b pb-2',
+            stickyHeading && 'bg-surface-elevated sticky top-0 z-10 pt-2',
             (showFrame || wrapHeading) && 'flex-wrap'
           )}
         >

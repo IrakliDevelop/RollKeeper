@@ -335,6 +335,36 @@ export const StatBlockFull: Story = {
   },
 };
 
+export const StickyActions: Story = {
+  args: { editingNpc: STAT_BLOCK_FULL_NPC },
+  beforeEach: stubFetch(INVENTORY_ROUTES),
+  play: async ({ canvasElement }) => {
+    const { form } = await openStatBlockTab(canvasElement);
+    const panel = form.getByRole('tabpanel', { name: 'Stat block' });
+    const actions = form.getByRole('region', { name: 'Actions' });
+    const add = within(actions).getByRole('button', { name: 'Add action' });
+    actions.scrollIntoView({ block: 'start' });
+    panel.scrollBy(0, 240);
+
+    await waitFor(() =>
+      expect(actions.getBoundingClientRect().top).toBeLessThan(
+        panel.getBoundingClientRect().top
+      )
+    );
+    const header = form.getByRole('heading', {
+      name: 'Actions',
+    }).parentElement!;
+    await expect(header.getBoundingClientRect().top).toBeCloseTo(
+      panel.getBoundingClientRect().top,
+      0
+    );
+    await userEvent.click(add);
+    await expect(
+      within(actions).getAllByRole('textbox', { name: 'Name' }).at(-1)
+    ).toHaveFocus();
+  },
+};
+
 export const StatBlockCreateCondition: Story = {
   args: { editingNpc: STAT_BLOCK_FULL_NPC },
   beforeEach: stubFetch(INVENTORY_ROUTES),

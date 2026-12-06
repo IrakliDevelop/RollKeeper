@@ -131,6 +131,7 @@ export function AbilityListEditor({
     <Section
       level={3}
       heading={copy.heading}
+      stickyHeading
       trailing={
         <Button
           ref={addButton}

@@ -79,6 +79,7 @@ export function NpcResourcesEditor({
     <Section
       heading="Class resources"
       level={3}
+      stickyHeading
       trailing={
         <div className="w-44">
           <SelectField
