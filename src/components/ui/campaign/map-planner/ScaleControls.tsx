@@ -8,10 +8,12 @@ export function ScaleControls({
   marks,
   onApply,
   onCancel,
+  onGrid,
 }: {
   marks: Waypoint[];
   onApply: (scale: number) => void;
   onCancel?: () => void;
+  onGrid: () => void;
 }) {
   const [distance, setDistance] = useState<number>();
   const [unit, setUnit] = useState('ft');
@@ -51,6 +53,7 @@ export function ScaleControls({
         >
           Set scale
         </Button>
+        <Button onClick={onGrid}>Use a grid</Button>
         {onCancel && (
           <Button variant="ghost" onClick={onCancel}>
             Cancel

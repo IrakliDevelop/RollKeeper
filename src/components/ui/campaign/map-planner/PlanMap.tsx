@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/forms/button';
 import { RouteOverlay } from './RouteOverlay';
 import type { Waypoint } from './plan';
 
+import type { PlannerGrid } from './plannerGrid';
+
 interface Props {
   src: string;
   name: string;
@@ -13,6 +15,8 @@ interface Props {
   points: Waypoint[];
   radius: number;
   label?: string;
+  grid?: Pick<PlannerGrid, 'shape' | 'cellsAcross'>;
+  previewOnly?: boolean;
   onUndo: () => void;
   onAdd: (point: Point) => void;
   onMove: (id: string, point: Point) => void;
@@ -26,6 +30,8 @@ export function PlanMap({
   points,
   radius,
   label,
+  grid,
+  previewOnly,
   onAdd,
   onUndo,
   onMove,
@@ -126,13 +132,13 @@ export function PlanMap({
           viewBox={`0 0 ${width} ${height}`}
           style={{ width: zoom * 100 + '%', height: zoom * 100 + '%' }}
           className="block select-none"
-          tabIndex={0}
+          tabIndex={previewOnly ? undefined : 0}
           role="img"
           aria-label={name}
-          aria-describedby={instructionsId}
-          onKeyDown={handleKeyDown}
+          aria-describedby={previewOnly ? undefined : instructionsId}
+          onKeyDown={previewOnly ? undefined : handleKeyDown}
           onBlur={() => setCursor(null)}
-          onPointerDown={handleDown}
+          onPointerDown={previewOnly ? undefined : handleDown}
           onPointerMove={handleMove}
           onPointerUp={handleUp}
           onPointerCancel={() => {
@@ -146,6 +152,7 @@ export function PlanMap({
           <image href={src} width={width} height={height} />
           <svg width={width} height={height} overflow="hidden">
             <RouteOverlay
+              grid={grid}
               points={points}
               radius={radius}
               label={label}
@@ -153,7 +160,7 @@ export function PlanMap({
               height={height}
             />
           </svg>
-          {cursor && (
+          {cursor && !previewOnly && (
             <circle
               cx={cursor.x}
               cy={cursor.y}
@@ -169,9 +176,11 @@ export function PlanMap({
         </svg>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" disabled={!points.length} onClick={onUndo}>
-          Undo last point
-        </Button>
+        {!previewOnly && (
+          <Button size="sm" disabled={!points.length} onClick={onUndo}>
+            Undo last point
+          </Button>
+        )}
         <Button
           size="sm"
           disabled={zoom <= 1}

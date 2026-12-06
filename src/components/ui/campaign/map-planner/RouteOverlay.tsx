@@ -1,14 +1,18 @@
+import { PlannerGridOverlay } from './PlannerGridOverlay';
+import type { PlannerGrid } from './plannerGrid';
 import { RouteCoverage } from './RouteCoverage';
 import { useOverlayViewport } from './useOverlayViewport';
 import type { Waypoint } from './plan';
 
 export function RouteOverlay({
+  grid,
   points,
   radius,
   label,
   width,
   height,
 }: {
+  grid?: Pick<PlannerGrid, 'shape' | 'cellsAcross'>;
   points: Waypoint[];
   radius: number;
   label?: string;
@@ -27,6 +31,14 @@ export function RouteOverlay({
 
   return (
     <g ref={ref}>
+      {grid && (
+        <PlannerGridOverlay
+          grid={grid}
+          width={width}
+          height={height}
+          unitsPerPixel={unitsPerPixel}
+        />
+      )}
       {start && (
         <RouteCoverage
           start={start}

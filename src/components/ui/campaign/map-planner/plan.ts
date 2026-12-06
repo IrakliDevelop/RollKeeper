@@ -1,6 +1,8 @@
 import type { Point } from '@fieldnotes/core';
 import { pathDistanceCells } from '@fieldnotes/vtt';
 
+import { isPlannerGrid, type PlannerGrid } from './plannerGrid';
+
 export interface Waypoint extends Point {
   id: string;
 }
@@ -8,6 +10,7 @@ export interface Waypoint extends Point {
 export interface RoutePlan {
   feetPerPixel?: number;
   radius?: number;
+  grid?: PlannerGrid;
   points: Waypoint[];
 }
 
@@ -33,7 +36,9 @@ export function loadPlan(key: string): RoutePlan {
             Number.isFinite(p.y)
         )
       )
-        return plan;
+        return plan.grid === undefined || isPlannerGrid(plan.grid)
+          ? plan
+          : { ...plan, grid: undefined };
     }
   } catch {
     // A blocked store or unreadable draft should still allow measuring.
