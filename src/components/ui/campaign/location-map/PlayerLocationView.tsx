@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/components/ui/feedback/dialog';
+import { MapPlanner } from '@/components/ui/campaign/map-planner/MapPlanner';
 import { useLocationSync } from '@/hooks/useLocationSync';
 import type { LocationMetadata, SyncedLocation } from '@/types/location';
 
@@ -234,6 +235,7 @@ function MapLightbox({
 /* ─── Main component ────────────────────────────────────────── */
 
 export default function PlayerLocationView({
+  characterId,
   campaignCode,
 }: PlayerLocationViewProps) {
   const { locations, loading, fetchLocationState } =
@@ -293,6 +295,25 @@ export default function PlayerLocationView({
   const displayImageUrl =
     locationState?.snapshotUrl || locationState?.mapImageUrl;
 
+  const planner = (
+    <MapPlanner
+      scope={`player:${characterId}`}
+      image={
+        locationState && displayImageUrl
+          ? {
+              key: JSON.stringify([
+                campaignCode,
+                locationState.id,
+                locationState.updatedAt,
+              ]),
+              name: locationState.name,
+              src: displayImageUrl,
+            }
+          : undefined
+      }
+    />
+  );
+
   // Empty state
   if (!campaignCode || (!loading && locations.length === 0)) {
     return (
@@ -300,6 +321,7 @@ export default function PlayerLocationView({
         <div className="flex flex-col items-center gap-3">
           <MapIcon size={36} className="text-faint" />
           <p className="text-muted text-sm">No maps shared yet</p>
+          {planner}
         </div>
       </div>
     );
@@ -310,6 +332,7 @@ export default function PlayerLocationView({
     return (
       <div className="flex h-full items-center justify-center py-16">
         <Loader2 size={24} className="text-muted animate-spin" />
+        {planner}
       </div>
     );
   }
@@ -334,6 +357,7 @@ export default function PlayerLocationView({
           <span className="text-heading truncate text-sm font-semibold">
             {selectedLocation.name}
           </span>
+          {planner}
         </div>
 
         {/* Map area */}
@@ -400,7 +424,10 @@ export default function PlayerLocationView({
   // Location list view
   return (
     <div className="p-4">
-      <h2 className="text-heading mb-4 text-sm font-semibold">Maps</h2>
+      <div className="mb-4 flex items-center gap-3">
+        <h2 className="text-heading text-sm font-semibold">Maps</h2>
+        {planner}
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {locations.map(location => (
           <button

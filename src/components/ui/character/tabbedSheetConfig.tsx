@@ -279,7 +279,6 @@ export interface TabbedSheetConfigParams {
   calendarDays?: number | null;
   campaignCode?: string;
   customCounter?: { label: string; value: number } | null;
-  locationCount?: number;
   onSendItem?: (item: InventoryItem) => void;
 }
 
@@ -547,22 +546,19 @@ export function createTabbedSheetConfig(
     },
   ];
 
-  // Tab 9: Map (conditional — only shown when campaign has at least one synced location)
-  if (params.locationCount && params.locationCount > 0) {
-    tabs.push({
-      id: 'map',
-      label: 'Map',
-      icon: <AppIcon name="map" className="h-4 w-4" />,
-      content: (
-        <ErrorBoundary fallback={<SheetLoadError thing="Map" />}>
-          <PlayerLocationView
-            characterId={character.id}
-            campaignCode={params.campaignCode}
-          />
-        </ErrorBoundary>
-      ),
-    });
-  }
+  tabs.push({
+    id: 'map',
+    label: 'Map',
+    icon: <AppIcon name="map" className="h-4 w-4" />,
+    content: (
+      <ErrorBoundary fallback={<SheetLoadError thing="Map" />}>
+        <PlayerLocationView
+          characterId={character.id}
+          campaignCode={params.campaignCode}
+        />
+      </ErrorBoundary>
+    ),
+  });
 
   return tabs;
 }

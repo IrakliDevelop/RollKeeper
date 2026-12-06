@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
 import { Input } from '@/components/ui/forms/input';
+import { MapPlanner } from '@/components/ui/campaign/map-planner/MapPlanner';
 import { CampaignHeader } from '@/components/ui/campaign/CampaignHeader';
 import {
   Dialog,
@@ -199,6 +200,9 @@ export default function CampaignLocationsPage() {
       />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-4">
+          <MapPlanner scope={`dm:${code}`} />
+        </div>
         {locations.length === 0 ? (
           <div className="py-12 text-center">
             <p className="type-subheading text-heading">
