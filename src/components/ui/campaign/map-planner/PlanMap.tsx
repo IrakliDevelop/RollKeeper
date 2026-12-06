@@ -12,6 +12,7 @@ interface Props {
   height: number;
   points: Waypoint[];
   radius: number;
+  label?: string;
   onUndo: () => void;
   onAdd: (point: Point) => void;
   onMove: (id: string, point: Point) => void;
@@ -24,6 +25,7 @@ export function PlanMap({
   height,
   points,
   radius,
+  label,
   onAdd,
   onUndo,
   onMove,
@@ -104,8 +106,17 @@ export function PlanMap({
     if (drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6)
       return;
     const existing = points.find(point => point.id === drag.id);
-    if (existing && existing.id === points.at(-1)?.id) return;
-    const p = existing ?? position(e);
+    let p = position(e);
+    const scale = e.currentTarget.getScreenCTM()?.a;
+    if (
+      p &&
+      existing &&
+      scale &&
+      Math.hypot(existing.x - p.x, existing.y - p.y) * scale <= 5.5
+    ) {
+      if (existing.id === points.at(-1)?.id) return;
+      p = existing;
+    }
     if (p && p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height) onAdd(p);
   }
   return (
@@ -134,7 +145,13 @@ export function PlanMap({
           </desc>
           <image href={src} width={width} height={height} />
           <svg width={width} height={height} overflow="hidden">
-            <RouteOverlay points={points} radius={radius} />
+            <RouteOverlay
+              points={points}
+              radius={radius}
+              label={label}
+              width={width}
+              height={height}
+            />
           </svg>
           {cursor && (
             <circle

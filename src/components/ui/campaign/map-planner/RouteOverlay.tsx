@@ -1,43 +1,59 @@
+import { RouteCoverage } from './RouteCoverage';
+import { useOverlayViewport } from './useOverlayViewport';
 import type { Waypoint } from './plan';
 
 export function RouteOverlay({
   points,
   radius,
+  label,
+  width,
+  height,
 }: {
   points: Waypoint[];
   radius: number;
+  label?: string;
+  width: number;
+  height: number;
 }) {
   const line = points.map(p => p.x + ',' + p.y).join(' ');
-  const dot = points[0];
+  const start = points[0];
+  const last = points.at(-1);
+  const { ref, unitsPerPixel, right, top } = useOverlayViewport();
+  const labelLeft =
+    last &&
+    label &&
+    last.x + (label.length * 10 + 28) * unitsPerPixel > Math.min(width, right);
+  const labelBelow = last && last.y - 40 * unitsPerPixel < Math.max(0, top);
+
   return (
-    <>
+    <g ref={ref}>
+      {start && (
+        <RouteCoverage
+          start={start}
+          line={line}
+          radius={radius}
+          unitsPerPixel={unitsPerPixel}
+          width={width}
+          height={height}
+        />
+      )}
       <g
         pointerEvents="none"
         fill="none"
         strokeLinejoin="round"
         strokeLinecap="round"
       >
-        {radius > 0 && dot && (
-          <g opacity="0.32">
-            <circle cx={dot.x} cy={dot.y} r={radius} fill="var(--brass-fill)" />
-            <polyline
-              points={line}
-              stroke="var(--brass-fill)"
-              strokeWidth={radius * 2}
-            />
-          </g>
-        )}
         <polyline
           points={line}
           vectorEffect="non-scaling-stroke"
           stroke="var(--on-brass)"
-          strokeWidth={5}
+          strokeWidth={6.5}
         />
         <polyline
           points={line}
           vectorEffect="non-scaling-stroke"
           stroke="var(--brass-fill)"
-          strokeWidth={3}
+          strokeWidth={3.5}
         />
       </g>
       {points.map(p => (
@@ -68,6 +84,30 @@ export function RouteOverlay({
           />
         </g>
       ))}
-    </>
+      {last && label && (
+        <g
+          pointerEvents="none"
+          aria-hidden="true"
+          transform={`translate(${last.x} ${last.y}) scale(${unitsPerPixel})`}
+        >
+          <foreignObject
+            x={labelLeft ? -10 : 10}
+            y={labelBelow ? 8 : -8}
+            width={1}
+            height={1}
+            overflow="visible"
+          >
+            <span
+              className="type-num-md bg-surface-elevated text-heading border-heading absolute rounded-sm border px-2 py-1 whitespace-nowrap tabular-nums"
+              style={{
+                transform: `translate(${labelLeft ? '-100%' : '0'},${labelBelow ? '0' : '-100%'})`,
+              }}
+            >
+              {label}
+            </span>
+          </foreignObject>
+        </g>
+      )}
+    </g>
   );
 }

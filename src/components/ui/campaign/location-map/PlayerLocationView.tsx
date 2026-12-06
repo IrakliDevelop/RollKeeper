@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/feedback/dialog';
 import { MapPlanner } from '@/components/ui/campaign/map-planner/MapPlanner';
 import { useLocationSync } from '@/hooks/useLocationSync';
-import type { LocationMetadata, SyncedLocation } from '@/types/location';
+import type { SyncedLocation } from '@/types/location';
 
 interface PlayerLocationViewProps {
   characterId: string;
@@ -234,147 +234,104 @@ function MapLightbox({
 
 /* ─── Main component ────────────────────────────────────────── */
 
-export default function PlayerLocationView({
-  characterId,
-  campaignCode,
-}: PlayerLocationViewProps) {
-  const { locations, loading, fetchLocationState } =
-    useLocationSync(campaignCode);
-
-  const [selectedLocation, setSelectedLocation] =
-    useState<LocationMetadata | null>(null);
-  const [locationState, setLocationState] = useState<SyncedLocation | null>(
-    null
-  );
-  const [stateLoading, setStateLoading] = useState(false);
-  const [stateError, setStateError] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  const handleSelectLocation = useCallback(
-    async (location: LocationMetadata) => {
-      setSelectedLocation(location);
-      setLocationState(null);
-      setStateError(false);
-      setStateLoading(true);
-      try {
-        const state = await fetchLocationState(location.id);
-        if (!state) {
-          setStateError(true);
-        } else {
-          setLocationState(state);
-        }
-      } catch {
-        setStateError(true);
-      } finally {
-        setStateLoading(false);
-      }
-    },
-    [fetchLocationState]
-  );
-
-  // Auto-select if only one location
-  const prevLocationsLengthRef = useRef(0);
-  if (
-    locations.length === 1 &&
-    prevLocationsLengthRef.current !== 1 &&
-    !selectedLocation
-  ) {
-    prevLocationsLengthRef.current = 1;
-    setTimeout(() => handleSelectLocation(locations[0]), 0);
-  } else if (locations.length !== 1) {
-    prevLocationsLengthRef.current = locations.length;
-  }
-
-  const handleBack = useCallback(() => {
-    setSelectedLocation(null);
-    setLocationState(null);
-    setStateError(false);
-  }, []);
-
-  // Prefer snapshot, fall back to raw map image
-  const displayImageUrl =
-    locationState?.snapshotUrl || locationState?.mapImageUrl;
-
-  const planner = (
-    <MapPlanner
-      scope={`player:${characterId}`}
-      image={
-        locationState && displayImageUrl
-          ? {
-              key: JSON.stringify([
-                campaignCode,
-                locationState.id,
-                locationState.updatedAt,
-              ]),
-              name: locationState.name,
-              src: displayImageUrl,
-            }
-          : undefined
-      }
+export default function PlayerLocationView(props: PlayerLocationViewProps) {
+  return (
+    <PlayerMaps
+      key={JSON.stringify([props.characterId, props.campaignCode])}
+      {...props}
     />
   );
+}
 
-  // Empty state
-  if (!campaignCode || (!loading && locations.length === 0)) {
-    return (
-      <div className="flex h-full items-center justify-center py-16">
-        <div className="flex flex-col items-center gap-3">
-          <MapIcon size={36} className="text-faint" />
-          <p className="text-muted text-sm">No maps shared yet</p>
-          {planner}
-        </div>
+function PlayerMaps({ characterId, campaignCode }: PlayerLocationViewProps) {
+  const { locations, loading, fetchLocationState } =
+    useLocationSync(campaignCode);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<{
+    id: string;
+    version: string;
+    location: SyncedLocation | null;
+  } | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const selectedLocation =
+    locations.find(location => location.id === selectedId) ??
+    (locations.length === 1 ? locations[0] : undefined);
+  const id = selectedLocation?.id;
+  const version = selectedLocation?.updatedAt;
+
+  useEffect(() => {
+    setSelectedId(id ?? null);
+    setLightboxOpen(false);
+    if (!id || version === undefined) return;
+    let active = true;
+    const finish = (location: SyncedLocation | null) => {
+      if (active) setLoaded({ id, version, location });
+    };
+    fetchLocationState(id, version).then(finish, () => finish(null));
+    return () => {
+      active = false;
+    };
+  }, [id, version, fetchLocationState]);
+
+  // A withdrawn location or an outstanding response from a previous publication
+  // must stop supplying the preview and planner immediately.
+  const detail =
+    loaded && loaded.id === id && loaded.version === version ? loaded : null;
+  const locationState = detail?.location;
+  const displayImageUrl =
+    locationState?.snapshotUrl || locationState?.mapImageUrl;
+  return (
+    <div className="flex flex-col">
+      <div className="border-divider flex flex-wrap items-center gap-2 border-b px-3 py-2">
+        {selectedLocation && locations.length > 1 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSelectedId(null)}
+            title="Back to maps"
+            aria-label="Back to maps"
+          >
+            <ArrowLeft size={15} />
+          </Button>
+        )}
+        <h2 className="type-ui text-heading truncate">
+          {selectedLocation?.name ?? 'Maps'}
+        </h2>
+        <MapPlanner
+          scope={`player:${characterId}`}
+          image={
+            locationState && displayImageUrl
+              ? {
+                  key: JSON.stringify([
+                    campaignCode,
+                    locationState.id,
+                    locationState.snapshotUrl
+                      ? (locationState.snapshotFrame ?? locationState.updatedAt)
+                      : 'original',
+                  ]),
+                  src: displayImageUrl,
+                  name: locationState.name,
+                }
+              : undefined
+          }
+        />
       </div>
-    );
-  }
-
-  // Loading locations list
-  if (loading && locations.length === 0) {
-    return (
-      <div className="flex h-full items-center justify-center py-16">
-        <Loader2 size={24} className="text-muted animate-spin" />
-        {planner}
-      </div>
-    );
-  }
-
-  // Map view — a location is selected
-  if (selectedLocation) {
-    return (
-      <div className="flex flex-col">
-        {/* Header */}
-        <div className="border-divider bg-surface-raised flex items-center gap-2 border-b px-3 py-2">
-          {locations.length > 1 && (
-            <Button
-              variant="ghost"
-              className="h-8 w-8 p-0"
-              onClick={handleBack}
-              title="Back to maps"
-              aria-label="Back to maps"
-            >
-              <ArrowLeft size={15} />
-            </Button>
-          )}
-          <span className="text-heading truncate text-sm font-semibold">
-            {selectedLocation.name}
-          </span>
-          {planner}
-        </div>
-
-        {/* Map area */}
+      {selectedLocation ? (
         <div className="relative">
-          {stateLoading && (
+          {!detail && (
             <div className="flex items-center justify-center py-24">
               <Loader2 size={24} className="text-muted animate-spin" />
             </div>
           )}
 
-          {stateError && (
+          {detail && !locationState && (
             <div className="flex items-center justify-center py-24">
               <p className="text-muted text-sm">No map available</p>
             </div>
           )}
 
-          {!stateLoading && !stateError && displayImageUrl ? (
+          {displayImageUrl ? (
             <>
               {/* Fitted preview image */}
               <button
@@ -408,8 +365,6 @@ export default function PlayerLocationView({
               )}
             </>
           ) : (
-            !stateLoading &&
-            !stateError &&
             locationState && (
               <div className="flex items-center justify-center py-24">
                 <p className="text-muted text-sm">No map available</p>
@@ -417,45 +372,47 @@ export default function PlayerLocationView({
             )
           )}
         </div>
-      </div>
-    );
-  }
-
-  // Location list view
-  return (
-    <div className="p-4">
-      <div className="mb-4 flex items-center gap-3">
-        <h2 className="text-heading text-sm font-semibold">Maps</h2>
-        {planner}
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {locations.map(location => (
-          <button
-            key={location.id}
-            onClick={() => handleSelectLocation(location)}
-            className="bg-surface-raised border-divider group overflow-hidden rounded-lg border shadow-sm transition-shadow hover:shadow-md"
-          >
-            <div className="bg-surface-secondary relative h-40 w-full overflow-hidden">
-              {location.mapImageUrl ? (
-                <img
-                  src={location.mapImageUrl}
-                  alt={location.name}
-                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                />
-              ) : (
-                <div className="text-muted flex h-full w-full items-center justify-center">
-                  <MapIcon size={28} />
-                </div>
-              )}
-            </div>
-            <div className="bg-surface-raised border-divider border-t px-3 py-2 text-left">
-              <p className="text-heading truncate text-sm font-semibold">
-                {location.name}
-              </p>
-            </div>
-          </button>
-        ))}
-      </div>
+      ) : locations.length > 0 ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {locations.map(location => (
+            <button
+              key={location.id}
+              onClick={() => setSelectedId(location.id)}
+              className="bg-surface-raised border-divider group overflow-hidden rounded-lg border shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="bg-surface-secondary relative h-40 w-full overflow-hidden">
+                {location.mapImageUrl ? (
+                  <img
+                    src={location.mapImageUrl}
+                    alt={location.name}
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="text-muted flex h-full w-full items-center justify-center">
+                    <MapIcon size={28} />
+                  </div>
+                )}
+              </div>
+              <div className="bg-surface-raised border-divider border-t px-3 py-2 text-left">
+                <p className="text-heading truncate text-sm font-semibold">
+                  {location.name}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-3 py-16">
+          {campaignCode && loading ? (
+            <Loader2 size={24} className="text-muted animate-spin" />
+          ) : (
+            <>
+              <MapIcon size={36} className="text-faint" />
+              <p className="text-muted text-sm">No maps shared yet</p>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

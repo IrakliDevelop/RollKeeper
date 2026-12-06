@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/forms/button';
 import { NumberInput } from '@/components/ui/forms/NumberInput';
 import { ScaleControls } from './ScaleControls';
 import { PlanMap } from './PlanMap';
-import { loadPlan, routeFeet, type Waypoint } from './plan';
+import { useRouteDraft } from './useRouteDraft';
+import { routeFeet, type Waypoint } from './plan';
 
 export interface PlannerImage {
   src: string;
@@ -20,13 +21,12 @@ export function PlanEditor({
   scope: string;
 }) {
   const key = 'map-route-v1:' + JSON.stringify([scope, image.key]);
-  const [plan, setPlan] = useState(() => loadPlan(key));
-  const [calibrating, setCalibrating] = useState(!plan.feetPerPixel);
+  const { plan, editPlan, saveError } = useRouteDraft(key);
+  const [changingScale, setCalibrating] = useState(false);
+  const calibrating = changingScale || !plan.feetPerPixel;
   const [marks, setMarks] = useState<Waypoint[]>([]);
   const [size, setSize] = useState<{ width: number; height: number }>();
   const [loadError, setLoadError] = useState(false);
-  const [saveError, setSaveError] = useState(false);
-  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     const img = new Image();
@@ -40,21 +40,10 @@ export function PlanEditor({
     };
   }, [image.src]);
 
-  useEffect(() => {
-    if (!dirty || !plan.feetPerPixel) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(plan));
-      setSaveError(false);
-    } catch {
-      setSaveError(true);
-    }
-  }, [key, plan, dirty]);
-
   function updatePoints(change: (old: Waypoint[]) => Waypoint[]) {
     if (calibrating) setMarks(change);
     else {
-      setDirty(true);
-      setPlan(old => ({ ...old, points: change(old.points) }));
+      editPlan(old => ({ ...old, points: change(old.points) }));
     }
   }
   function handleAdd(p: Point) {
@@ -67,6 +56,10 @@ export function PlanEditor({
     );
   }
   const points = calibrating ? marks : plan.points;
+  const lengthLabel = plan.feetPerPixel
+    ? Math.round(routeFeet(plan.points, plan.feetPerPixel)).toLocaleString() +
+      ' ft'
+    : undefined;
   if (loadError)
     return <p role="alert">Couldn’t read this map. Choose another image.</p>;
   if (!size) return <p role="status">Opening map…</p>;
@@ -76,8 +69,7 @@ export function PlanEditor({
         <ScaleControls
           marks={marks}
           onApply={feetPerPixel => {
-            setDirty(true);
-            setPlan(old => ({ ...old, feetPerPixel }));
+            editPlan(old => ({ ...old, feetPerPixel }));
             setCalibrating(false);
           }}
           onCancel={plan.feetPerPixel ? () => setCalibrating(false) : undefined}
@@ -88,10 +80,7 @@ export function PlanEditor({
             <div>
               <p className="type-small text-muted">Route length</p>
               <output className="type-num-lg text-heading">
-                {Math.round(
-                  routeFeet(plan.points, plan.feetPerPixel!)
-                ).toLocaleString()}{' '}
-                ft
+                {lengthLabel}
               </output>
             </div>
             <NumberInput
@@ -102,8 +91,7 @@ export function PlanEditor({
               min={0}
               value={plan.radius}
               onChange={radius => {
-                setDirty(true);
-                setPlan(old => ({
+                editPlan(old => ({
                   ...old,
                   radius: Math.max(0, radius ?? 0) || undefined,
                 }));
@@ -130,7 +118,17 @@ export function PlanEditor({
         name={image.name}
         points={points}
         radius={calibrating ? 0 : (plan.radius ?? 0) / plan.feetPerPixel!}
-        onUndo={() => updatePoints(old => old.slice(0, -1))}
+        label={
+          calibrating
+            ? undefined
+            : points.length === 1 && plan.radius
+              ? plan.radius.toLocaleString() + ' ft radius'
+              : lengthLabel
+        }
+        onUndo={() => {
+          const id = points.at(-1)?.id;
+          updatePoints(old => old.filter(point => point.id !== id));
+        }}
         onAdd={handleAdd}
         onMove={(id, point) =>
           updatePoints(old =>

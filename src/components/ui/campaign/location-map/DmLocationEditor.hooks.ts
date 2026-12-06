@@ -126,7 +126,11 @@ import {
   type ArrangeMapsSession,
 } from './arrangeMaps';
 import type { DmLocationEditorProps } from './DmLocationEditor.types';
-import type { GridSettings, LocationMap } from '@/types/location';
+import type {
+  GridSettings,
+  LocationMap,
+  SyncedLocation,
+} from '@/types/location';
 import type {
   BattleMap,
   MarkerDetail,
@@ -1683,6 +1687,7 @@ export function useDmLocationEditor(
 
       // Try image export first, fall back to JSON if it fails (e.g. CORS)
       let snapshotUrl: string | undefined;
+      let snapshotFrame: SyncedLocation['snapshotFrame'];
       const filteredState = '';
 
       const fogState = getViewportFogManager(vp).getState();
@@ -1705,15 +1710,15 @@ export function useDmLocationEditor(
           renderHooks: createRenderHooks(),
           // Players get the same snapshot whichever app theme the DM has on.
           theme: 'light',
-          ...(fogState
-            ? {
-                afterElements: (ctx: CanvasRenderingContext2D) => {
-                  new FogRenderer({
-                    playerStyle: resolvePlayerFogStyle(location.fogAppearance),
-                  }).renderForExport(ctx, fogState, 'player');
-                },
-              }
-            : {}),
+          afterElements: ctx => {
+            const { a, e, f } = ctx.getTransform();
+            snapshotFrame = [a, e, f, ctx.canvas.width, ctx.canvas.height];
+            if (fogState) {
+              new FogRenderer({
+                playerStyle: resolvePlayerFogStyle(location.fogAppearance),
+              }).renderForExport(ctx, fogState, 'player');
+            }
+          },
         });
       } catch (error) {
         console.warn('Failed to export image:', error);
@@ -1769,6 +1774,7 @@ export function useDmLocationEditor(
         mapImageUrl: location.mapImageUrl,
         mapImageSize: location.mapImageSize,
         snapshotUrl,
+        snapshotFrame: snapshotUrl ? snapshotFrame : undefined,
         canvasState: filteredState,
         gridEnabled,
         gridSettings: location.gridSettings,
