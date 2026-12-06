@@ -69,7 +69,6 @@ import { NavigationContext } from '@/contexts/NavigationContext';
 import { useSimpleDiceRoll } from '@/hooks/useSimpleDiceRoll';
 import { useSheetRoll } from '@/hooks/useSheetRoll';
 import { useLiveInitiative } from '@/hooks/useLiveInitiative';
-import { useLocationSync } from '@/hooks/useLocationSync';
 import { usePartySync } from '@/hooks/usePartySync';
 
 import { RollSummary } from '@/types/dice';
@@ -356,11 +355,6 @@ export default function CharacterSheet() {
     characterId,
     onRemovedFromCampaign: handleRemovedFromCampaign,
   });
-
-  // Location sync — used to conditionally show Map tab
-  const { locations: syncedLocations } = useLocationSync(
-    playerSync.campaignCode ?? undefined
-  );
 
   // Party sync — used for send-item targets, the party HP sidebar, and the
   // initiative panel. A single instance shared across all three so poke-
@@ -1270,7 +1264,6 @@ export default function CharacterSheet() {
                   calendarDays={calendarDays}
                   campaignCode={playerSync.campaignCode ?? undefined}
                   customCounter={sharedState?.customCounter}
-                  locationCount={syncedLocations.length}
                   onSendItem={onSendItem}
                 />
               </main>

@@ -16,7 +16,10 @@ const ACTIVITY_EVENTS = [
 interface UseLocationSyncResult {
   locations: LocationMetadata[];
   loading: boolean;
-  fetchLocationState: (id: string) => Promise<SyncedLocation | null>;
+  fetchLocationState: (
+    id: string,
+    updatedAt: string
+  ) => Promise<SyncedLocation | null>;
 }
 
 export function useLocationSync(
@@ -58,14 +61,13 @@ export function useLocationSync(
   }, [campaignCode, isIdle]);
 
   const fetchLocationState = useCallback(
-    async (id: string): Promise<SyncedLocation | null> => {
+    async (id: string, updatedAt: string): Promise<SyncedLocation | null> => {
       if (!campaignCode) return null;
 
       // Check if we have a cached version and if it's still fresh
       const cached = cacheRef.current.get(id);
-      const metadata = locations.find(l => l.id === id);
 
-      if (cached && metadata && cached.updatedAt === metadata.updatedAt) {
+      if (cached && cached.updatedAt === updatedAt) {
         return cached.data;
       }
 
@@ -89,7 +91,7 @@ export function useLocationSync(
         return null;
       }
     },
-    [campaignCode, locations]
+    [campaignCode]
   );
 
   // Track user activity to detect idle

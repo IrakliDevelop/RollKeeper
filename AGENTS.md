@@ -185,7 +185,7 @@ The character page (`/player/characters/[characterId]`) uses `TabbedCharacterShe
 | Features | Sub-tabs: Abilities (extended features) · Inspiration · Proficiencies |
 | Character | Sub-tabs: Session Notes · Features & Background · Dice |
 | Calendar | The campaign's shared calendar when the DM syncs one, otherwise the character's own |
-| Map | The campaign's synced locations (only shown when the campaign has at least one) |
+| Map | Private route planning on a map image or a shared campaign location |
 
 **UX principles to follow when adding or changing content in this page:**
 - Keep each tab focused — don't pile unrelated sections into an existing tab; add a new tab instead

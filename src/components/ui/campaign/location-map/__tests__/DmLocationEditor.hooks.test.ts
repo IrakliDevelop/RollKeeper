@@ -24,7 +24,9 @@ const autoSaveClear = vi.hoisted(() => vi.fn(async () => {}));
 // handleSyncToPlayers tolerates the throw (it falls through to the JSON
 // payload); individual tests override the result with mockResolvedValueOnce.
 const exportImageMock = vi.hoisted(() =>
-  vi.fn(async (): Promise<Blob | null> => {
+  vi.fn<
+    (viewport: Viewport, options: ExportImageOptions) => Promise<Blob | null>
+  >(async () => {
     throw new Error('exportImage unavailable in jsdom');
   })
 );
@@ -498,6 +500,35 @@ describe('useDmLocationEditor — handleSyncToPlayers marker projection', () => 
     expect(result.current.hasUnsyncedChanges).toBe(true);
   });
 
+  it('publishes the render transform so matching snapshot frames can reuse private routes', async () => {
+    useLocationStore.getState().addLocation('TEST01', baseLocation);
+    const { result } = await setup('location');
+    exportImageMock.mockImplementationOnce(async (_vp, options) => {
+      options.afterElements?.(
+        {
+          getTransform: () => ({ a: 1.5, e: -12, f: 24 }),
+          canvas: { width: 600, height: 300 },
+        } as unknown as CanvasRenderingContext2D,
+        400,
+        200
+      );
+      return new Blob(['snapshot'], { type: 'image/jpeg' });
+    });
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      Response.json({ url: '/maps/ruins.jpg' })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    await act(async () => {
+      await result.current.handleSyncToPlayers();
+    });
+    const publication = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes('/locations/loc-1')
+    );
+    expect(
+      JSON.parse(String(publication?.[1]?.body)).location.snapshotFrame
+    ).toEqual([1.5, -12, 24, 600, 300]);
+  });
+
   it('publishes the cloudy player style for a cloudy location', async () => {
     const cloudyLocation: LocationMap = {
       ...baseLocation,
@@ -533,7 +564,10 @@ describe('useDmLocationEditor — handleSyncToPlayers marker projection', () => 
     const renderForExport = vi
       .spyOn(FogRenderer.prototype, 'renderForExport')
       .mockImplementation(() => {});
-    const ctx = {} as CanvasRenderingContext2D;
+    const ctx = {
+      getTransform: () => ({ a: 2, e: 0, f: 0 }),
+      canvas: { width: 200, height: 200 },
+    } as unknown as CanvasRenderingContext2D;
     options.afterElements?.(ctx, 100, 100);
     expect(renderForExport).toHaveBeenCalledWith(
       ctx,

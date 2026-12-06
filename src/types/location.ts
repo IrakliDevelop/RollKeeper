@@ -48,6 +48,14 @@ export interface SyncedLocation {
   mapImageUrl: string;
   mapImageSize: { w: number; h: number };
   snapshotUrl?: string; // Rendered PNG of the canvas (no dmOnly elements)
+  /** World-to-pixel scale, pixel offset and dimensions of the published snapshot. */
+  snapshotFrame?: [
+    scale: number,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ];
   canvasState: string; // filtered — no dmOnly elements (legacy, empty when snapshot used)
   gridEnabled: boolean;
   gridSettings?: GridSettings;

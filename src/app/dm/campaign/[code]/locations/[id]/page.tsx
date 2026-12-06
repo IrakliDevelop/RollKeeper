@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
+import { MapPlanner } from '@/components/ui/campaign/map-planner/MapPlanner';
 import { CampaignHeader } from '@/components/ui/campaign/CampaignHeader';
 import { CampaignSettingsSyncControls } from '@/components/ui/campaign/CampaignSettingsSyncControls';
 import DmLocationEditor from '@/components/ui/campaign/location-map/DmLocationEditor';
@@ -66,6 +67,16 @@ export default function LocationEditorPage() {
       )}
       <CampaignHeader
         crumb={{ href: `/dm/campaign/${code}/locations`, label: 'Locations' }}
+        actions={
+          <MapPlanner
+            scope={`dm:${code}`}
+            image={{
+              src: location.mapImageUrl,
+              name: location.name,
+              key: id,
+            }}
+          />
+        }
         title={
           <h1 className="type-heading text-heading truncate">
             {location.name}
