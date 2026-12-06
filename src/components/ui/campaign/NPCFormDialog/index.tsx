@@ -26,6 +26,7 @@ import { useItemsData } from '@/hooks/useItemsData';
 import { useMagicItemsData } from '@/hooks/useMagicItemsData';
 import { useNpcFormState } from './useNpcFormState';
 import { usePortraitUpload } from './usePortraitUpload';
+import { cn } from '@/utils/cn';
 import { npcInventoryItemToFormData } from '@/utils/npcInventoryItemForm';
 import type { CampaignCreatureKind, CampaignNPC } from '@/types/encounter';
 import type { NpcFormPayload, SubmitBlocker } from './npcFormPayload';
@@ -176,7 +177,7 @@ export function NPCFormDialog({
       id: `${tabsId}-stats`,
       label: 'Stat block',
       content: (
-        <div className="space-y-5">
+        <div className="space-y-5 pt-4">
           <StatBlockTab
             draft={draft}
             update={update}
@@ -191,7 +192,7 @@ export function NPCFormDialog({
       id: `${tabsId}-spells`,
       label: 'Spells',
       content: (
-        <div className="space-y-5">
+        <div className="space-y-5 pt-4">
           <SpellsTab
             draft={draft}
             update={update}
@@ -252,7 +253,11 @@ export function NPCFormDialog({
               onValueChange={value => setActiveTab(value as FormTab)}
               // The list scrolls sideways, so it can shrink; keep it whole.
               className="flex min-h-0 flex-1 flex-col [&>[role=tablist]]:shrink-0"
-              contentClassName="min-h-0 flex-1 overflow-y-auto"
+              contentClassName={cn(
+                'min-h-0 flex-1 overflow-y-auto',
+                (activeTab === 'stats' || activeTab === 'spells') &&
+                  'scroll-pt-20 pt-0'
+              )}
               tabs={tabs}
             />
           </div>

@@ -101,6 +101,7 @@ export function NPCSpellListEditor({
       level={3}
       heading="Spells"
       contentClassName="space-y-4"
+      stickyHeading
       trailing={
         <Button
           ref={addButton}
