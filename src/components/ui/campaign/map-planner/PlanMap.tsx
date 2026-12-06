@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { Point } from '@fieldnotes/core';
 import { Button } from '@/components/ui/forms/button';
+import { UndoPointButton } from './UndoPointButton';
 import { RouteOverlay } from './RouteOverlay';
 import type { Waypoint } from './plan';
 
@@ -177,9 +178,7 @@ export function PlanMap({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!previewOnly && (
-          <Button size="sm" disabled={!points.length} onClick={onUndo}>
-            Undo last point
-          </Button>
+          <UndoPointButton disabled={!points.length} onUndo={onUndo} />
         )}
         <Button
           size="sm"
