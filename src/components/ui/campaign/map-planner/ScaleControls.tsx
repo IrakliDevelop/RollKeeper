@@ -23,8 +23,8 @@ export function ScaleControls({
   return (
     <>
       <p className="type-small text-muted">
-        Mark both ends of the printed scale, then enter the distance between
-        them.
+        Mark two points and enter the straight-line distance between them. Use
+        the map’s scale or a distance set by the DM.
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <NumberInput
