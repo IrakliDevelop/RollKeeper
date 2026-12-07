@@ -1,6 +1,6 @@
 import { ProcessedItem } from '@/types/items';
 import { MagicItemRarity, MagicItemCategory } from '@/types/character';
-import type { InventoryFormData } from '@/components/ui/game/inventory/ItemForm';
+import type { InventoryFormData } from '@/types/itemForms';
 
 const VALID_RARITIES: MagicItemRarity[] = [
   'common',

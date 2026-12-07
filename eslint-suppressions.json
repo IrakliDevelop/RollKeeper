@@ -2671,11 +2671,6 @@
       "count": 1
     }
   },
-  "src/utils/itemConversion.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/itemDataLoader.ts": {
     "complexity": {
       "count": 2
@@ -2704,11 +2699,6 @@
       "count": 1
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "src/utils/npcInventoryItemForm.ts": {
-    "import/no-restricted-paths": {
       "count": 1
     }
   },
