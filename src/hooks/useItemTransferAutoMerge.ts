@@ -145,8 +145,16 @@ export function useItemTransferAutoMerge({
           // array, unless the encoder explicitly writes the array literal.
           // `|| []` alone would NOT catch this — `{}` is truthy — so this
           // normalizes at the one place both paths converge, rather than
-          // trusting either producer.
+          // trusting either producer. Same for `charges` (no charges is
+          // `undefined`) and `chargePool.abilities`.
           properties: Array.isArray(item.properties) ? item.properties : [],
+          charges: Array.isArray(item.charges) ? item.charges : undefined,
+          chargePool: item.chargePool && {
+            ...item.chargePool,
+            abilities: Array.isArray(item.chargePool.abilities)
+              ? item.chargePool.abilities
+              : [],
+          },
           isAttuned: false,
           isEquipped: false,
         });
