@@ -97,9 +97,9 @@ verifies generated Supabase types match the schema
 `eslint.config.mjs` makes these rules errors: `max-lines` 400,
 `max-lines-per-function` 120 (200 in `.tsx`), `complexity` 15, `max-depth` 4,
 `max-params` 4 (blank lines and comments not counted), `no-console` (only
-`console.warn` and `console.error` allowed), and
-`@typescript-eslint/consistent-type-imports` and
-`@typescript-eslint/no-unused-vars`. Tests allow 1000 lines and have no
+`console.warn` and `console.error` allowed) and
+`@typescript-eslint/no-unused-vars` (unused imports are removed by `--fix`).
+Tests allow 1000 lines and have no
 per-function limit; stories allow 600 lines; `scripts/` allows 600 lines, 200
 per function and any console call; tool config files have no per-function
 limit; `*.generated.*` files skip the size and complexity rules.
@@ -117,17 +117,28 @@ global warning ceiling, and fails when a frozen count is higher than the file
 still needs. After fixing violations, run `npm run lint:prune` and commit
 `eslint-suppressions.json`. Never raise a count by hand or with
 `--suppress-all` to get a PR green; a count that goes up in a PR diff needs a
-reason. Moving or renaming a file loses its suppressions (they are keyed by
-path). On a merge conflict in the file, keep the higher count, then run
+reason. On a merge conflict in the file, keep the higher count, then run
 `npm run lint:prune`.
 
+Suppressions are keyed by path, so a moved or renamed file loses them: run
+`npx eslint --suppress-all <new path>` and `npm run lint:prune` in the same
+PR. Reviewers should watch for counts that go up in
+`eslint-suppressions.json`.
+
 **On commit**, lint-staged runs `eslint --fix --prune-suppressions` and then
-`prettier --write` on staged files, and the hook stages
-`eslint-suppressions.json`. `--fix` applies to frozen violations too: the
-first commit that touches a file rewrites its type-only imports to
-`import type` and deletes its unused imports, and lowers that file's counts.
-`npm run lint:fix` (and `npm run format`) does this to every file at once, so
-don't run it on a shared branch.
+`prettier --write` on the staged files. `--fix` also applies to frozen
+violations, so it removes unused imports in every touched file. Prune lowers
+that file's counts in `eslint-suppressions.json`, and the hook stages that
+file. `npm run lint:fix` (and `npm run format`) does the same to every file
+at once, so don't run it on a shared branch.
+
+**Not enforced yet (owner decision):**
+- `@typescript-eslint/consistent-type-imports`: 408 violations in 276 files
+  when this was written. Its autofix would rewrite import lines in nearly
+  every touched file. The choice is between fixing files gradually as they
+  are touched or in one codemod PR.
+- Import order: AGENTS.md does not say where `@/lib`, `@/store`, `@/test`,
+  `@/contexts`, relative imports and node built-ins go.
 
 ## Manual browser acceptance (Claude-specific)
 
