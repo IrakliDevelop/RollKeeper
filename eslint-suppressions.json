@@ -1,0 +1,3907 @@
+{
+  ".agents/skills/rollkeeper-manual-browser/scripts/generate-fake-seed.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "e2e-nightly/reconnect-stress.nightly.spec.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "e2e-rollback-drill/rollback-drill.spec.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "e2e/auth/auth-shell.spec.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "e2e/helpers.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "e2e/map-sheet-drawer.spec.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "e2e/marker-loot-locked-claim.spec.ts": {
+    "max-params": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 28
+    }
+  },
+  "e2e/single-writer-sync.spec.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "relay/src/backend.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "relay/src/gateLog.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "relay/src/layer-sync.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "relay/src/presenceLanes.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "relay/src/reservedSenders.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "relay/src/server.ts": {
+    "no-console": {
+      "count": 6
+    }
+  },
+  "scripts/calendar-documents.integration.test.mjs": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "scripts/campaign-settings.integration.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "scripts/changed-copy.mjs": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "scripts/combat-log-archive-documents.integration.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "scripts/encounter-documents.integration.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "scripts/membership-cutover.integration.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "scripts/membership-http.integration.test.mjs": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "scripts/shop-redis.integration.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/supabase-integration.test.mjs": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/app/account/__tests__/page.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/assets/proxy/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/assets/upload/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/avatar/delete/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/avatar/upload/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/banner/delete/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/banner/upload/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/bestiary/__tests__/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/bestiary/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/bestiary/search/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/bestiary/token/[source]/[name]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/calendar-sync/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/calendar-sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign-settings/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign-settings/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/campaign.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/initiative-submission.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/join.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/players.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/remove-player.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/shared-initiative-request.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/shared-settings.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/sync-conflict.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/sync-poke.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/__tests__/sync.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/battlemap-token/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/battlemaps/[id]/markers/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/battlemaps/[id]/markers/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/battlemaps/[id]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/battlemaps/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/display-key/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/initiative-submission/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/join/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/locations/[id]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/locations/__tests__/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/locations/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/party-hp/__tests__/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/party-hp/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/players/[playerId]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/players/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/api/campaign/[code]/shared/__tests__/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shared/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 3
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/purchases/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/purchases/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/sales/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shops/[npcId]/sales/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/shops/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/turn-request/__tests__/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/[code]/turn-request/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/__tests__/create.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-invitations/[id]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-invitations/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-session/redeem/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-session/rotate/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-session/status/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/guest-sessions/[id]/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/membership-invitations/respond/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/membership-invitations/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/membership-links/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/membership-readiness/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/campaign/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/api/character/share/__tests__/share.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/character/share/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/api/classes/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/combat-log-sync/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/combat-log-sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/encounter-sync/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/encounter-sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/internal/calendar-projection/drain/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/internal/campaign-settings-projection/drain/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/items/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/magic-item-sync/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/magic-item-sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/magic-items/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/npc-sync/route.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/npc-sync/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/api/npc/delete/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/npc/upload/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/api/spells/route.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/dm/campaign/[code]/battlemaps/[id]/display/__tests__/page.markerActivation.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/dm/campaign/[code]/battlemaps/[id]/display/__tests__/page.presence.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/app/dm/campaign/[code]/battlemaps/page.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/dm/campaign/[code]/locations/page.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/dm/campaign/[code]/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/dm/migrate/[code]/__tests__/page.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 5
+    }
+  },
+  "src/app/dm/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/import/[characterId]/ImportCharacterPage.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/import/[characterId]/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/player/backup/__tests__/page.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/app/player/characters/[characterId]/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/app/player/characters/new/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/app/player/page.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/EquippedWeapons.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/PersistenceBootstrap.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/components/PersistenceBootstrap.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/QuickFeatures.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/QuickSpells.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/components/SpellManagement.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 4
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/components/SpellcastingStats.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/__tests__/campaign-smoke.test.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/components/__tests__/combat-smoke.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/__tests__/dm-xp-award-processor.test.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/auth/AuthForm.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/bestiary/BestiaryCompendiumClient.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/bestiary/BestiaryFiltersPanel.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/bestiary/MonsterCard.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/bestiary/MonsterModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/classes/ClassCard.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/classes/ClassCompendiumClient.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/classes/ClassDetailClient.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/classes/ClassFiltersPanel.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/feats/FeatsCompendiumClient.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/feats/FeatsFiltersPanel.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/CurrencyManager.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/HeroicInspirationTracker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/InventoryManager.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/XPTracker.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/__tests__/CurrencyManager.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/shared/character/__tests__/InventoryManager.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/shared/combat/HitPointTracker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/shared/combat/__tests__/HitPointTracker.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/shared/spells/SpellFormFields.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/shared/spells/SpellSlotTracker.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/spellbook/PersonalSpellbook.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/spellbook/SpellCard.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/spellbook/SpellDetailModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/spellbook/SpellFiltersPanel.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/spellbook/SpellbookClient.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/CalendarGrid.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/CalendarSettingsPanel.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/CalendarSyncControls.tsx": {
+    "complexity": {
+      "count": 5
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/CalendarView.stories.tsx": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/CalendarView.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/EventDialog.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/EventListView.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/calendar/PlayerCalendarView.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/CampaignSettingsSyncControls.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/CampaignSettingsSyncControls.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 5
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/CombatLogArchiveSyncControls/CombatLogArchiveSyncControls.hooks.ts": {
+    "complexity": {
+      "count": 6
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 4
+    }
+  },
+  "src/components/ui/campaign/CombatLogArchiveSyncControls/CombatLogArchiveSyncControls.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/CombatLogArchiveSyncControls/index.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/DmCampaignMembershipControls.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/DmCloudWorkspaceControls.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/EncounterSyncControls/EncounterSyncControls.hooks.ts": {
+    "complexity": {
+      "count": 6
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 4
+    }
+  },
+  "src/components/ui/campaign/EncounterSyncControls/index.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/InitiativePanel.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/JoinCampaignDialog.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MagicItemLibrary/MagicItemLibrarySection.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MagicItemLibrary/MagicItemSyncControls.tsx": {
+    "complexity": {
+      "count": 5
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/MigrationWizard.hooks.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/MigrationWizard.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/steps/FamilyStep.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/steps/ReportStep.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/MigrationWizard/steps/WorkspaceStep.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCDetailDialog/NpcInventoryRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCDetailDialog/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCFormDialog/index.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCFormDialog/npcFormDraft.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCFormDialog/npcFormPayload.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NPCSpellTab/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NpcLibrary/NpcLibraryRow.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NpcLibrary/NpcLibrarySection.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NpcSyncControls/NpcSyncControls.hooks.ts": {
+    "complexity": {
+      "count": 5
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 3
+    }
+  },
+  "src/components/ui/campaign/NpcSyncControls/NpcSyncControls.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/NpcSyncControls/index.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PartyHPSidebar.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerDetailDialog/InventoryTab.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerDetailDialog/OverviewTab.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerDetailDialog/SpellsTab.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerDetailDialog/index.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerRosterRow.test.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/PlayerSummaryCard.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/SyncIndicator.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/XpAwardControl.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/CreatureDrawer/CreatureStatTiles.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/DmBattleMapCanvas.hooks.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 12
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/DmBattleMapCanvas.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/DmVttScreen.hooks.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/DmVttScreen.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/DmVttToolbar.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/TokenDragDistanceBadge.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/__tests__/DmBattleMapCanvas.hooks.markers.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/__tests__/DmBattleMapCanvas.hooks.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/__tests__/DmBattleMapCanvas.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    }
+  },
+  "src/components/ui/campaign/dm-vtt/__tests__/combatantToken.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/BattleMapViewsControl/index.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/DmLocationEditor.hooks.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 12
+    },
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 3
+    }
+  },
+  "src/components/ui/campaign/location-map/DmLocationEditor.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/DmLocationToolOptions.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/DmLocationToolbar.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/DmSelectionOptions.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/MarkerDetailPanel/LootEditor.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/MarkerDetailPanel/MarkerDetailPanel.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/MarkerDetailPanel/index.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/PlayerBattleMapCanvas.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/PlayerLocationView.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationEditor.hooks.focus.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationEditor.hooks.markers.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationEditor.hooks.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationEditor.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationEditor.viewsControl.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationLayersPanel.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/DmLocationToolOptions.test.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/PlayerBattleMapCanvas.markers.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/PlayerBattleMapCanvas.portalIsolation.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/PlayerBattleMapCanvas.presence.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/PlayerBattleMapCanvas.shop.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/__tests__/shopTokenActivation.integration.test.tsx": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/awarenessSync.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/battleMapExport.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/elementAudience.ts": {
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/components/ui/campaign/location-map/fog/__tests__/FogMaterialPreview.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/fog/__tests__/resolveMapImageBounds.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/fog/useDmFogControls.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/fog/useFogPresetControls.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/layerContract.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/layerSync.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/markerData.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/markerPainter.ts": {
+    "max-params": {
+      "count": 5
+    }
+  },
+  "src/components/ui/campaign/location-map/markerPortal.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/markerWrites.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/markerWrites.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/movementCommit.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/movementTracking.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/teleportClip.ts": {
+    "max-params": {
+      "count": 6
+    }
+  },
+  "src/components/ui/campaign/location-map/useBattleMapMovement.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/useMarkerWrites.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/map-planner/PlanEditor.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/map-planner/PlanMap.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-shop/ShopItemCard.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-shop/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/CharacterDock/DockSpells.hooks.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/CombatRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/PlayerVttScreen.hooks.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/SheetDrawer/SheetDrawer.stories.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/SheetDrawer/tabs/OverviewFavorites.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/player-vtt/SpellPlacementController.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/token-overlay/DecorationItem.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/token-overlay/usePlayerTokenDecorations.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/AbilitiesSection/AbilitiesSection.stories.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ActionsSection.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ArmorClassManager.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/AvatarUpload.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/CharacterBasicInfo.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/CharacterHUD.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ClassResourceTracker.stories.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ClassResourceTracker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/CombatStats.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ExtendedFeatures/ExtendedFeaturesSection.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ExtendedFeatures/FeatureModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ExtendedFeatures/GrantedSpellPicker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ExtendedFeatures/UnifiedFeatureModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/HeroicInspirationTracker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/HitDiceTracker.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/HitPointManager.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/LanguagesAndProficiencies.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/LevelUpWizard/LevelUpWizard.hooks.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/LevelUpWizard/index.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/LevelUpWizard/steps/ConfirmationStep.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/MulticlassManager.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupRecovery.hooks.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupRecovery.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    }
+  },
+  "src/components/ui/character/PlayerBackupRecovery.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.fixtures.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.hooks.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 9
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.hooks.ts": {
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 3
+    }
+  },
+  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.presentation.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/QRShareDialog.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/SimpleClassSelector.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/TabbedCharacterSheet.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/ToolProficienciesSection.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/ArmorFormDialog.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/ArmorRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/EquipmentTabs.test.tsx": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/MagicItemRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/MagicItemsTab.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/WeaponRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/equipment/WeaponsTab.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/summons/CreatureCreatorForm.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/summons/SummonCard.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/summons/SummonCreaturePickerModal.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/components/ui/character/summons/SummonsSubTab.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/tabbedSheetConfig.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/components/ui/character/useCharacterAutomaticSync.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/useCharacterCloudBackup.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/character/usePlayerBackupDashboard.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/CombatConfigDialog.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/EncounterList.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/EncounterView.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/MonsterStatBlockPanel.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/AddCombatantDialog/index.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/RowBadges.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/RowVitals.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/buildEntityActions.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/detail/DetailAbilityScores.utils.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/detail/DetailCombatInfo.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/detail/DetailHeader.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/detail/StatBlockEntryRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/encounter/combat-screen/detail/StatBlockTraits.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/CharacterStorageMigrationControls.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/DeviceRecoveryControls.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/ErrorBoundary.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/LevelUpOverlay.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/SaveIndicator.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/Toast.tsx": {
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/components/ui/feedback/YouDiedOverlay.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/__tests__/CharacterStorageMigrationControls.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/confirm-dialog/ConfirmDialogHost.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/ArmorAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/FeatureAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/ItemAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/MagicItemAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/SpellAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/WeaponAutocomplete.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/checkbox.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/input.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/radio-group.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/forms/textarea.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/ConditionDetailsModal.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/ConditionsDiseasesManager.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/DefensesAndSenses.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/InventoryManager.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/NoteModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/components/ui/game/NotesManager.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/SpellCastModal.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/SpellDetailsModal.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/TemporaryBuffsManager.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/__tests__/DicePreview.test.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/equipment/MagicItemForm.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/equipment/WeaponForm.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/inventory/ItemCard.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/inventory/ItemForm.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/game/inventory/ItemViewModal.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/layout/BookmarkTabs.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/layout/DragDropList.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ui/layout/section.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/utils/ClientOnly.tsx": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/__tests__/usePlayerSync.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/__tests__/useSharedCampaignState.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useArmorDbData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useAutoSave.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useCampaignItemSends.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useCampaignSync.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useCastSpell.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/hooks/useClassData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useDiceRoller.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/hooks/useDmCalendarSync.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useDmConditionOverrides.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/hooks/useDraggableY.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/hooks/useEquipmentFilters.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/hooks/useFeatureSourcesData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useItemTransferAutoMerge.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useItemsData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useMagicItemsData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useNumberField.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/usePartySync.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/usePlayerSync.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useSharedCampaignState.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/hooks/useShopSalesDrainLeader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useSimpleDiceRoll.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useSpellsData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useToolsData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/hooks/useWeaponsDbData.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/__tests__/battlemapPokeListener.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/__tests__/redis.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/battleMapSessionAuth.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/battlemapSync.test.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/battlemapSync.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/lib/crossTabEncounterSync.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/crossTabNpcSync.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/deviceRecovery.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/dmMessageQueue.ts": {
+    "max-params": {
+      "count": 3
+    }
+  },
+  "src/lib/durableDm/__tests__/familyAuthorityNormalizer.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/adapterConformance.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/calendar.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/campaignSettings.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/combatLogArchive.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/encounter.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/magicItem.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/__tests__/harnesses/npc.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/calendarAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/campaignSettingsAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/combatLogArchiveAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/encounterAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/magicItemAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/npcAdapter.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/adapters/shared.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/calendarFamily.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/campaignSettingsAwareStorage.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/campaignSettingsProjection.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/combatLogArchiveAwareStorage.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/combatLogArchiveFamily.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/encounterAwareStorage.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/encounterFamily.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/familyAuthorityNormalizer.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/magicItemFamily.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/durableDm/npcFamily.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/fieldnotesVtt.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/fogAppearanceRouteHandlers.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/__tests__/characterCandidateArbitration.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/__tests__/combatLogArchiveAuthority.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/__tests__/shadowJournal.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/automaticCharacterConflictService.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/automaticCharacterSyncRepository.ts": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 5
+    }
+  },
+  "src/lib/indexeddb/calendarAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/calendarRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/campaignSettingsAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/campaignSettingsRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/characterAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/characterCandidatePreview.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/characterCutoverSelection.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/characterPersistenceBootstrap.ts": {
+    "max-depth": {
+      "count": 2
+    }
+  },
+  "src/lib/indexeddb/characterRecovery.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/combatLogArchiveAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/combatLogArchiveRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/encounterAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/encounterRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/magicItemAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/magicItemRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/migrationCapture.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/migrationEngine.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/migrationRecovery.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/migrationValidation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/npcAuthority.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/indexeddb/npcRepository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/markerLootClaims.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/__tests__/playerBackupConflictCoordinator.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/__tests__/playerBackupCoordinator.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/__tests__/playerBackupManagement.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/__tests__/playerBackupOnlineExecution.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupConflictCoordinator.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/lib/playerBackup/playerBackupConflictResolution.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupCoordinator.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 5
+    }
+  },
+  "src/lib/playerBackup/playerBackupCopy.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupDashboard.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupOngoingExecution.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupOnlineExecution.ts": {
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupRunRepository.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/lib/playerBackup/playerBackupSafety.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/relayPoke.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/sanitizePublicMarkers.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/shopProjection.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/lib/shopPurchases.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/lib/supabase/automaticCharacterSyncService.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/supabase/automaticCharacterSyncValidation.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/supabase/automaticCharacterSyncWorker.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/lib/supabase/browserAutomaticCharacterSync.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/lib/supabase/browserAutomaticCharacterSync.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/lib/supabase/manualCharacterCloudService.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/lib/xpAwardQueue.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/prototypes/notes-module/FieldNotesCanvas.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/prototypes/notes-module/FieldNotesDemoPanels.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    }
+  },
+  "src/prototypes/notes-module/notesStore.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/characterStore-abilities.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/characterStore-inventory.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/store/__tests__/characterStore-persistence.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 5
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/characterStore-rest.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/combatLogStore.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/crossTabRosterSync.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/encounterStore.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/store/__tests__/npcStore.test.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/store/battleMapStore.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/calendarStore.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/characterStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 14
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 4
+    },
+    "max-params": {
+      "count": 6
+    }
+  },
+  "src/store/combatLogStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/dmStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/encounterStore.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/store/encounterStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/npcStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/store/playerStore.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 11
+    }
+  },
+  "src/test/helpers.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 5
+    }
+  },
+  "src/test/mocks/redis.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/types/campaign.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/types/character.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/types/encounter.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    }
+  },
+  "src/types/features.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    }
+  },
+  "src/utils/__tests__/additionalSpellsParser.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/additionalSpellsResolver.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/buildSharedInitiative.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/calculations-weapons-spells.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/calculations.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/calendarCalculations.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/classDataLoader.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/featureConversion.test.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/hpCalculations.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/__tests__/multiclass.test.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/utils/__tests__/test-utils.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/additionalSpellsParser.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/utils/additionalSpellsResolver.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 2
+    }
+  },
+  "src/utils/apiClient.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/armorConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/armorDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/attachedSpellsParser.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/utils/backgroundDataLoader.ts": {
+    "no-console": {
+      "count": 2
+    }
+  },
+  "src/utils/bestiaryDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/bestiaryFilters.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/utils/buildSharedInitiative.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/calculations.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/utils/classDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 4
+    },
+    "max-depth": {
+      "count": 4
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/classFilters.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/classResources/registry.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/classResources/selectors.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/utils/classResources/types.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/conditionsDiseasesLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "no-console": {
+      "count": 3
+    }
+  },
+  "src/utils/constants.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 4
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/utils/dicePreferences.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/diceSet.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/encounterConverter.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/utils/encounterSync.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/utils/encumbrance.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/featDataLoader.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/featureConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/utils/fileOperations.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/hpCalculations.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/itemConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    }
+  },
+  "src/utils/itemDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/lazyDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "no-console": {
+      "count": 8
+    }
+  },
+  "src/utils/magicItemConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/magicItemDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/multiclass.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/utils/npcLibrarySync.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/utils/npcSpellcasting.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/parseEntriesToHtml.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/partyPublicSheet.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/raceDataLoader.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/referenceParser.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/utils/sanitizeRichText.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/utils/sourceUtils.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/spellAoeDetection.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/spellConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 2
+    }
+  },
+  "src/utils/spellDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/utils/spellFilters.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    }
+  },
+  "src/utils/statBlockAbilities.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/utils/summonConverter.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 3
+    }
+  },
+  "src/utils/weaponConversion.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/weaponDataLoader.ts": {
+    "@typescript-eslint/consistent-type-imports": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "no-console": {
+      "count": 1
+    }
+  }
+}
