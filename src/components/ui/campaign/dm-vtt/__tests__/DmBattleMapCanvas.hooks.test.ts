@@ -131,6 +131,7 @@ import { attachPathBroadcast } from '@/components/ui/campaign/location-map/pathS
 import { attachAwarenessSync } from '@/components/ui/campaign/location-map/awarenessSync';
 import { attachRemoteMeasurements } from '@/components/ui/campaign/location-map/measureSync';
 import { createManagedBattleMapConnection } from '@/lib/battlemapSync';
+import { migrateCanvasToContract } from '@/components/ui/campaign/location-map/layerContract';
 import { useDmStore } from '@/store/dmStore';
 import { useDmBattleMapCanvas } from '../DmBattleMapCanvas.hooks';
 
@@ -511,5 +512,74 @@ describe('useDmBattleMapCanvas — focus lifecycle ownership', () => {
     callOrder.length = 0;
     unmount();
     expect(callOrder).not.toContain('connection.stop');
+  });
+});
+
+describe('useDmBattleMapCanvas — loading the saved canvas', () => {
+  const SAVED_AT = '2026-01-01T00:00:00.000Z';
+
+  function seedMap(canvasState: string) {
+    useBattleMapStore.setState({
+      battleMaps: {
+        TEST01: {
+          'bm-1': {
+            id: 'bm-1',
+            campaignCode: 'TEST01',
+            name: 'Map',
+            mapImageUrl: '',
+            mapImageSize: { w: 0, h: 0 },
+            canvasState,
+            dmOnlyElements: {},
+            gridEnabled: false,
+            linkedEncounterIds: [],
+            createdAt: SAVED_AT,
+            updatedAt: SAVED_AT,
+          },
+        },
+      },
+    });
+  }
+
+  beforeEach(() => {
+    useBattleMapStore.setState({ battleMaps: {} });
+    useDmStore.setState({ campaigns: [] });
+    vi.clearAllMocks();
+  });
+
+  it('loads a saved movement record stamped version 0 as version 1', () => {
+    seedMap(
+      JSON.stringify({
+        version: 6,
+        elements: [{ id: 'vtt-movement:tok-1', type: 'extension', version: 0 }],
+      })
+    );
+    const vp = makeVp();
+    const { result } = renderHook(() => useDmBattleMapCanvas(baseProps()));
+
+    act(() => {
+      result.current.handleReady(vp);
+    });
+
+    const loaded = JSON.parse(vi.mocked(vp.loadJSON).mock.calls[0]![0]);
+    expect(loaded.elements[0].version).toBe(1);
+  });
+
+  it('never saves an empty canvas over a saved state that failed to load', () => {
+    const saved = JSON.stringify({ version: 6, elements: [{ id: 'x' }] });
+    seedMap(saved);
+    const vp = makeVp();
+    vi.mocked(vp.loadJSON).mockImplementation(() => {
+      throw new Error('Invalid element');
+    });
+    vi.mocked(migrateCanvasToContract).mockReturnValueOnce(true);
+    const { result } = renderHook(() => useDmBattleMapCanvas(baseProps()));
+
+    act(() => {
+      result.current.handleReady(vp);
+    });
+
+    const map = useBattleMapStore.getState().getBattleMap('TEST01', 'bm-1');
+    expect(map?.canvasState).toBe(saved);
+    expect(map?.updatedAt).toBe(SAVED_AT);
   });
 });
