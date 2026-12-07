@@ -1,0 +1,3499 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`migrateCharacterData characterization — snapshots > ancientCustomClassSynthetic migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "<p>Left the monastery.</p>",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": true,
+    "name": "Mystic",
+    "spellcaster": "none",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Mystic",
+      "hitDie": 8,
+      "isCustom": true,
+      "level": 4,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [
+    {
+      "category": "feature",
+      "content": "<p>Once per rest.</p>",
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "id": "feat-1",
+      "title": "Psionic Talent",
+      "updatedAt": "2024-01-02T00:00:00.000Z",
+    },
+  ],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 4,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "ancient-custom",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": true,
+  "languages": [],
+  "level": 4,
+  "magicItems": [],
+  "name": "Vess",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 4,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": true,
+    "specificWeapons": [
+      "Longsword",
+    ],
+  },
+  "weapons": [
+    {
+      "category": "martial",
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "damage": [
+        {
+          "dice": "1d8",
+          "label": "Weapon Damage",
+          "type": "slashing",
+          "versatiledice": "1d10",
+        },
+      ],
+      "enhancementBonus": 0,
+      "id": "w-old",
+      "isEquipped": true,
+      "legacyDamage": {
+        "dice": "1d8",
+        "type": "slashing",
+        "versatiledice": "1d10",
+      },
+      "name": "Longsword",
+      "properties": [
+        "versatile",
+      ],
+      "updatedAt": "2024-01-02T00:00:00.000Z",
+      "weaponType": [
+        "melee",
+      ],
+    },
+    {
+      "category": "simple",
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "damage": [
+        {
+          "dice": "1d4",
+          "label": "Weapon Damage",
+          "type": "piercing",
+        },
+      ],
+      "enhancementBonus": 0,
+      "id": "w-new",
+      "isEquipped": false,
+      "name": "Dagger",
+      "properties": [
+        "finesse",
+      ],
+      "updatedAt": "2024-01-02T00:00:00.000Z",
+      "weaponType": [
+        "melee",
+        "thrown",
+      ],
+    },
+    {
+      "category": "simple",
+      "createdAt": "2024-01-02T00:00:00.000Z",
+      "damage": [],
+      "enhancementBonus": 0,
+      "id": "w-broken",
+      "isEquipped": false,
+      "name": "Club",
+      "properties": [],
+      "updatedAt": "2024-01-02T00:00:00.000Z",
+      "weaponType": [
+        "melee",
+      ],
+    },
+  ],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > ancientInitialCommit migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 13,
+    "dexterity": 14,
+    "intelligence": 17,
+    "strength": 8,
+    "wisdom": 12,
+  },
+  "alignment": "Neutral Good",
+  "armorClass": 12,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "Sage",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 6,
+    "isCustom": false,
+    "name": "Wizard",
+    "spellcaster": "full",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Wizard",
+      "hitDie": 6,
+      "isCustom": false,
+      "level": 3,
+      "spellcaster": "full",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 900,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "3d6",
+  "hitDicePools": {
+    "d6": {
+      "max": 3,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "current": 14,
+    "max": 17,
+    "temporary": 0,
+  },
+  "id": "mkfedmo0i",
+  "initiative": 2,
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 3,
+  "magicItems": [],
+  "name": "Ilsa Brightwater",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "Nino",
+  "race": "High Elf",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": true,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": true,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 4,
+      "used": 0,
+    },
+    "2": {
+      "max": 2,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 3,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > ancientMalformedStringBranch migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Cleric",
+    "spellcaster": "full",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Cleric",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": "5",
+      "spellcaster": "full",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": "5",
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "ancient-malformed",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": "5",
+  "magicItems": [],
+  "name": "Brother Aldo",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": "5",
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > ancientMinimal migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Warlock",
+    "spellcaster": "warlock",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Warlock",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 1,
+      "spellcaster": "warlock",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 1,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "mkfedmo0i",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 1,
+  "magicItems": [],
+  "name": "Old Pact",
+  "notes": [],
+  "pactMagic": {
+    "level": 1,
+    "slots": {
+      "max": 1,
+      "used": 0,
+    },
+  },
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 1,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > arrayInput migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "",
+    "spellcaster": "none",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 1,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 1,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "mkfedmo0i",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 1,
+  "magicItems": [],
+  "name": "",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 1,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > currentShape migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 8,
+    "constitution": 14,
+    "dexterity": 14,
+    "intelligence": 10,
+    "strength": 16,
+    "wisdom": 12,
+  },
+  "alignment": "Neutral Good",
+  "armorClass": 16,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "Soldier",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 10,
+    "isCustom": false,
+    "name": "Fighter",
+    "spellcaster": "none",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Fighter",
+      "hitDie": 10,
+      "isCustom": false,
+      "level": 5,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "isConcentrating": false,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2014",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 6500,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": 1,
+  },
+  "hitDice": "5d10",
+  "hitDicePools": {
+    "d10": {
+      "max": 5,
+      "used": 1,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 44,
+    "max": 44,
+    "temporary": 0,
+  },
+  "id": "current-1",
+  "initiative": {
+    "isOverridden": false,
+    "value": 2,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "lastMutatedAt": 1760000000000,
+  "lastMutatedBy": "tab-current",
+  "level": 5,
+  "magicItems": [],
+  "name": "Test Hero",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "Tester",
+  "race": "Human",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 12,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": true,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": true,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shareHpWithParty": true,
+  "sheetFavorites": [
+    {
+      "id": "w1",
+      "kind": "weapon",
+    },
+  ],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": true,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpellIds": [],
+    "knownSpellIds": [],
+    "preparedSpellIds": [],
+    "spellbookSettings": {
+      "showPreparedOnly": false,
+    },
+  },
+  "spellcastingStats": {
+    "isAbilityOverridden": false,
+    "spellcastingAbility": "intelligence",
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 5,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": true,
+    "simpleWeapons": true,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > earlyObjectEra migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 17,
+    "constitution": 14,
+    "dexterity": 14,
+    "intelligence": 10,
+    "strength": 8,
+    "wisdom": 12,
+  },
+  "alignment": "Chaotic Neutral",
+  "armorClass": 13,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "Charlatan",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Warlock",
+    "spellcaster": "warlock",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "Warlock",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 3,
+      "spellcaster": "warlock",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "experience": 900,
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "3d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 3,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 20,
+    "max": 24,
+    "temporary": 3,
+  },
+  "initiative": {
+    "isOverridden": false,
+    "value": 2,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "level": 3,
+  "magicItems": [],
+  "name": "Corin Ash",
+  "notes": [],
+  "pactMagic": {
+    "level": 2,
+    "slots": {
+      "max": 2,
+      "used": 1,
+    },
+  },
+  "playerName": "Dato",
+  "race": "Tiefling",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": true,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": true,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "totalLevel": 3,
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > emptyObject migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "",
+    "spellcaster": "none",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 1,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 1,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "mkfedmo0i",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 1,
+  "magicItems": [],
+  "name": "",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 1,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > lateEraEdgeCases migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 8,
+    "constitution": 14,
+    "dexterity": 14,
+    "intelligence": 10,
+    "strength": 16,
+    "wisdom": 12,
+  },
+  "alignment": "Neutral Good",
+  "armorClass": 16,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "Soldier",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Bard",
+    "spellcaster": "full",
+  },
+  "classResources": {
+    "bardic-inspiration": {
+      "usesExpended": 1,
+    },
+  },
+  "classes": [
+    {
+      "className": "Bard",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 4,
+      "spellcaster": "full",
+    },
+  ],
+  "concentration": {
+    "isConcentrating": false,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2014",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 6500,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 3,
+    "maxCount": 5,
+  },
+  "hitDice": "5d10",
+  "hitDicePools": {
+    "d8": {
+      "max": 4,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 44,
+    "max": 44,
+    "temporary": 0,
+  },
+  "id": "late-edge",
+  "initiative": {
+    "isOverridden": false,
+    "value": 2,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 4,
+  "magicItems": [],
+  "name": "Tamsin",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "Tester",
+  "race": "Human",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 3,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": true,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": true,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shareHpWithParty": true,
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": true,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 4,
+      "used": 0,
+    },
+    "2": {
+      "max": 3,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpellIds": [],
+    "knownSpellIds": [],
+    "preparedSpellIds": [],
+    "spellbookSettings": {
+      "showPreparedOnly": false,
+    },
+  },
+  "spellcastingStats": {
+    "isAbilityOverridden": false,
+    "spellcastingAbility": "intelligence",
+  },
+  "spells": [
+    {
+      "aoe": null,
+      "castingTime": "1 action",
+      "components": {
+        "material": false,
+        "somatic": true,
+        "verbal": true,
+      },
+      "createdAt": "2025-03-01T10:00:00.000Z",
+      "description": "Each creature in a 20-foot-radius sphere centered on that point must make a Dexterity saving throw.",
+      "duration": "Instantaneous",
+      "id": "spell-fireball",
+      "level": 3,
+      "name": "Fireball",
+      "range": "150 feet",
+      "school": "Evocation",
+      "updatedAt": "2025-03-01T10:00:00.000Z",
+    },
+    {
+      "aoe": {
+        "shape": "square",
+        "sizeFeet": 15,
+      },
+      "castingTime": "1 action",
+      "components": {
+        "material": false,
+        "somatic": true,
+        "verbal": true,
+      },
+      "createdAt": "2025-03-01T10:00:00.000Z",
+      "description": "A wave of thunderous force.",
+      "duration": "Instantaneous",
+      "id": "spell-thunderwave",
+      "level": 1,
+      "name": "Thunderwave",
+      "range": "150 feet",
+      "school": "Evocation",
+      "updatedAt": "2025-03-01T10:00:00.000Z",
+    },
+  ],
+  "stackableInspiration": true,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 4,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": true,
+    "simpleWeapons": true,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > midEraBard migrates to the pinned shape 1`] = `
+{
+  "abilities": {
+    "charisma": 18,
+    "constitution": 12,
+    "dexterity": 14,
+    "intelligence": 10,
+    "strength": 8,
+    "wisdom": 12,
+  },
+  "alignment": "Chaotic Good",
+  "armorClass": 14,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "Entertainer",
+  "characterBackground": {
+    "backstory": "<p>A wandering minstrel.</p>",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Bard",
+    "spellcaster": "full",
+  },
+  "classResources": {
+    "bardic-inspiration": {
+      "usesExpended": 2,
+    },
+  },
+  "classes": [
+    {
+      "className": "Bard",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 5,
+      "spellcaster": "full",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "experience": 6500,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 1,
+    "maxCount": 3,
+  },
+  "hitDice": "5d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 5,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 30,
+    "max": 38,
+    "temporary": 0,
+  },
+  "id": "mid-bard",
+  "initiative": {
+    "isOverridden": false,
+    "value": 2,
+  },
+  "inventoryItems": [],
+  "isTempACActive": true,
+  "isWearingShield": false,
+  "jackOfAllTrades": true,
+  "level": 5,
+  "magicItems": [],
+  "name": "Lirien Vale",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "Ana",
+  "race": "Half-Elf",
+  "reaction": {
+    "hasUsedReaction": true,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": true,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": true,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": true,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 4,
+      "used": 2,
+    },
+    "2": {
+      "max": 3,
+      "used": 0,
+    },
+    "3": {
+      "max": 2,
+      "used": 1,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "isAbilityOverridden": false,
+    "spellcastingAbility": "charisma",
+  },
+  "spells": [
+    {
+      "aoe": {
+        "shape": "circle",
+        "sizeFeet": 20,
+      },
+      "castingTime": "1 action",
+      "components": {
+        "material": false,
+        "somatic": true,
+        "verbal": true,
+      },
+      "createdAt": "2025-03-01T10:00:00.000Z",
+      "description": "Each creature in a 20-foot-radius sphere centered on that point must make a Dexterity saving throw.",
+      "duration": "Instantaneous",
+      "id": "spell-fireball",
+      "level": 3,
+      "name": "Fireball",
+      "range": "150 feet",
+      "school": "Evocation",
+      "updatedAt": "2025-03-01T10:00:00.000Z",
+    },
+    {
+      "aoe": null,
+      "castingTime": "1 action",
+      "components": {
+        "material": false,
+        "somatic": true,
+        "verbal": true,
+      },
+      "createdAt": "2025-03-01T10:00:00.000Z",
+      "description": "A creature you touch regains a number of hit points equal to 1d8 + your spellcasting ability modifier.",
+      "duration": "Instantaneous",
+      "id": "spell-cure-wounds",
+      "level": 1,
+      "name": "Cure Wounds",
+      "range": "Touch",
+      "school": "Evocation",
+      "updatedAt": "2025-03-01T10:00:00.000Z",
+    },
+  ],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 2,
+  "temporaryBuffs": [],
+  "totalLevel": 5,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": true,
+    "specificWeapons": [
+      "Rapier",
+    ],
+  },
+  "weapons": [
+    {
+      "category": "martial",
+      "createdAt": "2025-02-01T00:00:00.000Z",
+      "damage": {
+        "dice": "1d8",
+        "type": "piercing",
+      },
+      "enhancementBonus": 0,
+      "id": "rapier",
+      "isEquipped": true,
+      "name": "Rapier",
+      "properties": [
+        "finesse",
+      ],
+      "updatedAt": "2025-02-01T00:00:00.000Z",
+      "weaponType": [
+        "melee",
+      ],
+    },
+  ],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > midEraMalformed migrates to the pinned shape 1`] = `
+{
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "Rogue",
+    "spellcaster": "none",
+  },
+  "classResources": [],
+  "classes": [
+    {
+      "className": "Rogue",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 2,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": [],
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDicePools": {
+    "d8": {
+      "max": 2,
+      "used": 0,
+    },
+  },
+  "hitPoints": null,
+  "id": "mid-malformed",
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "level": 2,
+  "magicItems": [],
+  "name": "Sera",
+  "notes": [],
+  "pactMagic": undefined,
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "senses": [],
+  "shieldBonus": 2,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "totalLevel": 2,
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
+
+exports[`migrateCharacterData characterization — snapshots > non-object input (null) becomes the default character with a generated id 1`] = `
+{
+  "abilities": {
+    "charisma": 10,
+    "constitution": 10,
+    "dexterity": 10,
+    "intelligence": 10,
+    "strength": 10,
+    "wisdom": 10,
+  },
+  "alignment": "",
+  "armorClass": 10,
+  "armorItems": [],
+  "attunementSlots": {
+    "max": 3,
+    "used": 0,
+  },
+  "background": "",
+  "characterBackground": {
+    "backstory": "",
+    "bonds": "",
+    "flaws": "",
+    "ideals": "",
+    "personality": "",
+  },
+  "class": {
+    "hitDie": 8,
+    "isCustom": false,
+    "name": "",
+    "spellcaster": "none",
+  },
+  "classResources": {},
+  "classes": [
+    {
+      "className": "",
+      "hitDie": 8,
+      "isCustom": false,
+      "level": 1,
+      "spellcaster": "none",
+    },
+  ],
+  "concentration": {
+    "castAt": undefined,
+    "isConcentrating": false,
+    "spellId": undefined,
+    "spellName": undefined,
+    "startedAt": undefined,
+  },
+  "conditionImmunities": [],
+  "conditionsAndDiseases": {
+    "activeConditions": [],
+    "activeDiseases": [],
+    "exhaustionVariant": "2024",
+  },
+  "creatureType": "Humanoid",
+  "currency": {
+    "copper": 0,
+    "electrum": 0,
+    "gold": 0,
+    "platinum": 0,
+    "silver": 0,
+  },
+  "damageImmunities": [],
+  "damageResistances": [],
+  "daysSpent": 0,
+  "deathSavingThrows": {
+    "failures": 0,
+    "isStabilized": false,
+    "successes": 0,
+  },
+  "experience": 0,
+  "extendedFeatures": [],
+  "favoriteFeatureIds": [],
+  "features": [],
+  "heroicInspiration": {
+    "count": 0,
+    "maxCount": undefined,
+  },
+  "hitDice": "1d8",
+  "hitDicePools": {
+    "d8": {
+      "max": 1,
+      "used": 0,
+    },
+  },
+  "hitPoints": {
+    "calculationMode": "auto",
+    "current": 8,
+    "deathSaves": undefined,
+    "manualMaxOverride": undefined,
+    "max": 8,
+    "temporary": 0,
+  },
+  "id": "mkfedmo0i",
+  "initiative": {
+    "isOverridden": false,
+    "value": 0,
+  },
+  "inventoryItems": [],
+  "isTempACActive": false,
+  "isWearingShield": false,
+  "jackOfAllTrades": false,
+  "languages": [],
+  "level": 1,
+  "magicItems": [],
+  "name": "",
+  "notes": [],
+  "pactMagic": undefined,
+  "playerName": "",
+  "race": "",
+  "reaction": {
+    "hasUsedReaction": false,
+  },
+  "revision": 0,
+  "savingThrows": {
+    "charisma": {
+      "proficient": false,
+    },
+    "constitution": {
+      "proficient": false,
+    },
+    "dexterity": {
+      "proficient": false,
+    },
+    "intelligence": {
+      "proficient": false,
+    },
+    "strength": {
+      "proficient": false,
+    },
+    "wisdom": {
+      "proficient": false,
+    },
+  },
+  "senses": [],
+  "shieldBonus": 2,
+  "skills": {
+    "acrobatics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "animalHandling": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "arcana": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "athletics": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "deception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "history": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "insight": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "intimidation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "investigation": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "medicine": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "nature": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "perception": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "performance": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "persuasion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "religion": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "sleightOfHand": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "stealth": {
+      "expertise": false,
+      "proficient": false,
+    },
+    "survival": {
+      "expertise": false,
+      "proficient": false,
+    },
+  },
+  "speed": 30,
+  "spellSlots": {
+    "1": {
+      "max": 0,
+      "used": 0,
+    },
+    "2": {
+      "max": 0,
+      "used": 0,
+    },
+    "3": {
+      "max": 0,
+      "used": 0,
+    },
+    "4": {
+      "max": 0,
+      "used": 0,
+    },
+    "5": {
+      "max": 0,
+      "used": 0,
+    },
+    "6": {
+      "max": 0,
+      "used": 0,
+    },
+    "7": {
+      "max": 0,
+      "used": 0,
+    },
+    "8": {
+      "max": 0,
+      "used": 0,
+    },
+    "9": {
+      "max": 0,
+      "used": 0,
+    },
+  },
+  "spellbook": {
+    "customSpells": [],
+    "favoriteSpells": [],
+    "knownSpells": [],
+    "preparedSpells": [],
+    "spellbookSettings": {
+      "preferredSources": [
+        "PHB",
+        "XGE",
+        "TCE",
+      ],
+      "showOnlyClassSpells": true,
+      "showOnlyKnownSpells": false,
+      "spellbookName": "My Spellbook",
+      "theme": "classic",
+    },
+  },
+  "spellcastingStats": {
+    "customSpellcastingAbility": null,
+    "isAbilityOverridden": false,
+    "spellAttackBonus": undefined,
+    "spellSaveDC": undefined,
+    "spellcastingAbility": null,
+  },
+  "spells": [],
+  "stackableInspiration": false,
+  "summons": [],
+  "tempArmorClass": 0,
+  "temporaryBuffs": [],
+  "toolProficiencies": [],
+  "totalLevel": 1,
+  "trackableTraits": [],
+  "traits": [],
+  "weaponProficiencies": {
+    "martialWeapons": false,
+    "simpleWeapons": false,
+    "specificWeapons": [],
+  },
+  "weapons": [],
+}
+`;
