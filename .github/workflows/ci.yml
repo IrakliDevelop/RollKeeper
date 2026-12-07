@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality:
-    name: Quality and unit tests
+    name: Quality checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,8 +44,28 @@ jobs:
       - name: CI tooling tests
         run: npm run test:ci-tools
 
+  unit:
+    name: Unit tests (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    # Vitest splits the unit project's test files into 4 fixed groups (by a
+    # hash of each file path) so the CPU-bound jsdom suite runs on 4 runners.
+    # Reproduce one shard locally with `npm run test -- --shard=2/4`.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
       - name: Unit tests
-        run: npm run test
+        run: npm run test -- --shard=${{ matrix.shard }}/4
 
   production-build:
     name: Production build
