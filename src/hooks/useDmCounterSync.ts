@@ -9,11 +9,12 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
   const campaign = useDmStore(state => state.getCampaign(campaignCode));
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const lastPushedRef = useRef<string>('');
+  const latestFingerprintRef = useRef<string>('');
 
   const pushCounters = useCallback(
     async (label: string, counters: Record<string, number>) => {
       if (!legacyCampaignSettingsProjectionAllowed(localStorage, campaignCode))
-        return;
+        return true;
       const data: SharedCustomCounter = {
         label,
         counters,
@@ -21,13 +22,15 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
       };
 
       try {
-        await fetch(`/api/campaign/${campaignCode}/shared`, {
+        const res = await fetch(`/api/campaign/${campaignCode}/shared`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ feature: 'counters', data, dmId }),
         });
+        return res.ok;
       } catch (err) {
         console.warn('Failed to sync custom counter:', err);
+        return false;
       }
     },
     [campaignCode, dmId]
@@ -40,15 +43,24 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
     const counters = campaign?.playerCounters;
 
     const fingerprint = JSON.stringify({ label, counters });
+    latestFingerprintRef.current = fingerprint;
     if (fingerprint === lastPushedRef.current) return;
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    debounceRef.current = setTimeout(() => {
-      lastPushedRef.current = fingerprint;
-
-      if (!label) return;
-      pushCounters(label, counters ?? {});
+    // Same rule as useDmSettingsSync: only fingerprint a delivered push, so a
+    // refused or offline POST is re-sent on the next counter update instead
+    // of being remembered as sent. The staleness check keeps a late reply
+    // from claiming delivery of counters the DM has already changed.
+    debounceRef.current = setTimeout(async () => {
+      if (!label) {
+        lastPushedRef.current = fingerprint;
+        return;
+      }
+      const ok = await pushCounters(label, counters ?? {});
+      if (ok && latestFingerprintRef.current === fingerprint) {
+        lastPushedRef.current = fingerprint;
+      }
     }, DEBOUNCE_MS);
 
     return () => {
