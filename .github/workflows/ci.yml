@@ -322,3 +322,22 @@ jobs:
       - name: Stop local Supabase stack
         if: always()
         run: npx supabase stop --no-backup
+
+  # Rules that need the TypeScript program (floating promises, exhaustive
+  # switches). Too slow for the quality job and the commit hook; frozen
+  # violations live in eslint-suppressions.types.json.
+  lint-types:
+    name: Type-aware lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-aware lint ratchet
+        run: npm run lint:types
