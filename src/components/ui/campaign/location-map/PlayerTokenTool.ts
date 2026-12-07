@@ -213,7 +213,7 @@ export class PlayerTokenTool implements Tool {
  * so a follow-up drag adjusts/moves instead of stamping another template.
  */
 export class PlayerTemplateTool extends TemplateTool {
-  onPointerUp(state: PointerState, ctx: ToolContext): void {
+  override onPointerUp(state: PointerState, ctx: ToolContext): void {
     // The VTT tool commits on pointer-up. Elevate the element within that same
     // ToolManager gesture transaction so one drag remains one undo step.
     const existingIds = new Set(ctx.store.getAll().map(el => el.id));

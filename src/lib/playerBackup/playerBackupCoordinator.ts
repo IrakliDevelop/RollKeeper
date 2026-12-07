@@ -203,7 +203,7 @@ async function protectedEntryDigest(
 }
 
 export class PlayerBackupEligibilityChangedError extends Error {
-  readonly name = 'PlayerBackupEligibilityChangedError';
+  override readonly name = 'PlayerBackupEligibilityChangedError';
 
   constructor(readonly changedCharacterIds: string[]) {
     super('Online eligibility changed before confirmation');

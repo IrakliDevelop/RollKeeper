@@ -64,7 +64,7 @@ const DOCUMENT_MISSING = 'Resolved character document is missing';
 
 /** Thrown inside the resolution hook so the whole transaction aborts. */
 export class PlayerBackupCopyIdCollisionError extends Error {
-  readonly name = 'PlayerBackupCopyIdCollisionError';
+  override readonly name = 'PlayerBackupCopyIdCollisionError';
 
   constructor() {
     super('Keep both requires an unused character id');

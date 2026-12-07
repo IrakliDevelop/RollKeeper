@@ -31,7 +31,7 @@ export interface ManualCharacterBackupRunOptions {
 }
 
 export class ManualCharacterCloudRejectedError extends Error {
-  readonly name = 'ManualCharacterCloudRejectedError';
+  override readonly name = 'ManualCharacterCloudRejectedError';
 
   constructor(
     readonly status: 'conflict' | 'tombstoned',
