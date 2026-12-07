@@ -6,22 +6,20 @@ import { createClipRunner } from './clipRunner';
 /** The movement kind the battle map's Teleport button starts. */
 export const TELEPORT_KIND_ID = 'teleport';
 
-/** Used when the page has no `--lapis-text` (tests, SSR). */
-const FALLBACK_COLOR = '#3e5a9e';
-
 /** Handle on a viewport's teleport effect. */
 export interface TeleportEffects {
   active(): number;
   dispose(): void;
 }
 
-/** The magic role colour the app applied, read when a clip starts. */
-function lapisColor(): string {
-  if (typeof document === 'undefined') return FALLBACK_COLOR;
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue('--lapis-text')
-    .trim();
-  return value || FALLBACK_COLOR;
+/**
+ * Whether the board is felt (dark). Every non-paper app theme is a dark board,
+ * as in `useBoardTheme`; read when a clip starts.
+ */
+function isDarkBoard(): boolean {
+  if (typeof document === 'undefined') return false;
+  const theme = document.documentElement.getAttribute('data-theme');
+  return theme !== null && theme !== 'light';
 }
 
 /**
@@ -69,7 +67,7 @@ export function connectTeleportEffect(deps: {
       if (!size) return;
       if (runner.active() === 0) playing.clear();
       const stop = runner.play(
-        teleportClip(from, to, size.w / 2, lapisColor()),
+        teleportClip(from, to, size.w / 2, { dark: isDarkBoard() }),
         result.elementId
       );
       playing.set(result.elementId, { to, cancel: stop });
