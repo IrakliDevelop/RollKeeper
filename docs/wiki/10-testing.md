@@ -132,6 +132,36 @@ that file's counts in `eslint-suppressions.json`, and the hook stages that
 file. `npm run lint:fix` (and `npm run format`) does the same to every file
 at once, so don't run it on a shared branch.
 
+#### Import boundaries
+
+`eslint.config.mjs` stops these imports between `src/` layers:
+
+1. `src/utils/` and `src/types/` may not import from `src/store/`,
+   `src/components/` or `src/hooks/` (`import/no-restricted-paths`).
+2. `src/lib/` may not import from `src/components/`
+   (`import/no-restricted-paths`).
+3. Design-system primitives may not import from `src/store/`
+   (`import/no-restricted-paths`). Primitives are `src/components/ui/`
+   `feedback`, `forms`, `foundations`, `icons`, `layout`, `primitives`,
+   `utils` and the files directly in `ui/`. The other `ui/` folders are domain
+   components and may read stores.
+4. Nothing outside `src/prototypes/` and its route `src/app/prototype/` may
+   import from `src/prototypes/` (`prototype-boundary/no-restricted-paths`).
+
+Rules 1–3 skip tests (`*.test.*`, `*.spec.*`, `__tests__/`, `src/test/`) and
+stories; rule 4 does not. The rule resolves each import to a file through the
+TypeScript resolver, so `@/` and relative paths, `import type`,
+`export … from`, dynamic `import()` and `require()` are all caught. An import
+that does not resolve (a typo, a missing file) is not checked; TypeScript
+reports it instead.
+
+When you hit one, follow the rule's message: move the shared type or helper
+down into `src/types`, `src/utils` or `src/lib`, or pass the value in from the
+caller (for a primitive, read the store in the domain component that renders
+it). The violations that existed when the rules were added are frozen in
+`eslint-suppressions.json` like every other rule above; that list is the
+refactor backlog, and fixing one means running `npm run lint:prune`.
+
 **Not enforced yet (owner decision):**
 - `@typescript-eslint/consistent-type-imports`: 408 violations in 276 files
   when this was written. Its autofix would rewrite import lines in nearly
