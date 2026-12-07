@@ -43,6 +43,11 @@
 | `examples/`, `docs/` | Scratch/reference code not part of the shipped app — check before assuming something here is live |
 | `prototypes/` | The FieldNotes canvas prototype, served at `/prototype/fieldnotes` |
 
+Lint enforces the direction between these layers (utils and types below
+stores, components and hooks; lib below components; design-system primitives
+without stores; prototypes kept apart). See
+[Import boundaries](10-testing.md#import-boundaries).
+
 ## `src/app/` structure
 
 - `player/` — character list (`/player`), new character (`/player/characters/new`),

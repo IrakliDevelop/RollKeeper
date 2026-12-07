@@ -24,6 +24,29 @@ const CONFIG_FILES = [
   ".storybook/**",
 ];
 const GENERATED_FILES = ["**/*.generated.*"];
+// eslint-plugin-import comes with eslint-config-next, which registers it as
+// `import`. Reuse that instance rather than depending on the package directly.
+const importPlugin = nextVitals.find((config) => config.plugins?.import)
+  ?.plugins.import;
+if (!importPlugin) {
+  throw new Error("eslint-config-next no longer registers eslint-plugin-import");
+}
+// Import boundaries resolve paths from the repository root, wherever ESLint
+// runs from.
+const REPO_ROOT = import.meta.dirname;
+// Generic building blocks under src/components/ui. The other ui/ folders
+// (appearance, calendar, campaign, character, encounter, game, notes-module)
+// are domain components and may read stores.
+const DESIGN_SYSTEM_PRIMITIVES = [
+  "./src/components/ui/feedback",
+  "./src/components/ui/forms",
+  "./src/components/ui/foundations",
+  "./src/components/ui/icons",
+  "./src/components/ui/layout",
+  "./src/components/ui/primitives",
+  "./src/components/ui/utils",
+  "./src/components/ui/*.{ts,tsx}",
+];
 
 const qualityRules = {
   "max-lines": [
@@ -149,6 +172,66 @@ const eslintConfig = [
       complexity: "off",
       "max-depth": "off",
       "max-params": "off",
+    },
+  },
+  {
+    // Import boundaries between src/ layers. The rule resolves each import
+    // (alias, relative, `import type`, `export from`, dynamic import() and
+    // require()) to a file, so every spelling of a path is caught. Tests and
+    // stories may cross these layers. See docs/wiki/10-testing.md.
+    files: ["src/**/*.{ts,tsx,js,jsx,mjs}"],
+    ignores: [...TEST_FILES, ...STORY_FILES],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          basePath: REPO_ROOT,
+          zones: [
+            {
+              target: ["./src/utils", "./src/types"],
+              from: ["./src/store", "./src/components", "./src/hooks"],
+              message:
+                "Utils and types stay free of stores, components and hooks: move the shared code into src/utils, src/types or src/lib, or have the caller pass the value in.",
+            },
+            {
+              target: "./src/lib",
+              from: "./src/components",
+              message:
+                "Lib holds non-React logic: move the shared code into src/lib or src/utils, or have the component pass it in.",
+            },
+            {
+              target: DESIGN_SYSTEM_PRIMITIVES,
+              from: "./src/store",
+              message:
+                "Design-system primitives take data through props: read the store in the domain component that renders this one.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The FieldNotes prototype is reachable only through its own route. A
+    // separate rule name keeps its frozen counts apart from the layer rules
+    // above, and it applies to tests too.
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    ignores: ["src/prototypes/**", "src/app/prototype/**"],
+    plugins: { "prototype-boundary": importPlugin },
+    rules: {
+      "prototype-boundary/no-restricted-paths": [
+        "error",
+        {
+          basePath: REPO_ROOT,
+          zones: [
+            {
+              target: ".",
+              from: "./src/prototypes",
+              message:
+                "Prototype code is not part of the app: copy what you need into src/ outside src/prototypes.",
+            },
+          ],
+        },
+      ],
     },
   },
   globalIgnores([
