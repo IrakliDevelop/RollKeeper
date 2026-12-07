@@ -127,7 +127,9 @@ export function buildSecurityHeaders(
 ): SecurityHeader[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
-    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    // No global Referrer-Policy: next.config headers override a route's own
+    // value, and several API routes send `no-referrer` on purpose. The
+    // browser default is already strict-origin-when-cross-origin.
     // No page frames another today; SAMEORIGIN keeps that option open.
     // Matches `frame-ancestors 'self'` below.
     { key: 'X-Frame-Options', value: 'SAMEORIGIN' },

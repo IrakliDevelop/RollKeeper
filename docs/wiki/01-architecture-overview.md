@@ -86,14 +86,17 @@ Copy `.env.example` to `.env.local`.
 
 `next.config.ts` `headers()` adds the list from `src/lib/securityHeaders.ts`
 to every response (pages, API routes, `public/` files, the `/` launcher):
-`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`,
+`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`,
 `Strict-Transport-Security` (no `preload`), a `Permissions-Policy` that turns
 off unused features (camera, microphone, geolocation, payment, USB, …), and a
 **report-only** `Content-Security-Policy-Report-Only`. The CSP blocks nothing;
 violations only show in the browser console, and there is no reporting
 endpoint. For a key a route handler also sets, the `next.config.ts` value
-wins; the asset proxy's own enforced `Content-Security-Policy` is a different
-key and still arrives.
+wins. That is why `Referrer-Policy` is not set globally: several API routes
+send `no-referrer`, and the browser default is already
+`strict-origin-when-cross-origin`. Don't add a global key that a route sets
+to a different value. The asset proxy's own enforced
+`Content-Security-Policy` is a different key and still arrives.
 
 Hosts that depend on config come from the same env vars the app reads
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_BATTLEMAP_RELAY_URL`,

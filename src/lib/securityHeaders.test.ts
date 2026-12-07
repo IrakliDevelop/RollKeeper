@@ -34,13 +34,16 @@ describe('buildSecurityHeaders', () => {
   it('sets the baseline headers', () => {
     const headers = headerMap({ isProduction: true });
     expect(headers.get('X-Content-Type-Options')).toBe('nosniff');
-    expect(headers.get('Referrer-Policy')).toBe(
-      'strict-origin-when-cross-origin'
-    );
     expect(headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
     expect(headers.get('Strict-Transport-Security')).toBe(
       'max-age=63072000; includeSubDomains'
     );
+  });
+
+  it('leaves Referrer-Policy to the browser default and per-route values', () => {
+    // A global value would override routes that send `no-referrer`.
+    const keys = buildSecurityHeaders(FULL).map(h => h.key.toLowerCase());
+    expect(keys).not.toContain('referrer-policy');
   });
 
   it('denies unused features but leaves clipboard and fullscreen alone', () => {
