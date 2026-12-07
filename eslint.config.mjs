@@ -3,6 +3,50 @@ import nextTypescript from "eslint-config-next/typescript";
 import storybook from "eslint-plugin-storybook";
 import { globalIgnores } from "eslint/config";
 
+// Size, complexity, console and unused-code rules. They are errors, but every
+// violation that existed when they were added is frozen per file and per rule
+// in eslint-suppressions.json (ESLint bulk suppressions). A file fails when its
+// count for a rule rises above the frozen count. See docs/wiki/10-testing.md.
+const TEST_FILES = [
+  "**/*.test.{ts,tsx,js,mjs}",
+  "**/*.spec.{ts,tsx,js,mjs}",
+  "**/__tests__/**",
+  "src/test/**",
+  "e2e/**",
+  "e2e-*/**",
+];
+const STORY_FILES = ["**/*.stories.{ts,tsx}"];
+const SCRIPT_FILES = ["scripts/**", ".agents/**"];
+const CONFIG_FILES = [
+  "*.config.{ts,mjs,js,cjs}",
+  "relay/*.config.{ts,mjs,js}",
+  "config/**",
+  ".storybook/**",
+];
+const GENERATED_FILES = ["**/*.generated.*"];
+
+const qualityRules = {
+  "max-lines": [
+    "error",
+    { max: 400, skipBlankLines: true, skipComments: true },
+  ],
+  "max-lines-per-function": [
+    "error",
+    { max: 120, skipBlankLines: true, skipComments: true },
+  ],
+  complexity: ["error", 15],
+  "max-depth": ["error", 4],
+  "max-params": ["error", 4],
+  // Code logs failures with console.error (API route catch blocks, sync and
+  // storage failures) and degraded paths with console.warn. console.log and
+  // the rest are debugging output.
+  "no-console": ["error", { allow: ["warn", "error"] }],
+  "@typescript-eslint/no-unused-vars": [
+    "error",
+    { enableAutofixRemoval: { imports: true } },
+  ],
+};
+
 const eslintConfig = [
   ...nextVitals,
   ...nextTypescript,
@@ -36,6 +80,75 @@ const eslintConfig = [
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-alert": "error",
+    },
+  },
+  {
+    files: ["**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+    rules: qualityRules,
+  },
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "max-lines-per-function": [
+        "error",
+        { max: 200, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    // Tests: a long test file is normal, and describe() callbacks hold the
+    // whole file, so the per-function limit does not apply.
+    files: TEST_FILES,
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 1000, skipBlankLines: true, skipComments: true },
+      ],
+      "max-lines-per-function": "off",
+    },
+  },
+  {
+    // Stories hold many variants of one component.
+    files: STORY_FILES,
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 600, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    // Command-line scripts print to the terminal.
+    files: SCRIPT_FILES,
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 600, skipBlankLines: true, skipComments: true },
+      ],
+      "max-lines-per-function": [
+        "error",
+        { max: 200, skipBlankLines: true, skipComments: true },
+      ],
+      "no-console": "off",
+    },
+  },
+  {
+    // Tool configuration is one exported object or factory.
+    files: CONFIG_FILES,
+    rules: {
+      "max-lines-per-function": "off",
+      "no-console": "off",
+    },
+  },
+  {
+    // Regenerated wholesale by the Supabase CLI (npm run db:types).
+    files: GENERATED_FILES,
+    rules: {
+      "max-lines": "off",
+      "max-lines-per-function": "off",
+      complexity: "off",
+      "max-depth": "off",
+      "max-params": "off",
     },
   },
   globalIgnores([

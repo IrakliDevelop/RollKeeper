@@ -1,1 +1,16 @@
-npx lint-staged
+# lint-staged runs `eslint --fix --prune-suppressions` on the staged files,
+# which lowers their counts in eslint-suppressions.json when a fix or edit
+# removed frozen violations. Stage that change with the commit, unless the
+# file already had unstaged edits of its own. Serial tasks keep two ESLint
+# runs from writing the suppressions file at once.
+suppressions=eslint-suppressions.json
+stage_suppressions=0
+if git diff --quiet -- "$suppressions"; then
+  stage_suppressions=1
+fi
+
+npx lint-staged --concurrent false
+
+if [ "$stage_suppressions" = 1 ] && ! git diff --quiet -- "$suppressions"; then
+  git add -- "$suppressions"
+fi
