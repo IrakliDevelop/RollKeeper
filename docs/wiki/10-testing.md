@@ -87,8 +87,10 @@ check. Scripts: `test:db:integration`, `test:guest:http`,
 
 ## Quality gates (not tests, but adjacent)
 
-`npm run lint:ci` / `format:ci` run `scripts/quality-ratchet.mjs` — a
-ratchet script, not a plain lint/format pass. `npm run db:types:check`
+`npm run lint:ci` / `format:ci` run `scripts/quality-ratchet.mjs`. `lint:ci`
+allows no errors and no warnings, with old violations frozen per file (below);
+`format:ci` fails on any file Prettier would change (`npx prettier --check .`
+lists them, `npx prettier --write <file>` fixes one). `npm run db:types:check`
 verifies generated Supabase types match the schema
 (`scripts/verify-supabase-types.mjs`).
 
@@ -135,6 +137,16 @@ per-function limit; stories allow 600 lines; `scripts/` allows 600 lines, 200
 per function and any console call; tool config files have no per-function
 limit; `*.generated.*` files skip the size and complexity rules.
 
+No rule is a warning. Every rule that `eslint-config-next` and
+`eslint-plugin-storybook` set to "warn" (`react-hooks/exhaustive-deps`,
+`@next/next/no-img-element`, `jsx-a11y/alt-text`, the other `@next/next/*`,
+`jsx-a11y/aria-*` and `storybook/*` warnings, and a few more; the list is
+`RAISED_SHARED_CONFIG_RULES` and `RAISED_STORYBOOK_RULES` in
+`eslint.config.mjs`) is raised to "error". When a dependency upgrade brings
+in a new warning-level rule, add it to that list and freeze its existing hits
+with `npx eslint . --suppress-rule <rule>` (not `--suppress-all`). The only warning ESLint can
+still print is an unused `eslint-disable` comment, and `--fix` removes it.
+
 Violations that existed when the rules were added are frozen in
 `eslint-suppressions.json`: a count per file per rule. A file passes while its
 count for a rule is at or under the frozen count. If it rises, every
@@ -143,8 +155,8 @@ counts violations, not their size: one more parameter on a function that
 already has too many, or more lines in a function already over the limit,
 does not raise the count and is not caught.
 
-`lint:ci` runs the ESLint CLI (the Node API ignores suppressions), keeps the
-global warning ceiling, and fails when a frozen count is higher than the file
+`lint:ci` runs the ESLint CLI (the Node API ignores suppressions), fails on
+any error or warning, and fails when a frozen count is higher than the file
 still needs. After fixing violations, run `npm run lint:prune` and commit
 `eslint-suppressions.json`. Never raise a count by hand or with
 `--suppress-all` to get a PR green; a count that goes up in a PR diff needs a
@@ -156,11 +168,14 @@ Suppressions are keyed by path, so a moved or renamed file loses them: run
 PR. Reviewers should watch for counts that go up in
 `eslint-suppressions.json`.
 
-**On commit**, lint-staged runs `eslint --fix --prune-suppressions` and then
-`prettier --write` on the staged files. `--fix` also applies to frozen
-violations, so it removes unused imports in every touched file. Prune lowers
-that file's counts in `eslint-suppressions.json`, and the hook stages that
-file. `npm run lint:fix` (and `npm run format`) does the same to every file
+**On commit**, lint-staged runs `eslint --fix --prune-suppressions
+--max-warnings 0` and then `prettier --write` on the staged `.js`, `.jsx`,
+`.ts` and `.tsx` files. The commit is refused when a staged file has an error
+above its frozen count or any warning left after `--fix`. `--fix` also
+applies to frozen violations, so it removes unused imports in every touched
+file. Prune lowers that file's counts in `eslint-suppressions.json`, and the
+hook stages that file. The hook does not lint `.mjs` or `.cjs` files; CI
+does. `npm run lint:fix` (and `npm run format`) does the same to every file
 at once, so don't run it on a shared branch.
 
 #### Import boundaries
