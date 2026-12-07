@@ -867,5 +867,93 @@ describe('useItemTransferAutoMerge', () => {
         expect.objectContaining({ properties: [] })
       );
     });
+
+    function applyMagicTransfer(overrides: Partial<MagicItem>) {
+      const store = makeStore();
+      const addMagicItem = vi.fn();
+      const magicItem: MagicItem = {
+        id: 'staff-1',
+        name: 'Staff of Fire',
+        category: 'staff',
+        rarity: 'very rare',
+        description: 'Holds fire spells.',
+        properties: [],
+        requiresAttunement: true,
+        isAttuned: false,
+        isEquipped: false,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        ...overrides,
+      };
+
+      renderHook(() =>
+        useItemTransferAutoMerge({
+          transfers: [makeTransfer({ itemKind: 'magic', item: magicItem })],
+          appliedTransferIds: store.appliedTransferIds,
+          recordAppliedTransfer: store.recordAppliedTransfer,
+          clearAppliedTransfer: store.clearAppliedTransfer,
+          addInventoryItem: vi.fn(),
+          addMagicItem,
+          acknowledgeTransfers: vi.fn().mockResolvedValue(true),
+          currency: DEFAULT_CURRENCY,
+          updateCurrency: vi.fn(),
+        })
+      );
+
+      expect(addMagicItem).toHaveBeenCalledTimes(1);
+      return addMagicItem.mock.calls[0][0] as Omit<
+        MagicItem,
+        'id' | 'createdAt' | 'updatedAt'
+      >;
+    }
+
+    it('drops magic-item charges that arrived as {} (no charges is undefined)', () => {
+      const applied = applyMagicTransfer({
+        charges: {} as unknown as MagicItem['charges'],
+      });
+
+      expect(applied.charges).toBeUndefined();
+    });
+
+    it('normalizes chargePool.abilities that arrived as {} into an empty array', () => {
+      const applied = applyMagicTransfer({
+        chargePool: {
+          maxCharges: 7,
+          usedCharges: 0,
+          rechargeType: 'dawn',
+          abilities: {} as unknown as [],
+        },
+      });
+
+      expect(applied.chargePool).toEqual({
+        maxCharges: 7,
+        usedCharges: 0,
+        rechargeType: 'dawn',
+        abilities: [],
+      });
+    });
+
+    it('keeps real charges and charge-pool abilities unchanged', () => {
+      const charges: NonNullable<MagicItem['charges']> = [
+        {
+          id: 'charge-1',
+          name: 'Cast Fireball',
+          maxCharges: 3,
+          usedCharges: 1,
+          restType: 'dawn',
+        },
+      ];
+      const chargePool: NonNullable<MagicItem['chargePool']> = {
+        maxCharges: 10,
+        usedCharges: 2,
+        rechargeType: 'dawn',
+        abilities: [{ id: 'ability-1', name: 'Wall of Fire', cost: 4 }],
+      };
+
+      const applied = applyMagicTransfer({ charges, chargePool });
+
+      expect(applied.charges).toEqual(charges);
+      expect(applied.chargePool).toEqual(chargePool);
+    });
   });
 });
