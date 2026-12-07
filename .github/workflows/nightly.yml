@@ -85,7 +85,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       # TODO(nightly-roadmap): add firefox/webkit projects once a cross-browser flake budget exists (deliberately skipped).
       - name: Reconnect and roster durability with repeat
@@ -117,7 +117,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - name: Checkpoint matrix nightly
         run: npm run test:checkpoint-matrix:nightly
@@ -151,7 +151,7 @@ jobs:
         run: npm ci --prefix relay
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - name: Start Redis and serverless-redis-http
         run: docker compose up -d
@@ -191,7 +191,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - name: Start local Supabase stack
         run: npm run db:start >/dev/null
@@ -232,7 +232,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - name: Start local Supabase stack
         run: npm run db:start >/dev/null

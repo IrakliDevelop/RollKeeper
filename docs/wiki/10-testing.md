@@ -27,6 +27,11 @@ CI runs the `unit` project in four parallel jobs, "Unit tests (1/4)" to
 "(4/4)", each with Vitest's `--shard`. Shards split by test file, so a shard
 failure reproduces locally with the same flag: `npm run test -- --shard=2/4`.
 
+A new push to a pull request cancels that PR's in-flight CI run; runs on
+`master` are never cancelled. Jobs that need Chromium restore it from the
+Actions cache (keyed on the Playwright version) via
+`.github/actions/install-playwright-chromium`.
+
 The per-slice coverage contracts for the cloud migration work were removed;
 their tests still run in the `unit` project.
 
