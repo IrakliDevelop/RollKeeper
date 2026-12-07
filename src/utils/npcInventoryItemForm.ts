@@ -1,6 +1,6 @@
 import type { MagicItemCategory, MagicItemRarity } from '@/types/character';
 import type { NPCInventoryItem } from '@/types/encounter';
-import type { InventoryFormData } from '@/components/ui/game/inventory/ItemForm';
+import type { InventoryFormData } from '@/types/itemForms';
 
 /** Map stored NPC inventory row → ItemForm fields (player inventory editor). */
 export function npcInventoryItemToFormData(

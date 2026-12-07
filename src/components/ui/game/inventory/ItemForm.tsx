@@ -18,6 +18,7 @@ import { NumberInput } from '@/components/ui/forms/NumberInput';
 import { CompactRichTextEditor } from '@/components/ui/forms/CompactRichTextEditor';
 import { SelectField, SelectItem } from '@/components/ui/forms/select';
 import { ProcessedItem, ProcessedMagicItem } from '@/types/items';
+import type { InventoryFormData } from '@/types/itemForms';
 import { ItemAutocomplete } from '@/components/ui/forms/ItemAutocomplete';
 import { convertProcessedItemToFormData } from '@/utils/itemConversion';
 import { formatRarity } from '@/utils/formatRarity';
@@ -54,18 +55,7 @@ const ITEM_TYPES: MagicItemCategory[] = [
   'other',
 ];
 
-export interface InventoryFormData {
-  name: string;
-  category: string;
-  location: string;
-  rarity?: MagicItemRarity;
-  type?: MagicItemCategory;
-  quantity: number;
-  weight?: number;
-  value?: number;
-  description: string;
-  tags: string[];
-}
+export type { InventoryFormData };
 
 interface ItemFormProps {
   isOpen: boolean;

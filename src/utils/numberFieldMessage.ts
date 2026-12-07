@@ -1,4 +1,4 @@
-import type { NumberFieldValidity } from '@/hooks/useNumberField';
+import type { NumberFieldValidity } from '@/types/numberField';
 
 /**
  * The message announced while a number field holds a value it won't keep.

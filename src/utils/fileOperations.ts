@@ -1,5 +1,5 @@
 import { CharacterExport, CharacterState } from '@/types/character';
-import type { PlayerCharacter } from '@/store/playerStore';
+import type { PlayerCharacter } from '@/types/player';
 import { APP_VERSION } from '@/utils/constants';
 
 /** A full-roster backup bundle (every character in one file). */

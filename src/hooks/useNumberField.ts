@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { NumberFieldValidity } from '@/types/numberField';
 
 export interface UseNumberFieldOptions {
   /** Current numeric value (or undefined when empty). */
@@ -29,8 +30,7 @@ export interface UseNumberFieldOptions {
   live?: boolean;
 }
 
-/** Where the typed text stands against the field's rules. */
-export type NumberFieldValidity = 'valid' | 'empty' | 'below' | 'above';
+export type { NumberFieldValidity };
 
 export interface NumberFieldBindings {
   value: string;

@@ -2666,14 +2666,6 @@
   "src/utils/fileOperations.ts": {
     "complexity": {
       "count": 1
-    },
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
-  "src/utils/itemConversion.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
     }
   },
   "src/utils/itemDataLoader.ts": {
@@ -2689,11 +2681,6 @@
       "count": 8
     }
   },
-  "src/utils/magicItemConversion.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/magicItemDataLoader.ts": {
     "no-console": {
       "count": 1
@@ -2707,19 +2694,9 @@
       "count": 1
     }
   },
-  "src/utils/npcInventoryItemForm.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/npcLibrarySync.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/utils/numberFieldMessage.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
     }
   },
   "src/utils/parseEntriesToHtml.ts": {
@@ -2793,14 +2770,6 @@
     }
   },
   "src/utils/turnRequest.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
-  "src/utils/weaponConversion.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "import/no-restricted-paths": {
       "count": 1
     }
