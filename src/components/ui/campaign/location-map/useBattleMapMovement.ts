@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Viewport } from '@fieldnotes/core';
-import type { MovementTrackOptions } from '@fieldnotes/vtt';
+import type { FogManager, MovementTrackOptions } from '@fieldnotes/vtt';
 import { useEncounterStore, getSortedEntities } from '@/store/encounterStore';
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useCharacterStore } from '@/store/characterStore';
+import { getViewportFogManager } from '@/lib/fieldnotesVtt';
 import type { SharedInitiativeState } from '@/types/sharedState';
 import { movableTokenIdentity } from './tokenIdentity';
 import { characterWalkingSpeed, movementRangeBands } from './movementSpeed';
 import { resolveDmMovement } from './movementLogging';
 import { resolveElementAudience } from './elementAudience';
 import { configureMovement, getMovementTracker } from './movementTracking';
+import { connectTeleportEffect, TELEPORT_KIND_ID } from './teleportEffect';
 
 export interface BattleMapMovementProps {
   viewport: Viewport;
@@ -60,6 +62,22 @@ export function useBattleMapMovement({
     tracker.cancelPlacement();
     onDashChange?.(false);
   }, [tracker, epoch, onDashChange]);
+
+  useEffect(() => {
+    let fog: FogManager | undefined;
+    try {
+      fog = getViewportFogManager(viewport);
+    } catch {
+      fog = undefined;
+    }
+    const effects = connectTeleportEffect({
+      viewport,
+      movement: tracker,
+      fog,
+      kindId: TELEPORT_KIND_ID,
+    });
+    return () => effects.dispose();
+  }, [viewport, tracker]);
 
   useEffect(() => {
     const sync = () => {
