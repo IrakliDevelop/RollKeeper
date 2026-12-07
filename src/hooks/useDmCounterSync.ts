@@ -52,15 +52,19 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
     // refused or offline POST is re-sent on the next counter update instead
     // of being remembered as sent. The staleness check keeps a late reply
     // from claiming delivery of counters the DM has already changed.
-    debounceRef.current = setTimeout(async () => {
+    const deliver = async () => {
       if (!label) {
         lastPushedRef.current = fingerprint;
         return;
       }
+      // pushCounters never rejects: failures come back as false.
       const ok = await pushCounters(label, counters ?? {});
       if (ok && latestFingerprintRef.current === fingerprint) {
         lastPushedRef.current = fingerprint;
       }
+    };
+    debounceRef.current = setTimeout(() => {
+      void deliver();
     }, DEBOUNCE_MS);
 
     return () => {
