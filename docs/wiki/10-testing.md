@@ -23,11 +23,8 @@ does.
 only. **Correction to a common assumption:** `npm run test` alone does *not*
 touch Storybook or a real browser — only `test:visual` does.
 
-There's also a large family of scoped coverage configs for in-progress
-migration slices: `npm run test:sliceNN:coverage` for slices 8, 9, 10a1,
-10a2, 10b, 11a–11g (`config/vitest/sliceNN.config.ts`), and
-`test:player-backup-wizard:coverage`. Run the slice-specific one when working
-inside that slice's domain rather than the full suite.
+The per-slice coverage contracts for the cloud migration work were removed;
+their tests still run in the `unit` project.
 
 ## 2. Playwright — end-to-end
 

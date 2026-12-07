@@ -56,9 +56,9 @@ For each domain — `calendar`, `campaignSettings`, `combatLogArchive`,
 
 This is a **systematic migration from Redis-authoritative to
 Supabase-authoritative storage, rolled out one domain at a time, flag-gated
-per slice** (`slice8` … `slice11g` — see `config/vitest/sliceNN.config.ts` and
-`src/lib/durableDm/slice11[a-g]Flags.ts`). Each slice has its own coverage test
-command (`npm run test:sliceNN:coverage`). Don't assume a domain has fully cut
+per slice** (`slice8` … `slice11g` — see
+`src/lib/durableDm/slice11[a-g]Flags.ts`). The per-slice coverage contracts
+were removed; the slices' tests run in the `unit` project. Don't assume a domain has fully cut
 over to Supabase-authoritative just because its `durableDm` files exist —
 check the slice flag (see [13](13-feature-flags-and-gated-work.md)).
 
