@@ -22,7 +22,8 @@
     "design:ci": "node scripts/design-ratchet.mjs check",
     "design:baseline": "node scripts/design-ratchet.mjs update",
     "design:contrast": "node scripts/design-contrast.mjs",
-    "lint:fix": "eslint . --fix",
+    "lint:fix": "eslint . --fix --prune-suppressions",
+    "lint:prune": "eslint . --prune-suppressions",
     "prettier": "prettier --write .",
     "prettier:check": "prettier --check .",
     "format": "npm run prettier && npm run lint:fix",
@@ -164,8 +165,8 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "prettier --write",
-      "eslint --fix"
+      "eslint --fix --prune-suppressions",
+      "prettier --write"
     ],
     "*.{json,css,md,html}": [
       "prettier --write"
