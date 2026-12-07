@@ -4,7 +4,9 @@ import test from 'node:test';
 import {
   assessFormatBaseline,
   assessLintBaseline,
+  eslintArguments,
   findStaleSuppressions,
+  LINT_PROFILES,
 } from './quality-ratchet.mjs';
 
 test('lint baseline allows the existing warning count and any improvement', () => {
@@ -41,6 +43,68 @@ test('lint baseline rejects suppressions that are no longer needed', () => {
   assert.equal(assessment.ok, false);
   assert.match(assessment.message, /npm run lint:prune/);
   assert.match(assessment.message, /src\/a\.ts complexity \(1 unused\)/);
+});
+
+test('type-aware lint names its own suppressions file and prune command', () => {
+  const assessment = assessLintBaseline(
+    {
+      errors: 0,
+      warnings: 0,
+      staleSuppressions: [
+        {
+          file: 'src/a.ts',
+          rule: '@typescript-eslint/no-floating-promises',
+          unused: 1,
+        },
+      ],
+    },
+    LINT_PROFILES['lint:types'].allowedWarnings,
+    LINT_PROFILES['lint:types']
+  );
+  assert.equal(assessment.ok, false);
+  assert.match(assessment.message, /`npm run lint:types:prune`/);
+  assert.match(assessment.message, /eslint-suppressions\.types\.json/);
+  assert.match(
+    assessment.message,
+    /src\/a\.ts @typescript-eslint\/no-floating-promises \(1 unused\)/
+  );
+});
+
+test('type-aware lint allows no warnings', () => {
+  const { allowedWarnings } = LINT_PROFILES['lint:types'];
+  assert.equal(
+    assessLintBaseline({ errors: 0, warnings: 0 }, allowedWarnings).ok,
+    true
+  );
+  assert.equal(
+    assessLintBaseline({ errors: 0, warnings: 1 }, allowedWarnings).ok,
+    false
+  );
+});
+
+test('each lint profile runs ESLint with its own config and suppressions file', () => {
+  assert.deepEqual(eslintArguments(LINT_PROFILES.lint), [
+    '.',
+    '--suppressions-location',
+    'eslint-suppressions.json',
+    '--format',
+    'json',
+    '--pass-on-unpruned-suppressions',
+  ]);
+  assert.deepEqual(eslintArguments(LINT_PROFILES['lint:types']), [
+    '.',
+    '--config',
+    'eslint.types.config.mjs',
+    '--suppressions-location',
+    'eslint-suppressions.types.json',
+    '--format',
+    'json',
+    '--pass-on-unpruned-suppressions',
+  ]);
+  assert.notEqual(
+    LINT_PROFILES.lint.suppressionsFile,
+    LINT_PROFILES['lint:types'].suppressionsFile
+  );
 });
 
 const fileSuppressed = ruleId => ({
