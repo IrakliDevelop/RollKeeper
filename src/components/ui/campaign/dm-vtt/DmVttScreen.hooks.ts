@@ -60,11 +60,6 @@ export function useDmVttScreen({
     campaignCode,
     encounter?.id ?? null
   );
-  // Each players refresh (mount, poke, fallback poll) also re-sends an
-  // initiative push the server refused — no faster than that refresh.
-  useEffect(() => {
-    void retryFailedInitiative();
-  }, [players, retryFailedInitiative]);
   const handlePoke = useCallback(
     (feature: string) => {
       if (feature === 'players') onPlayersPoke();
@@ -94,7 +89,20 @@ export function useDmVttScreen({
 
   const creatureDrawer = useCreatureDrawerState({ encounter, onViewPlayer });
 
-  const actions = useDmVttActions({ campaignCode, dmId, encounter, onViewNPC });
+  const { actions, retryFailedEffects } = useDmVttActions({
+    campaignCode,
+    dmId,
+    encounter,
+    onViewNPC,
+  });
+
+  // Each players refresh (mount, poke, fallback poll) also re-sends an
+  // initiative or condition push the server refused — no faster than that
+  // refresh.
+  useEffect(() => {
+    void retryFailedInitiative();
+    retryFailedEffects();
+  }, [players, retryFailedInitiative, retryFailedEffects]);
 
   const { toasts, addToast, dismissToast } = useToast();
 

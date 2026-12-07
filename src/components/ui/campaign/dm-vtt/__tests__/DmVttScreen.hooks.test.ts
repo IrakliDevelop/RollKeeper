@@ -396,20 +396,24 @@ describe('useDmVttScreen', () => {
     expect(result.current.npcDialog.npc).toBeNull();
   });
 
-  describe('refused initiative pushes', () => {
+  describe('refused initiative and condition pushes', () => {
     let serverDown = true;
 
-    function isInitiativePush(init?: RequestInit) {
+    function isPush(init: RequestInit | undefined, feature: string) {
       return (
         init?.method === 'POST' &&
-        JSON.parse(init.body as string).feature === 'initiative'
+        JSON.parse(init.body as string).feature === feature
       );
     }
 
-    function initiativePushCount() {
+    function pushCount(feature: string) {
       return vi
         .mocked(fetch)
-        .mock.calls.filter(([, init]) => isInitiativePush(init)).length;
+        .mock.calls.filter(([, init]) => isPush(init, feature)).length;
+    }
+
+    function initiativePushCount() {
+      return pushCount('initiative');
     }
 
     beforeEach(() => {
@@ -421,7 +425,7 @@ describe('useDmVttScreen', () => {
       vi.stubGlobal(
         'fetch',
         vi.fn((_url: string, init?: RequestInit) => {
-          const refused = serverDown && isInitiativePush(init);
+          const refused = serverDown && init?.method === 'POST';
           return Promise.resolve({
             ok: !refused,
             status: refused ? 403 : 200,
@@ -469,6 +473,55 @@ describe('useDmVttScreen', () => {
       await poke(result.current.onPoke);
       await poke(result.current.onPoke);
       expect(initiativePushCount()).toBe(afterMount + 4);
+    });
+
+    it('re-sends a refused condition push on each players refresh until delivered', async () => {
+      seed();
+      useEncounterStore.setState({
+        encounters: [
+          createMockEncounter({
+            id: 'enc-1',
+            campaignCode: 'ABC',
+            isActive: true,
+            entities: [
+              createMockEncounterEntity({
+                id: 'known-1',
+                name: 'Aria',
+                type: 'player',
+                playerCharacterId: 'char-1',
+              }),
+            ],
+          }),
+        ],
+      });
+      const { result } = renderHook(() =>
+        useDmVttScreen({
+          campaignCode: 'ABC',
+          battleMapId: 'bm-1',
+          dmId: 'dm-1',
+        })
+      );
+      // Let the mount's players refresh land first.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      await act(async () => {
+        result.current.actions?.onAddCondition('known-1', {
+          name: 'Poisoned',
+        });
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(pushCount('effects')).toBe(1);
+
+      for (let i = 0; i < 3; i++) await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(4);
+
+      serverDown = false;
+      await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(5);
+
+      await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(5);
     });
   });
 });
