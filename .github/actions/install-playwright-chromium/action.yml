@@ -1,0 +1,39 @@
+name: Install Playwright Chromium
+description: >-
+  Restore Playwright's Chromium from the Actions cache, or download it, then
+  install its OS packages. Run after `npm ci`.
+
+runs:
+  using: composite
+  steps:
+    # Browser builds are pinned by playwright-core (every Playwright package in
+    # the lockfile resolves to the same one), so its version is the cache key.
+    # ImageOS (e.g. ubuntu24) keeps a runner-image upgrade from reusing a build
+    # downloaded for an older distro.
+    - name: Resolve the Playwright version
+      id: playwright
+      shell: bash
+      run: |
+        set -euo pipefail
+        version="$(node -p "require('./node_modules/playwright-core/package.json').version")"
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+        echo "image=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+        echo "Playwright ${version} on ${ImageOS:-unknown}"
+
+    - name: Restore Playwright browsers from cache
+      id: playwright-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
+
+    - name: Download Chromium and install its OS packages
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx playwright install chromium --with-deps
+
+    # apt packages are not in the cache, so a cache hit still installs them.
+    - name: Install Chromium's OS packages
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx playwright install-deps chromium

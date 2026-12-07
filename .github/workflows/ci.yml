@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels that PR's in-flight run. Pushes to
+# master group by commit SHA, so every merge commit gets its own full run
+# (grouping master by ref would cancel a queued run when a third merge lands).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   quality:
     name: Quality checks
@@ -103,7 +110,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - run: npm run test:visual
 
@@ -247,7 +254,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       # playwright.config.ts starts the dev server itself (webServer) and
       # refuses to reuse a stale one on CI (reuseExistingServer: !CI).
@@ -287,7 +294,7 @@ jobs:
       - run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium --with-deps
+        uses: ./.github/actions/install-playwright-chromium
 
       - name: Start local Supabase Auth and Mailpit
         run: npm run db:start >/dev/null
