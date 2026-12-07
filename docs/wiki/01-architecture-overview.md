@@ -81,3 +81,32 @@ before making changes there.
 | Supabase env vars | See `.env.example`; local dev uses the Supabase CLI (`npm run db:start`) |
 
 Copy `.env.example` to `.env.local`.
+
+## Security headers
+
+`next.config.ts` `headers()` adds the list from `src/lib/securityHeaders.ts`
+to every response (pages, API routes, `public/` files, the `/` launcher):
+`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`,
+`Strict-Transport-Security` (no `preload`), a `Permissions-Policy` that turns
+off unused features (camera, microphone, geolocation, payment, USB, …), and a
+**report-only** `Content-Security-Policy-Report-Only`. The CSP blocks nothing;
+violations only show in the browser console, and there is no reporting
+endpoint. For a key a route handler also sets, the `next.config.ts` value
+wins. That is why `Referrer-Policy` is not set globally: several API routes
+send `no-referrer`, and the browser default is already
+`strict-origin-when-cross-origin`. Don't add a global key that a route sets
+to a different value. The asset proxy's own enforced
+`Content-Security-Policy` is a different key and still arrives.
+
+Hosts that depend on config come from the same env vars the app reads
+(`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_BATTLEMAP_RELAY_URL`,
+`AWS_S3_BUCKET_NAME` + `AWS_S3_REGION`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) and
+are left out when unset. `next build` writes the headers into
+`.next/routes-manifest.json`, so they use the env vars present at build time;
+a changed env var needs a rebuild (on Vercel, a redeploy).
+
+To load something from a new external host, add it to the right directive in
+`buildContentSecurityPolicy()` (fixed hosts as a constant, env-based ones as
+an option read in `securityHeaderOptionsFromEnv()`), add a case to
+`src/lib/securityHeaders.test.ts`, and check the console on the page that
+uses it for `Content-Security-Policy-Report-Only` warnings.
