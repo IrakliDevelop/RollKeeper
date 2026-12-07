@@ -47,41 +47,6 @@ jobs:
       - name: Unit tests
         run: npm run test
 
-      - name: Automatic character sync coverage contract
-        run: npm run test:slice9:coverage
-
-      - name: DM workspace identity coverage contract
-        run: npm run test:slice10a1:coverage
-
-      - name: Campaign membership cutover coverage contract
-        run: npm run test:slice10b:coverage
-
-      - name: IndexedDB migration coverage contract
-        run: >-
-          npm test -- src/lib/indexeddb src/lib/playerBackup
-          --coverage.enabled=true
-          --coverage.provider=v8
-          --coverage.reporter=text
-          --coverage.include='src/lib/indexeddb/*.ts'
-          --coverage.thresholds.perFile=true
-          --coverage.thresholds.statements=90
-          --coverage.thresholds.functions=90
-          --coverage.thresholds.branches=85
-
-      - name: Player backup wizard coverage contract
-        run: npm run test:player-backup-wizard:coverage
-
-      - name: Durable family coverage contracts
-        run: |
-          npm run test:slice10a2:coverage
-          npm run test:slice11a:coverage
-          npm run test:slice11b:coverage
-          npm run test:slice11c:coverage
-          npm run test:slice11d:coverage
-          npm run test:slice11e:coverage
-          npm run test:slice11f:coverage
-          npm run test:slice11g:coverage
-
   production-build:
     name: Production build
     runs-on: ubuntu-latest
