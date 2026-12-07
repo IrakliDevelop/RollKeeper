@@ -6,32 +6,14 @@ import { createCharacterFamilyStateStorage } from '@/lib/indexeddb/characterPers
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { initCrossTabRosterSync } from '@/lib/crossTabRosterSync';
 import { CharacterState, CharacterExport } from '@/types/character';
+import type { PlayerCharacter } from '@/types/player';
 import {
   DEFAULT_CHARACTER_STATE,
   STORAGE_KEY,
   PLAYER_STORAGE_KEY,
 } from '@/utils/constants';
 
-// Player character interface - contains full CharacterState
-export interface PlayerCharacter {
-  id: string;
-  name: string;
-  race: string;
-  class: string;
-  level: number;
-  createdAt: Date;
-  updatedAt: Date;
-  lastPlayed: Date;
-  characterData: CharacterState;
-  avatar?: string;
-  tags: string[];
-  isArchived: boolean;
-  campaignCode?: string;
-  campaignName?: string;
-  syncEnabled?: boolean;
-  autoSync?: boolean;
-  lastSyncedAt?: string;
-}
+export type { PlayerCharacter };
 
 export interface CharacterDeletionTombstone {
   id: string;

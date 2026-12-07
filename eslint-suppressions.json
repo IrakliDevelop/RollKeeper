@@ -2666,9 +2666,6 @@
   "src/utils/fileOperations.ts": {
     "complexity": {
       "count": 1
-    },
-    "import/no-restricted-paths": {
-      "count": 1
     }
   },
   "src/utils/itemDataLoader.ts": {
