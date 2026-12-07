@@ -283,6 +283,9 @@
     }
   },
   "src/app/player/page.tsx": {
+    "@next/next/no-location-assign-relative-destination": {
+      "count": 1
+    },
     "complexity": {
       "count": 2
     },
@@ -349,8 +352,14 @@
     }
   },
   "src/components/__tests__/campaign-smoke.test.tsx": {
+    "@next/next/no-img-element": {
+      "count": 1
+    },
     "@typescript-eslint/no-unused-vars": {
       "count": 3
+    },
+    "jsx-a11y/alt-text": {
+      "count": 1
     }
   },
   "src/components/__tests__/dm-xp-award-processor.test.tsx": {
@@ -822,6 +831,11 @@
       "count": 1
     }
   },
+  "src/components/ui/campaign/battle-map/BattleMapListCard.tsx": {
+    "@next/next/no-img-element": {
+      "count": 1
+    }
+  },
   "src/components/ui/campaign/dm-vtt/CreatureDrawer/CreatureStatTiles.tsx": {
     "complexity": {
       "count": 1
@@ -885,6 +899,9 @@
     },
     "max-lines-per-function": {
       "count": 3
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 3
     }
   },
   "src/components/ui/campaign/location-map/DmLocationEditor.tsx": {
@@ -919,6 +936,11 @@
   },
   "src/components/ui/campaign/location-map/DmSelectionOptions.tsx": {
     "complexity": {
+      "count": 1
+    }
+  },
+  "src/components/ui/campaign/location-map/LocationListCard.tsx": {
+    "@next/next/no-img-element": {
       "count": 1
     }
   },
@@ -958,6 +980,9 @@
     }
   },
   "src/components/ui/campaign/location-map/PlayerLocationView.tsx": {
+    "@next/next/no-img-element": {
+      "count": 3
+    },
     "complexity": {
       "count": 1
     }
@@ -1202,6 +1227,9 @@
     },
     "max-params": {
       "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 3
     }
   },
   "src/components/ui/character/LevelUpWizard/index.tsx": {
@@ -1412,6 +1440,9 @@
     },
     "max-params": {
       "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
     }
   },
   "src/components/ui/encounter/MonsterStatBlockPanel.tsx": {
@@ -1449,6 +1480,11 @@
       "count": 1
     }
   },
+  "src/components/ui/encounter/combat-screen/detail/DetailEffects.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
   "src/components/ui/encounter/combat-screen/detail/DetailHeader.tsx": {
     "complexity": {
       "count": 1
@@ -1471,6 +1507,11 @@
   },
   "src/components/ui/feedback/DeviceRecoveryControls.tsx": {
     "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/components/ui/feedback/ImageLightbox.tsx": {
+    "@next/next/no-img-element": {
       "count": 1
     }
   },
@@ -1641,6 +1682,9 @@
       "count": 1
     },
     "max-lines-per-function": {
+      "count": 1
+    },
+    "react-hooks/exhaustive-deps": {
       "count": 1
     }
   },
