@@ -1,6 +1,6 @@
 /**
  * Animation Variants - Reusable Framer Motion animations
- * 
+ *
  * This file contains reusable animation variants for Framer Motion.
  * These ensure consistent, lightweight animations across components.
  */
@@ -199,4 +199,3 @@ export const toastVariants: Variants = {
   visible: { opacity: 1, y: 0, scale: 1 },
   exit: { opacity: 0, scale: 0.5, transition: { duration: 0.2 } },
 };
-
