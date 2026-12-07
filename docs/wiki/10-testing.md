@@ -40,6 +40,19 @@ their tests still run in the `unit` project.
 `npm run test:e2e` is the general suite. Purpose-specific configs, each with
 its own npm script:
 
+**Core smoke — run it first after a refactor.**
+`npx playwright test e2e/core-smoke.spec.ts` (about 20 seconds on a warm dev
+server) walks the core flows through the visible UI under the default config,
+with no Redis, relay or Supabase. The player test creates a wizard, raises
+Intelligence and checks the modifier and spell save DC, takes damage and
+heals, spends a level 1 slot, long rests, adds a weapon, then reloads and
+checks the name, score and weapon are still there. The DM test creates an
+encounter, adds a goblin from the bestiary and a one-off combatant, starts
+combat and checks the turn moves. Each numbered stage is a `test.step`, so
+the report names the stage that broke. It runs in CI with the rest of
+`test:e2e`.
+
+
 | Script | Covers |
 |---|---|
 | `test:fog:e2e` | Fog of war ([07](07-battlemap-fog-fieldnotes.md)) |
