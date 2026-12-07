@@ -2702,11 +2702,6 @@
       "count": 2
     }
   },
-  "src/utils/numberFieldMessage.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/parseEntriesToHtml.ts": {
     "complexity": {
       "count": 1
