@@ -310,4 +310,99 @@ describe('useCampaignSync', () => {
       });
     });
   });
+
+  describe('restore after the campaign record expired', () => {
+    // GET /players keeps reporting the campaign as missing until a PUT
+    // succeeds; the PUT answers with `restoreStatus`.
+    function mockExpiredCampaign(initialRestoreStatus: number) {
+      const server = { restoreStatus: initialRestoreStatus, restored: false };
+      const fn = vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'PUT') {
+          const status = server.restoreStatus;
+          if (status === 200) server.restored = true;
+          return Promise.resolve({
+            ok: status >= 200 && status < 300,
+            status,
+            json: () => Promise.resolve({}),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({
+              campaign: server.restored ? { name: 'Test Campaign' } : null,
+              players: [],
+            }),
+        });
+      });
+      global.fetch = fn as unknown as typeof global.fetch;
+      return { fn, server };
+    }
+
+    function restoreCount(fn: ReturnType<typeof vi.fn>) {
+      return fn.mock.calls.filter(([, init]) => init?.method === 'PUT').length;
+    }
+
+    async function pollTicks(count: number) {
+      for (let i = 0; i < count; i++) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(defaultOptions.interval);
+        });
+      }
+    }
+
+    it('stops asking after the server refuses the restore', async () => {
+      const { fn } = mockExpiredCampaign(403);
+      const { result } = renderHook(() => useCampaignSync(defaultOptions));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(restoreCount(fn)).toBe(1);
+
+      await pollTicks(3);
+
+      // Polling goes on; the refused restore is not repeated.
+      expect(
+        fn.mock.calls.filter(([, init]) => init?.method !== 'PUT').length
+      ).toBe(4);
+      expect(restoreCount(fn)).toBe(1);
+      // Same display as before the change: local name, no new error.
+      expect(result.current.campaignName).toBe('Test Campaign');
+      expect(result.current.error).toBeNull();
+    });
+
+    it('asks again when the dmId changes after a refusal', async () => {
+      const { fn } = mockExpiredCampaign(403);
+      const { result, rerender } = renderHook(
+        (props: { dmId: string }) =>
+          useCampaignSync({ ...defaultOptions, dmId: props.dmId }),
+        { initialProps: { dmId: 'dm-1' } }
+      );
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(restoreCount(fn)).toBe(1);
+
+      rerender({ dmId: 'dm-2' });
+      await waitFor(() => expect(restoreCount(fn)).toBe(2));
+      const last = fn.mock.calls.filter(
+        ([, init]) => init?.method === 'PUT'
+      )[1];
+      expect(JSON.parse(last[1]?.body as string).dmId).toBe('dm-2');
+    });
+
+    it('retries a restore that failed with a server error on the next poll', async () => {
+      const { fn, server } = mockExpiredCampaign(500);
+      const { result } = renderHook(() => useCampaignSync(defaultOptions));
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(restoreCount(fn)).toBe(1);
+
+      await pollTicks(2);
+      expect(restoreCount(fn)).toBe(3);
+
+      // The server recovers: one more restore, then the campaign exists.
+      server.restoreStatus = 200;
+      await pollTicks(1);
+      expect(restoreCount(fn)).toBe(4);
+      await pollTicks(2);
+      expect(restoreCount(fn)).toBe(4);
+    });
+  });
 });
