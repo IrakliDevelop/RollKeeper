@@ -2782,14 +2782,6 @@
       "count": 1
     }
   },
-  "src/utils/weaponConversion.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/weaponDataLoader.ts": {
     "max-depth": {
       "count": 1

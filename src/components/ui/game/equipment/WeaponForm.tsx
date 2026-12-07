@@ -16,21 +16,12 @@ import { SelectField, SelectItem } from '@/components/ui/forms/select';
 import { Checkbox } from '@/components/ui/forms/checkbox';
 import RichTextEditor from '@/components/ui/forms/RichTextEditor';
 import { Badge } from '@/components/ui/layout/badge';
+import type { WeaponChargeFormData } from '@/types/itemForms';
 import type { ChargePoolFormData } from '@/utils/magicItemConversion';
 import { InventoryCostFields } from '@/components/shared/InventoryCostFields';
 import { useCharacterStore } from '@/store/characterStore';
 
-// Form data version of WeaponCharge (without requiring id for new entries)
-export interface WeaponChargeFormData {
-  id?: string;
-  name: string;
-  description?: string;
-  maxCharges: number;
-  usedCharges: number;
-  restType: 'short' | 'long' | 'dawn';
-  scaleWithProficiency?: boolean;
-  proficiencyMultiplier?: number;
-}
+export type { WeaponChargeFormData };
 
 export interface WeaponFormData {
   name: string;

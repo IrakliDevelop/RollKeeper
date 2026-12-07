@@ -24,3 +24,15 @@ export interface MagicItemChargeFormData {
   scaleWithProficiency?: boolean;
   proficiencyMultiplier?: number;
 }
+
+// Form data version of WeaponCharge (without requiring id for new entries)
+export interface WeaponChargeFormData {
+  id?: string;
+  name: string;
+  description?: string;
+  maxCharges: number;
+  usedCharges: number;
+  restType: 'short' | 'long' | 'dawn';
+  scaleWithProficiency?: boolean;
+  proficiencyMultiplier?: number;
+}

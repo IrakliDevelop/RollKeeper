@@ -4,10 +4,9 @@ import type {
   WeaponType,
   WeaponDamage,
   DamageType,
-  ChargePool,
 } from '@/types/character';
 import { parseAttachedSpells, buildChargePool } from './attachedSpellsParser';
-import type { WeaponChargeFormData } from '@/components/ui/game/equipment/WeaponForm';
+import type { WeaponChargeFormData } from '@/types/itemForms';
 import type { ChargePoolFormData } from './magicItemConversion';
 
 const DMG_TYPE_MAP: Record<string, DamageType> = {
