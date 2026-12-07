@@ -92,6 +92,37 @@ ratchet script, not a plain lint/format pass. `npm run db:types:check`
 verifies generated Supabase types match the schema
 (`scripts/verify-supabase-types.mjs`).
 
+### Unused code gate (knip)
+
+[knip](https://knip.dev) finds unused files, dependencies and exports. Its
+config is `knip.jsonc`; most entry points come from knip's plugins (Next.js,
+Vitest, Storybook, Playwright, Supabase, GitHub Actions, the package.json
+scripts), and `relay/` is configured as a second workspace.
+
+- `npm run knip` prints the full report for people: unused files,
+  dependencies, devDependencies, unlisted dependencies (imported but not in
+  package.json), unlisted binaries, unresolved imports, unused exports and
+  types, and duplicate exports. It exits non-zero while any of these exist,
+  and today unused exports and types do.
+- `npm run knip:ci` (CI, `quality` job) runs `scripts/knip-gate.mjs`. It fails
+  on any dependency issue (unused, unlisted, unlisted binary, unresolved
+  import) and on any unused file that is not in `scripts/knip-baseline.json`.
+  It also fails when a baseline entry is no longer unused or no longer exists,
+  so the list only shrinks. It does not check unused exports or types.
+
+When you import a file from the baseline or delete it, remove its line from
+`scripts/knip-baseline.json` (or run `npm run knip:baseline`, which rewrites
+the file from the current report, and check its diff adds nothing).
+
+A false positive means knip cannot see how something is used: a file run by a
+tool knip has no plugin for, or a package loaded by name. Teach `knip.jsonc`
+about it (an `entry` pattern, a plugin `config`, or `ignoreDependencies`) with
+a comment saying why. Don't add a real finding to an ignore list or the
+baseline to get a PR green. `relay/` is not installed in the `quality` job, so
+knip cannot map relay binaries to packages there; `tsx` is ignored for that
+reason. `zod` is ignored on purpose: it is unused today and kept for a
+planned phase.
+
 ### Lint errors with bulk suppressions
 
 `eslint.config.mjs` makes these rules errors: `max-lines` 400,
