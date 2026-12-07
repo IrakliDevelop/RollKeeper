@@ -7,6 +7,7 @@ import {
   useBattleMapMovement,
   type BattleMapMovementProps,
 } from './useBattleMapMovement';
+import { TELEPORT_KIND_ID } from './teleportEffect';
 
 export function BattleMapMovement(props: BattleMapMovementProps) {
   const [range, setRange] = useState<number | undefined>(30);
@@ -54,7 +55,7 @@ export function BattleMapMovement(props: BattleMapMovementProps) {
               tracker.startPlacement(
                 token.id,
                 {
-                  id: 'teleport',
+                  id: TELEPORT_KIND_ID,
                   label: 'Teleport',
                   counts: false,
                   maxFeet: Number(range),
