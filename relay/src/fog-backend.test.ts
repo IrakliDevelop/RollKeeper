@@ -236,7 +236,8 @@ describe('BufferedRedisBackend fog delegation', () => {
     expect(failuresRemaining).toBe(0);
     expect(
       calls.filter(
-        c => c.method === 'expire' && c.args[0] === 'fieldnotes:room:r1:fog:meta'
+        c =>
+          c.method === 'expire' && c.args[0] === 'fieldnotes:room:r1:fog:meta'
       )
     ).toHaveLength(1);
   });

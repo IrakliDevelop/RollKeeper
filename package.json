@@ -164,7 +164,7 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "eslint --fix --prune-suppressions",
+      "eslint --fix --prune-suppressions --max-warnings 0",
       "prettier --write"
     ],
     "*.{json,css,md,html}": [

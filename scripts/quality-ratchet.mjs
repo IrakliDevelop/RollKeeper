@@ -5,8 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 import { ESLint } from 'eslint';
 
-const PRETTIER_DEVIATION_BASELINE = 273;
-
 /**
  * The two ESLint runs. Each has its own config and its own suppressions file:
  * a suppressions file lists counts for every rule in it, and a run that does
@@ -18,13 +16,11 @@ export const LINT_PROFILES = {
     configFile: null,
     suppressionsFile: 'eslint-suppressions.json',
     pruneCommand: 'npm run lint:prune',
-    allowedWarnings: 69,
   },
   'lint:types': {
     configFile: 'eslint.types.config.mjs',
     suppressionsFile: 'eslint-suppressions.types.json',
     pruneCommand: 'npm run lint:types:prune',
-    allowedWarnings: 0,
   },
 };
 const repositoryRoot = path.resolve(
@@ -32,17 +28,17 @@ const repositoryRoot = path.resolve(
   '..'
 );
 
-export function assessLintBaseline(
+/**
+ * Both runs allow no errors and no warnings: every rule is an error, and the
+ * violations that existed when a rule was added are frozen in the profile's
+ * suppressions file instead.
+ */
+export function assessLint(
   { errors, warnings, staleSuppressions = [] },
-  allowedWarnings,
   { suppressionsFile, pruneCommand } = LINT_PROFILES.lint
 ) {
-  if (errors > 0) {
-    return {
-      ok: false,
-      message: `ESLint errors: ${errors}; warnings: ${warnings}/${allowedWarnings} allowed`,
-    };
-  }
+  const message = `ESLint errors: ${errors}; warnings: ${warnings}`;
+  if (errors > 0 || warnings > 0) return { ok: false, message };
 
   if (staleSuppressions.length > 0) {
     const entries = staleSuppressions
@@ -54,16 +50,17 @@ export function assessLintBaseline(
     };
   }
 
-  return {
-    ok: warnings <= allowedWarnings,
-    message: `ESLint warnings: ${warnings}/${allowedWarnings} allowed`,
-  };
+  return { ok: true, message };
 }
 
-export function assessFormatBaseline(deviations, allowedDeviations) {
+/** Every file Prettier covers must be formatted. */
+export function assessFormat(unformattedFiles) {
+  if (unformattedFiles.length === 0) {
+    return { ok: true, message: 'Prettier: all files formatted' };
+  }
   return {
-    ok: deviations <= allowedDeviations,
-    message: `Prettier deviations: ${deviations}/${allowedDeviations} allowed`,
+    ok: false,
+    message: `Prettier: ${unformattedFiles.length} unformatted file(s). Run \`npx prettier --write <file>\` on each and commit:\n${unformattedFiles.map(file => `  ${file}`).join('\n')}`,
   };
 }
 
@@ -153,7 +150,7 @@ async function checkLint(profile) {
     }),
     { errors: 0, warnings: 0 }
   );
-  const assessment = assessLintBaseline(
+  const assessment = assessLint(
     {
       ...totals,
       staleSuppressions: findStaleSuppressions(
@@ -162,7 +159,6 @@ async function checkLint(profile) {
         repositoryRoot
       ),
     },
-    profile.allowedWarnings,
     profile
   );
 
@@ -199,18 +195,17 @@ function checkFormat() {
     throw result.error ?? new Error(result.stderr || 'Prettier failed to run');
   }
 
-  const deviations = result.stdout
-    .split(/\r?\n/u)
-    .map(line => line.trim())
-    .filter(Boolean).length;
-  const assessment = assessFormatBaseline(
-    deviations,
-    PRETTIER_DEVIATION_BASELINE
+  const assessment = assessFormat(
+    result.stdout
+      .split(/\r?\n/u)
+      .map(line => line.trim())
+      .filter(Boolean)
   );
 
-  console.log(assessment.message);
-  if (!assessment.ok) {
-    console.error(result.stdout.trim());
+  if (assessment.ok) {
+    console.log(assessment.message);
+  } else {
+    console.error(assessment.message);
     process.exitCode = 1;
   }
 }

@@ -57,9 +57,12 @@ export function isMulticlassed(character: CharacterState): boolean {
 /**
  * Calculate hit dice pools from multiclass data
  */
-export function calculateHitDicePools(classes: MulticlassInfo[], existingPools?: HitDicePools): HitDicePools {
+export function calculateHitDicePools(
+  classes: MulticlassInfo[],
+  existingPools?: HitDicePools
+): HitDicePools {
   const hitDicePools: HitDicePools = {};
-  
+
   // Calculate max dice for each die type
   classes.forEach(cls => {
     const dieType = `d${cls.hitDie}`;
@@ -68,7 +71,7 @@ export function calculateHitDicePools(classes: MulticlassInfo[], existingPools?:
     }
     hitDicePools[dieType].max += cls.level;
   });
-  
+
   // Preserve used dice from existing pools, but cap at new max
   if (existingPools) {
     Object.keys(hitDicePools).forEach(dieType => {
@@ -80,7 +83,7 @@ export function calculateHitDicePools(classes: MulticlassInfo[], existingPools?:
       }
     });
   }
-  
+
   return hitDicePools;
 }
 
@@ -91,18 +94,20 @@ export function getTotalLevel(character: CharacterState): number {
   if (character.totalLevel !== undefined) {
     return character.totalLevel;
   }
-  
+
   if (character.classes && character.classes.length > 0) {
     return character.classes.reduce((total, cls) => total + cls.level, 0);
   }
-  
+
   return character.level || 1;
 }
 
 /**
  * Get the primary class (highest level class, or first if tied)
  */
-export function getPrimaryClass(character: CharacterState): MulticlassInfo | null {
+export function getPrimaryClass(
+  character: CharacterState
+): MulticlassInfo | null {
   if (!character.classes || character.classes.length === 0) {
     // Fallback to single class format
     if (character.class) {
@@ -117,7 +122,7 @@ export function getPrimaryClass(character: CharacterState): MulticlassInfo | nul
     return null;
   }
 
-  return character.classes.reduce((primary, current) => 
+  return character.classes.reduce((primary, current) =>
     current.level > primary.level ? current : primary
   );
 }
@@ -125,9 +130,11 @@ export function getPrimaryClass(character: CharacterState): MulticlassInfo | nul
 /**
  * Calculate spell slots for multiclass characters
  */
-export function calculateMulticlassSpellSlots(classes: MulticlassInfo[]): SpellSlots {
+export function calculateMulticlassSpellSlots(
+  classes: MulticlassInfo[]
+): SpellSlots {
   let casterLevel = 0;
-  
+
   for (const classInfo of classes) {
     switch (classInfo.spellcaster) {
       case 'full':
@@ -160,22 +167,21 @@ export function calculateMulticlassSpellSlots(classes: MulticlassInfo[]): SpellS
   return calculateSpellSlots(dummyClassInfo, casterLevel);
 }
 
-
 // Hardcoded multiclassing requirements as fallback
 const MULTICLASS_REQUIREMENTS: Record<string, Record<string, number>> = {
-  'Barbarian': { strength: 13 },
-  'Bard': { charisma: 13 },
-  'Cleric': { wisdom: 13 },
-  'Druid': { wisdom: 13 },
-  'Fighter': { strength: 13 }, // Note: Fighter can also use DEX 13, but we'll use STR as primary
-  'Monk': { dexterity: 13, wisdom: 13 },
-  'Paladin': { strength: 13, charisma: 13 },
-  'Ranger': { dexterity: 13, wisdom: 13 },
-  'Rogue': { dexterity: 13 },
-  'Sorcerer': { charisma: 13 },
-  'Warlock': { charisma: 13 },
-  'Wizard': { intelligence: 13 },
-  'Artificer': { intelligence: 13 },
+  Barbarian: { strength: 13 },
+  Bard: { charisma: 13 },
+  Cleric: { wisdom: 13 },
+  Druid: { wisdom: 13 },
+  Fighter: { strength: 13 }, // Note: Fighter can also use DEX 13, but we'll use STR as primary
+  Monk: { dexterity: 13, wisdom: 13 },
+  Paladin: { strength: 13, charisma: 13 },
+  Ranger: { dexterity: 13, wisdom: 13 },
+  Rogue: { dexterity: 13 },
+  Sorcerer: { charisma: 13 },
+  Warlock: { charisma: 13 },
+  Wizard: { intelligence: 13 },
+  Artificer: { intelligence: 13 },
   'Blood Hunter': { strength: 13 }, // Assuming STR for Blood Hunter
 };
 
@@ -193,13 +199,16 @@ export function validateMulticlassRequirements(
 
   // Try to get requirements from API data first, then fallback to hardcoded
   let newClassRequirements: Record<string, number> = {};
-  
+
   const newClassData = classData?.find(cls => cls.name === newClassName);
-  if (newClassData?.multiclassing?.requirements && Object.keys(newClassData.multiclassing.requirements).length > 0) {
+  if (
+    newClassData?.multiclassing?.requirements &&
+    Object.keys(newClassData.multiclassing.requirements).length > 0
+  ) {
     newClassRequirements = newClassData.multiclassing.requirements;
   } else {
     newClassRequirements = MULTICLASS_REQUIREMENTS[newClassName] || {};
-    
+
     if (Object.keys(newClassRequirements).length === 0) {
       errors.push(`Multiclassing requirements not found for ${newClassName}`);
       return { valid: false, errors, warnings };
@@ -219,15 +228,23 @@ export function validateMulticlassRequirements(
   // Check requirements for existing classes (must maintain them)
   for (const existingClass of currentClasses) {
     let existingClassRequirements: Record<string, number> = {};
-    
-    const existingClassData = classData?.find(cls => cls.name === existingClass.className);
-    if (existingClassData?.multiclassing?.requirements && Object.keys(existingClassData.multiclassing.requirements).length > 0) {
+
+    const existingClassData = classData?.find(
+      cls => cls.name === existingClass.className
+    );
+    if (
+      existingClassData?.multiclassing?.requirements &&
+      Object.keys(existingClassData.multiclassing.requirements).length > 0
+    ) {
       existingClassRequirements = existingClassData.multiclassing.requirements;
     } else {
-      existingClassRequirements = MULTICLASS_REQUIREMENTS[existingClass.className] || {};
+      existingClassRequirements =
+        MULTICLASS_REQUIREMENTS[existingClass.className] || {};
     }
-    
-    for (const [ability, requiredScore] of Object.entries(existingClassRequirements)) {
+
+    for (const [ability, requiredScore] of Object.entries(
+      existingClassRequirements
+    )) {
       const abilityScore = abilities[ability as keyof CharacterAbilities];
       if (abilityScore < requiredScore) {
         errors.push(
@@ -238,20 +255,29 @@ export function validateMulticlassRequirements(
   }
 
   // Check for level 20 limit
-  const totalLevel = currentClasses.reduce((sum, cls) => sum + cls.level, 0) + 1; // +1 for new level
+  const totalLevel =
+    currentClasses.reduce((sum, cls) => sum + cls.level, 0) + 1; // +1 for new level
   if (totalLevel > 20) {
     errors.push('Total character level cannot exceed 20');
   }
 
   // Add warnings for common multiclassing considerations
   if (currentClasses.length === 0) {
-    warnings.push('Consider taking your first class to level 2 before multiclassing to gain important features');
+    warnings.push(
+      'Consider taking your first class to level 2 before multiclassing to gain important features'
+    );
   }
-  const hasSpellcaster = currentClasses.some(cls => cls.spellcaster && cls.spellcaster !== 'none');
-  const newClassIsSpellcaster = newClassData?.spellcasting?.type && newClassData.spellcasting.type !== 'none';
-  
+  const hasSpellcaster = currentClasses.some(
+    cls => cls.spellcaster && cls.spellcaster !== 'none'
+  );
+  const newClassIsSpellcaster =
+    newClassData?.spellcasting?.type &&
+    newClassData.spellcasting.type !== 'none';
+
   if (hasSpellcaster && newClassIsSpellcaster) {
-    warnings.push('Multiclassing spellcasters have complex spell slot and spell preparation rules');
+    warnings.push(
+      'Multiclassing spellcasters have complex spell slot and spell preparation rules'
+    );
   }
 
   return {
@@ -277,8 +303,10 @@ export function addClassLevel(
   const classes = [...(migratedCharacter.classes || [])];
 
   // Find existing class or create new one
-  const existingClassIndex = classes.findIndex(cls => cls.className === className);
-  
+  const existingClassIndex = classes.findIndex(
+    cls => cls.className === className
+  );
+
   if (existingClassIndex >= 0) {
     // Level up existing class
     classes[existingClassIndex] = {
@@ -302,7 +330,7 @@ export function addClassLevel(
   const hitDicePools = calculateHitDicePools(classes);
 
   // Update backwards compatibility fields
-  const primaryClass = classes.reduce((primary, current) => 
+  const primaryClass = classes.reduce((primary, current) =>
     current.level > primary.level ? current : primary
   );
 
@@ -359,7 +387,7 @@ export function removeClassLevel(
   const hitDicePools = calculateHitDicePools(classes);
 
   // Update backwards compatibility fields
-  const primaryClass = classes.reduce((primary, current) => 
+  const primaryClass = classes.reduce((primary, current) =>
     current.level > primary.level ? current : primary
   );
 
@@ -396,9 +424,13 @@ export function getClassDisplayString(character: CharacterState): string {
   }
 
   // Sort classes by level (descending) for display
-  const sortedClasses = [...character.classes].sort((a, b) => b.level - a.level);
-  const classStrings = sortedClasses.map(cls => `${cls.className} ${cls.level}`);
+  const sortedClasses = [...character.classes].sort(
+    (a, b) => b.level - a.level
+  );
+  const classStrings = sortedClasses.map(
+    cls => `${cls.className} ${cls.level}`
+  );
   const totalLevel = getTotalLevel(character);
-  
+
   return `${classStrings.join(' / ')} (Level ${totalLevel})`;
 }

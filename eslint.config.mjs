@@ -70,10 +70,62 @@ const qualityRules = {
   ],
 };
 
+// Every rule that eslint-config-next and eslint-plugin-storybook set to
+// "warn", raised to "error" so no rule stays at warning level. Hits that
+// existed when they were raised are frozen in eslint-suppressions.json like
+// the quality rules. A severity on its own keeps the options the shared config
+// set (jsx-a11y/alt-text keeps `img: ["Image"]`).
+const RAISED_SHARED_CONFIG_RULES = [
+  "@next/next/google-font-display",
+  "@next/next/google-font-preconnect",
+  "@next/next/next-script-for-ga",
+  "@next/next/no-async-client-component",
+  "@next/next/no-before-interactive-script-outside-document",
+  "@next/next/no-css-tags",
+  "@next/next/no-head-element",
+  "@next/next/no-img-element",
+  "@next/next/no-location-assign-relative-destination",
+  "@next/next/no-page-custom-font",
+  "@next/next/no-styled-jsx-in-document",
+  "@next/next/no-title-in-document-head",
+  "@next/next/no-typos",
+  "@next/next/no-unwanted-polyfillio",
+  "@typescript-eslint/no-unused-expressions",
+  "import/no-anonymous-default-export",
+  "jsx-a11y/alt-text",
+  "jsx-a11y/aria-props",
+  "jsx-a11y/aria-proptypes",
+  "jsx-a11y/aria-unsupported-elements",
+  "jsx-a11y/role-has-required-aria-props",
+  "jsx-a11y/role-supports-aria-props",
+  "react-hooks/exhaustive-deps",
+];
+// The storybook rules only apply to story files, as in the plugin's config.
+const RAISED_STORYBOOK_RULES = [
+  "storybook/hierarchy-separator",
+  "storybook/no-redundant-story-name",
+  "storybook/prefer-pascal-case",
+];
+const STORYBOOK_STORY_FILES = storybook.configs["flat/recommended"].find(
+  (config) => config.name === "storybook:recommended:stories-rules"
+)?.files;
+if (!STORYBOOK_STORY_FILES) {
+  throw new Error("eslint-plugin-storybook renamed its stories-rules config");
+}
+const asErrors = (rules) =>
+  Object.fromEntries(rules.map((rule) => [rule, "error"]));
+
 const eslintConfig = [
   ...nextVitals,
   ...nextTypescript,
   ...storybook.configs["flat/recommended"],
+  {
+    rules: asErrors(RAISED_SHARED_CONFIG_RULES),
+  },
+  {
+    files: STORYBOOK_STORY_FILES,
+    rules: asErrors(RAISED_STORYBOOK_RULES),
+  },
   {
     // Keep the Next 15 lint baseline. React Hooks 7 adds compiler-oriented
     // rules that are useful for an opt-in migration but unrelated to linting

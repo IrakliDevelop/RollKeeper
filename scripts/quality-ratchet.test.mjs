@@ -2,51 +2,56 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  assessFormatBaseline,
-  assessLintBaseline,
+  assessFormat,
+  assessLint,
   eslintArguments,
   findStaleSuppressions,
   LINT_PROFILES,
 } from './quality-ratchet.mjs';
 
-test('lint baseline allows the existing warning count and any improvement', () => {
-  assert.deepEqual(assessLintBaseline({ errors: 0, warnings: 69 }, 69), {
+test('lint passes with no errors and no warnings', () => {
+  assert.deepEqual(assessLint({ errors: 0, warnings: 0 }), {
     ok: true,
-    message: 'ESLint warnings: 69/69 allowed',
+    message: 'ESLint errors: 0; warnings: 0',
   });
-  assert.equal(assessLintBaseline({ errors: 0, warnings: 68 }, 69).ok, true);
 });
 
-test('lint baseline rejects errors and warning regressions', () => {
-  assert.equal(assessLintBaseline({ errors: 1, warnings: 0 }, 69).ok, false);
-  assert.equal(assessLintBaseline({ errors: 0, warnings: 70 }, 69).ok, false);
+test('lint rejects any error or warning', () => {
+  assert.equal(assessLint({ errors: 1, warnings: 0 }).ok, false);
+  assert.deepEqual(assessLint({ errors: 0, warnings: 1 }), {
+    ok: false,
+    message: 'ESLint errors: 0; warnings: 1',
+  });
 });
 
-test('format baseline allows the existing file count and rejects regressions', () => {
-  assert.deepEqual(assessFormatBaseline(273, 273), {
+test('format passes when every file is formatted', () => {
+  assert.deepEqual(assessFormat([]), {
     ok: true,
-    message: 'Prettier deviations: 273/273 allowed',
+    message: 'Prettier: all files formatted',
   });
-  assert.equal(assessFormatBaseline(272, 273).ok, true);
-  assert.equal(assessFormatBaseline(274, 273).ok, false);
 });
 
-test('lint baseline rejects suppressions that are no longer needed', () => {
-  const assessment = assessLintBaseline(
-    {
-      errors: 0,
-      warnings: 0,
-      staleSuppressions: [{ file: 'src/a.ts', rule: 'complexity', unused: 1 }],
-    },
-    69
-  );
+test('format rejects any unformatted file and names it', () => {
+  const assessment = assessFormat(['src/a.ts']);
+  assert.equal(assessment.ok, false);
+  assert.match(assessment.message, /1 unformatted file/);
+  assert.match(assessment.message, /npx prettier --write/);
+  assert.match(assessment.message, /\n {2}src\/a\.ts$/);
+});
+
+test('lint rejects suppressions that are no longer needed', () => {
+  const assessment = assessLint({
+    errors: 0,
+    warnings: 0,
+    staleSuppressions: [{ file: 'src/a.ts', rule: 'complexity', unused: 1 }],
+  });
   assert.equal(assessment.ok, false);
   assert.match(assessment.message, /npm run lint:prune/);
   assert.match(assessment.message, /src\/a\.ts complexity \(1 unused\)/);
 });
 
 test('type-aware lint names its own suppressions file and prune command', () => {
-  const assessment = assessLintBaseline(
+  const assessment = assessLint(
     {
       errors: 0,
       warnings: 0,
@@ -58,7 +63,6 @@ test('type-aware lint names its own suppressions file and prune command', () => 
         },
       ],
     },
-    LINT_PROFILES['lint:types'].allowedWarnings,
     LINT_PROFILES['lint:types']
   );
   assert.equal(assessment.ok, false);
@@ -71,13 +75,8 @@ test('type-aware lint names its own suppressions file and prune command', () => 
 });
 
 test('type-aware lint allows no warnings', () => {
-  const { allowedWarnings } = LINT_PROFILES['lint:types'];
   assert.equal(
-    assessLintBaseline({ errors: 0, warnings: 0 }, allowedWarnings).ok,
-    true
-  );
-  assert.equal(
-    assessLintBaseline({ errors: 0, warnings: 1 }, allowedWarnings).ok,
+    assessLint({ errors: 0, warnings: 1 }, LINT_PROFILES['lint:types']).ok,
     false
   );
 });
