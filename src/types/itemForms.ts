@@ -12,3 +12,15 @@ export interface InventoryFormData {
   description: string;
   tags: string[];
 }
+
+// Form data version of MagicItemCharge (without requiring id for new entries)
+export interface MagicItemChargeFormData {
+  id?: string;
+  name: string;
+  description?: string;
+  maxCharges: number;
+  usedCharges: number;
+  restType: 'short' | 'long' | 'dawn';
+  scaleWithProficiency?: boolean;
+  proficiencyMultiplier?: number;
+}

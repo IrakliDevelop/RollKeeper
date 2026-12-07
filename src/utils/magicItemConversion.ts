@@ -1,7 +1,7 @@
 import { ProcessedMagicItem } from '@/types/items';
 import type { ChargePool } from '@/types/character';
 import { parseAttachedSpells, buildChargePool } from './attachedSpellsParser';
-import type { MagicItemChargeFormData } from '@/components/ui/game/equipment/MagicItemForm';
+import type { MagicItemChargeFormData } from '@/types/itemForms';
 
 export interface ChargePoolFormData {
   maxCharges: number;

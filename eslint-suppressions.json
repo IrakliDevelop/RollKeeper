@@ -2684,11 +2684,6 @@
       "count": 8
     }
   },
-  "src/utils/magicItemConversion.ts": {
-    "import/no-restricted-paths": {
-      "count": 1
-    }
-  },
   "src/utils/magicItemDataLoader.ts": {
     "no-console": {
       "count": 1
