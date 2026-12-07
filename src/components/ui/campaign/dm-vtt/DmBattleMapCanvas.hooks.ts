@@ -37,6 +37,7 @@ import {
   migrateCanvasToContract,
   subscribePinCanonicalLayers,
 } from '@/components/ui/campaign/location-map/layerContract';
+import { repairCanvasStateForLoad } from '@/components/ui/campaign/location-map/canvasStateRepair';
 import {
   makeApplyRemoteLayer,
   publishOwnedLayers,
@@ -754,9 +755,12 @@ export function useDmBattleMapCanvas({
       const battleMap = useBattleMapStore
         .getState()
         .getBattleMap(campaignCode, battleMapId);
+      // A saved state that fails to load leaves the canvas empty. Nothing in
+      // this load step may then save that empty canvas over it.
+      let loadFailed = false;
       if (battleMap?.canvasState && battleMap.canvasState.trim().length > 0) {
         try {
-          vp.loadJSON(battleMap.canvasState);
+          vp.loadJSON(repairCanvasStateForLoad(battleMap.canvasState));
           // §6.8: the ONLY point orphan GC may run — a fully successful
           // deserialization, with the refs extracted from the very state that
           // was loaded. Anything earlier (or on a canvas that failed to load)
@@ -766,6 +770,7 @@ export function useDmBattleMapCanvas({
           gcOrphanMarkerDetailsRef.current(battleMap.canvasState);
         } catch {
           // Corrupt state — start with an empty canvas.
+          loadFailed = true;
         }
       }
 
@@ -773,7 +778,7 @@ export function useDmBattleMapCanvas({
       // attach so element moves don't trigger a full-JSON save per element;
       // if anything migrated, persist the result once.
       const migrated = migrateCanvasToContract(vp, 'dm');
-      if (migrated) {
+      if (migrated && !loadFailed) {
         useBattleMapStore
           .getState()
           .updateBattleMap(campaignCode, battleMapId, {

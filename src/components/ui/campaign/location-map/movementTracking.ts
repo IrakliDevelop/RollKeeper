@@ -75,7 +75,9 @@ export function recordMovementPath(
     type: 'movement',
     position: { x: 0, y: 0 },
     index: '',
-    version: 0,
+    // `loadJSON` rejects elements below version 1, and the store keeps the
+    // version an added element carries.
+    version: 1,
     locked: true,
     layerId: target.layerId,
     targetId: id,

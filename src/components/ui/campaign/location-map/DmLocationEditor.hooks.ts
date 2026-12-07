@@ -50,6 +50,7 @@ import {
   subscribePinCanonicalLayers,
   MAP_LAYER_ID,
 } from './layerContract';
+import { repairCanvasStateForLoad } from './canvasStateRepair';
 import { makeApplyRemoteLayer, publishOwnedLayers } from './layerSync';
 import { attachLaserBroadcast, attachRemoteLaserTrails } from './laserSync';
 import {
@@ -951,7 +952,7 @@ export function useDmLocationEditor(
       // Load existing canvas state from location, or initialize with map background
       if (location.canvasState && location.canvasState.trim().length > 0) {
         try {
-          vp.loadJSON(location.canvasState);
+          vp.loadJSON(repairCanvasStateForLoad(location.canvasState));
           // §6.8: the ONLY point orphan GC may run — a fully successful
           // deserialization, with refs extracted from the state just loaded.
           // On the `catch` path below the canvas did NOT load, so GC must not
