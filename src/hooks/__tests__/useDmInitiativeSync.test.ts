@@ -83,7 +83,9 @@ describe('useDmInitiativeSync', () => {
   });
 
   describe('refused pushes', () => {
-    type FetchMock = ReturnType<typeof vi.fn>;
+    type FetchMock = ReturnType<
+      typeof vi.fn<(url: string, init: RequestInit) => Promise<unknown>>
+    >;
 
     function respondWith(status: number) {
       (fetch as FetchMock).mockImplementation(() =>
@@ -93,7 +95,7 @@ describe('useDmInitiativeSync', () => {
 
     function sentStates() {
       return (fetch as FetchMock).mock.calls.map(
-        call => JSON.parse(call[1].body).data as SharedInitiativeState
+        call => JSON.parse(call[1].body as string).data as SharedInitiativeState
       );
     }
 

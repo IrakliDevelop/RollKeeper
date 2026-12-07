@@ -79,7 +79,9 @@ describe('buildDmEffects', () => {
 });
 
 describe('useDmEffectsSync refused pushes', () => {
-  type FetchMock = ReturnType<typeof vi.fn>;
+  type FetchMock = ReturnType<
+    typeof vi.fn<(url: string, init: RequestInit) => Promise<unknown>>
+  >;
   let status = 200;
 
   const poisoned = createMockEncounterEntity({
