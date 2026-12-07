@@ -23,6 +23,10 @@ does.
 only. **Correction to a common assumption:** `npm run test` alone does *not*
 touch Storybook or a real browser — only `test:visual` does.
 
+CI runs the `unit` project in four parallel jobs, "Unit tests (1/4)" to
+"(4/4)", each with Vitest's `--shard`. Shards split by test file, so a shard
+failure reproduces locally with the same flag: `npm run test -- --shard=2/4`.
+
 The per-slice coverage contracts for the cloud migration work were removed;
 their tests still run in the `unit` project.
 
