@@ -201,6 +201,52 @@ refactor backlog, and fixing one means running `npm run lint:prune`.
 - Import order: AGENTS.md does not say where `@/lib`, `@/store`, `@/test`,
   `@/contexts`, relative imports and node built-ins go.
 
+### Type-aware lint
+
+`npm run lint:types` runs four rules that need the TypeScript program, all
+errors:
+
+- `@typescript-eslint/no-floating-promises` (`ignoreVoid: true`,
+  `ignoreIIFE: false`): a promise that is neither awaited, returned, nor given
+  a `.catch` or rejection handler. An async IIFE counts too.
+- `@typescript-eslint/no-misused-promises` (`checksVoidReturn.attributes:
+  false`): an async function passed where a `void` callback is expected
+  (`setTimeout`, `setInterval`, subscriptions, object properties) or a promise
+  used as a condition. Async JSX handlers (`onClick={async () => ...}`) are
+  not reported.
+- `@typescript-eslint/await-thenable`: `await` on a value that is not a
+  promise.
+- `@typescript-eslint/switch-exhaustiveness-check`
+  (`considerDefaultExhaustiveForUnions: false`): a `switch` over a union
+  must name every member; a `default` case does not count.
+
+It lints the TypeScript files in the root `tsconfig.json` (`src/`, `e2e*/`,
+`config/`, the `.ts` files in `scripts/`, root config files). Plain JS, `relay/` (its own package and CI
+job), `.storybook/`, `*.d.ts` and `*.generated.*` are skipped.
+
+The rules live in `eslint.types.config.mjs`, which reuses `eslint.config.mjs`
+with every other rule off. Building the program makes this run about twice
+as slow as `npm run lint`, so it is not part of `npm run lint`, `lint:ci` or
+the commit hook; CI runs it in its own job ("Type-aware lint").
+
+Existing violations are frozen in `eslint-suppressions.types.json`, a
+separate file because a run reports every entry for a rule it does not run
+as unused. `lint:types` has the same semantics as `lint:ci`: it fails on a
+new violation and on a frozen count the file no longer needs, and allows no
+warnings. The commit hook does not prune this file. When CI says an entry is
+no longer needed, run `npm run lint:types:prune` and commit
+`eslint-suppressions.types.json`.
+
+When the rule flags a floating promise:
+
+1. Prefer `await` inside a `try`/`catch`, and handle the failure where a
+   user or a retry can see it: set an error state, keep the data pending for
+   the next attempt, or rethrow. Check `res.ok` too: `fetch` resolves on a
+   4xx or 5xx response.
+2. For intentional fire-and-forget (a poll, a best-effort refresh), make
+   sure the function handles its own failure, then write `void doThing()`.
+   `void` says "nothing to wait for here"; it does not catch anything.
+
 ## Manual browser acceptance (Claude-specific)
 
 For PRs touching browser-visible UI, navigation, auth, local persistence,

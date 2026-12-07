@@ -19,6 +19,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:ci": "node scripts/quality-ratchet.mjs lint",
+    "lint:types": "node scripts/quality-ratchet.mjs lint:types",
+    "lint:types:prune": "eslint . --config eslint.types.config.mjs --suppressions-location eslint-suppressions.types.json --prune-suppressions",
     "design:ci": "node scripts/design-ratchet.mjs check",
     "design:baseline": "node scripts/design-ratchet.mjs update",
     "design:contrast": "node scripts/design-contrast.mjs",

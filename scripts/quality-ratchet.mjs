@@ -5,9 +5,28 @@ import { fileURLToPath } from 'node:url';
 
 import { ESLint } from 'eslint';
 
-const ESLINT_WARNING_BASELINE = 69;
-const SUPPRESSIONS_FILE = 'eslint-suppressions.json';
 const PRETTIER_DEVIATION_BASELINE = 273;
+
+/**
+ * The two ESLint runs. Each has its own config and its own suppressions file:
+ * a suppressions file lists counts for every rule in it, and a run that does
+ * not enable a rule counts zero violations of it, so sharing one file would
+ * make each run report the other's entries as stale.
+ */
+export const LINT_PROFILES = {
+  lint: {
+    configFile: null,
+    suppressionsFile: 'eslint-suppressions.json',
+    pruneCommand: 'npm run lint:prune',
+    allowedWarnings: 69,
+  },
+  'lint:types': {
+    configFile: 'eslint.types.config.mjs',
+    suppressionsFile: 'eslint-suppressions.types.json',
+    pruneCommand: 'npm run lint:types:prune',
+    allowedWarnings: 0,
+  },
+};
 const repositoryRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..'
@@ -15,7 +34,8 @@ const repositoryRoot = path.resolve(
 
 export function assessLintBaseline(
   { errors, warnings, staleSuppressions = [] },
-  allowedWarnings
+  allowedWarnings,
+  { suppressionsFile, pruneCommand } = LINT_PROFILES.lint
 ) {
   if (errors > 0) {
     return {
@@ -30,7 +50,7 @@ export function assessLintBaseline(
       .join('\n');
     return {
       ok: false,
-      message: `ESLint suppressions no longer needed. Run \`npm run lint:prune\` and commit ${SUPPRESSIONS_FILE}:\n${entries}`,
+      message: `ESLint suppressions no longer needed. Run \`${pruneCommand}\` and commit ${suppressionsFile}:\n${entries}`,
     };
   }
 
@@ -85,14 +105,27 @@ export function findStaleSuppressions(results, suppressions, cwd) {
   return stale;
 }
 
-function readSuppressions() {
-  const suppressionsPath = path.join(repositoryRoot, SUPPRESSIONS_FILE);
+function readSuppressions(suppressionsFile) {
+  const suppressionsPath = path.join(repositoryRoot, suppressionsFile);
   if (!fs.existsSync(suppressionsPath)) return {};
   return JSON.parse(fs.readFileSync(suppressionsPath, 'utf8'));
 }
 
-async function checkLint() {
-  // The ESLint CLI applies eslint-suppressions.json; the Node API does not.
+/** ESLint CLI arguments for one profile, relative to the repository root. */
+export function eslintArguments({ configFile, suppressionsFile }) {
+  return [
+    '.',
+    ...(configFile ? ['--config', configFile] : []),
+    '--suppressions-location',
+    suppressionsFile,
+    '--format',
+    'json',
+    '--pass-on-unpruned-suppressions',
+  ];
+}
+
+async function checkLint(profile) {
+  // The ESLint CLI applies the suppressions file; the Node API does not.
   // Unused suppressions are listed by findStaleSuppressions instead of the
   // CLI's unlisted exit code 2.
   const eslintCli = path.join(
@@ -104,7 +137,7 @@ async function checkLint() {
   );
   const result = spawnSync(
     process.execPath,
-    [eslintCli, '.', '--format', 'json', '--pass-on-unpruned-suppressions'],
+    [eslintCli, ...eslintArguments(profile)],
     { cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
   );
 
@@ -125,16 +158,20 @@ async function checkLint() {
       ...totals,
       staleSuppressions: findStaleSuppressions(
         results,
-        readSuppressions(),
+        readSuppressions(profile.suppressionsFile),
         repositoryRoot
       ),
     },
-    ESLINT_WARNING_BASELINE
+    profile.allowedWarnings,
+    profile
   );
 
   console.log(assessment.message);
   if (!assessment.ok) {
-    const eslint = new ESLint({ cwd: repositoryRoot });
+    const eslint = new ESLint({
+      cwd: repositoryRoot,
+      overrideConfigFile: profile.configFile ?? undefined,
+    });
     const formatter = await eslint.loadFormatter('stylish');
     console.error(formatter.format(results));
     process.exitCode = 1;
@@ -180,8 +217,8 @@ function checkFormat() {
 
 const command = process.argv[2];
 
-if (command === 'lint') {
-  await checkLint();
+if (Object.hasOwn(LINT_PROFILES, command ?? '')) {
+  await checkLint(LINT_PROFILES[command]);
 } else if (command === 'format') {
   checkFormat();
 } else if (command !== undefined) {
