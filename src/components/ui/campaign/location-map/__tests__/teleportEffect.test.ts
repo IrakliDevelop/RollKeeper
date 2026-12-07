@@ -6,6 +6,7 @@ import type {
 } from '@fieldnotes/vtt';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectTeleportEffect } from '../teleportEffect';
+import { MIST_PALETTE } from '../teleportClip';
 
 type Listener = (payload: unknown) => void;
 
@@ -85,16 +86,22 @@ function setup(options: { withoutFog?: boolean } = {}) {
     getViewMode: () => fogState.mode,
     on: (event: string, fn: Listener) => subscribe(fogListeners, event, fn),
   };
-  const noop = () => undefined;
-  const ctx = {
-    save: noop,
-    restore: noop,
-    beginPath: noop,
-    arc: noop,
-    fill: noop,
-    fillStyle: '',
-    globalAlpha: 1,
-  } as unknown as CanvasRenderingContext2D;
+  // Every method is a no-op; every assignment is recorded.
+  const assigned: Record<string, unknown[]> = {};
+  const gradient = { addColorStop: () => undefined };
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_target, prop) =>
+        prop === 'createRadialGradient' || prop === 'createLinearGradient'
+          ? () => gradient
+          : () => undefined,
+      set: (_target, prop, value) => {
+        (assigned[String(prop)] ??= []).push(value);
+        return true;
+      },
+    }
+  ) as CanvasRenderingContext2D;
 
   const effects = connectTeleportEffect({
     viewport: viewport as unknown as Viewport,
@@ -128,7 +135,7 @@ function setup(options: { withoutFog?: boolean } = {}) {
       emit(storeListeners, event, payload),
     fog: (event: string) => emit(fogListeners, event),
     frame: () => draw?.(ctx),
-    ctx,
+    assigned,
   };
 }
 
@@ -252,13 +259,31 @@ describe('connectTeleportEffect', () => {
     expect(t.counts.getState).toBe(0);
   });
 
-  it("paints in the app's lapis colour", () => {
-    document.documentElement.style.setProperty('--lapis-text', '#93a7d6');
+  it('draws the felt ink on a dark app theme', () => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    vi.spyOn(performance, 'now')
+      .mockReturnValueOnce(1000)
+      .mockReturnValue(1300);
     const t = setup();
     t.place();
     t.frame();
-    expect(t.ctx.fillStyle).toBe('#93a7d6');
-    document.documentElement.style.removeProperty('--lapis-text');
+    expect(t.assigned.globalCompositeOperation).toContain('lighter');
+    expect(t.assigned.fillStyle).toContain(MIST_PALETTE.glow);
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it('draws the paper ink on the light app theme', () => {
+    document.documentElement.setAttribute('data-theme', 'light');
+    vi.spyOn(performance, 'now')
+      .mockReturnValueOnce(1000)
+      .mockReturnValue(1300);
+    const t = setup();
+    t.place();
+    t.frame();
+    expect(t.assigned.globalCompositeOperation ?? []).not.toContain('lighter');
+    expect(t.assigned.fillStyle).toContain(MIST_PALETTE.body);
+    expect(t.assigned.fillStyle).not.toContain(MIST_PALETTE.glow);
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('does not play when the viewer prefers reduced motion', () => {
