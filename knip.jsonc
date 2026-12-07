@@ -1,0 +1,48 @@
+{
+  // Unused files, dependencies and exports. `npm run knip` prints the full
+  // report; `npm run knip:ci` is the CI gate (scripts/knip-gate.mjs). See
+  // docs/wiki/10-testing.md, "Unused code gate (knip)".
+  //
+  // Most entry points come from knip's plugins, which turn on from
+  // package.json: next (src/app pages, layouts, route handlers, src/proxy.ts,
+  // next.config.ts), vitest (both projects in vitest.config.ts), storybook
+  // (.storybook/ and *.stories.*), playwright, supabase, eslint, prettier,
+  // postcss, husky, lint-staged and github-actions. Scripts that package.json
+  // or the workflows run (`node scripts/x.mjs`, `node --test scripts/*.test.mjs`)
+  // are entries because knip parses those commands.
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        // Bundled by scripts/build-launcher.mjs through an esbuild entry path.
+        "scripts/launcher/render.tsx",
+        // Run by agents as the skills' SKILL.md files tell them to.
+        ".agents/skills/*/scripts/*.{js,mjs,cjs,ts}",
+      ],
+      "playwright": {
+        // The default config plus every purpose-specific one; the configs'
+        // testDir values bring in the e2e* roots.
+        "config": ["playwright.config.ts", "config/playwright/*.config.ts"],
+      },
+      "ignoreDependencies": [
+        // Not installed: Next.js resolves `import 'server-only'` to its own
+        // bundled copy (next/dist/compiled/server-only).
+        "server-only",
+        // Unused today, kept on purpose: a planned phase validates data with it.
+        "zod",
+      ],
+    },
+    // The battle-map relay is a separate package (own package.json and
+    // lockfile, installed with `npm ci --prefix relay`), not an npm workspace.
+    // Its entries (src/server.ts, the vitest tests) come from its scripts and
+    // the vitest plugin.
+    "relay": {
+      // relay's `dev` script runs `tsx watch`. knip maps a binary to its
+      // package through relay/node_modules, which the CI quality job does not
+      // install, so without these tsx shows up as both an unlisted binary and
+      // an unused devDependency.
+      "ignoreBinaries": ["tsx"],
+      "ignoreDependencies": ["tsx"],
+    },
+  },
+}

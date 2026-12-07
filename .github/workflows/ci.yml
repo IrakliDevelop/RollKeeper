@@ -36,6 +36,9 @@ jobs:
       - name: Lint warning ratchet
         run: npm run lint:ci
 
+      - name: Unused files and dependencies (knip)
+        run: npm run knip:ci
+
       - name: Design ratchet
         run: npm run design:ci
 
