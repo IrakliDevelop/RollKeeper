@@ -177,10 +177,11 @@ export function EncounterView({
 
   const combatConfig = useEncounterStore(state => state.combatConfig);
 
-  const { pushInitiative, pushInitiativeRequest } = useDmInitiativeSync({
-    campaignCode,
-    dmId,
-  });
+  const { pushInitiative, pushInitiativeRequest, retryFailedInitiative } =
+    useDmInitiativeSync({
+      campaignCode,
+      dmId,
+    });
 
   const { pushActive } = useDmBattleMapSync(campaignCode, dmId);
   const getBattleMaps = useBattleMapStore(state => state.getBattleMaps);
@@ -274,6 +275,12 @@ export function EncounterView({
     applyPlayersToEncounter(encounterId, campaignPlayers);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignPlayers]);
+
+  // Each successful player poll also re-sends an initiative push the server
+  // refused, so a retry never runs faster than the poll.
+  useEffect(() => {
+    void retryFailedInitiative();
+  }, [campaignPlayers, retryFailedInitiative]);
 
   const actions = useMemo<EntityActions | undefined>(
     () =>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, cleanup } from '@testing-library/react';
 
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useEncounterStore } from '@/store/encounterStore';
@@ -394,5 +394,81 @@ describe('useDmVttScreen', () => {
     act(() => result.current.actions?.onViewNPC?.('does-not-exist', 'known-1'));
 
     expect(result.current.npcDialog.npc).toBeNull();
+  });
+
+  describe('refused initiative pushes', () => {
+    let serverDown = true;
+
+    function isInitiativePush(init?: RequestInit) {
+      return (
+        init?.method === 'POST' &&
+        JSON.parse(init.body as string).feature === 'initiative'
+      );
+    }
+
+    function initiativePushCount() {
+      return vi
+        .mocked(fetch)
+        .mock.calls.filter(([, init]) => isInitiativePush(init)).length;
+    }
+
+    beforeEach(() => {
+      // Unmount hooks left by earlier tests: they would push initiative
+      // through this test's fetch mock when seed() updates the stores.
+      cleanup();
+      vi.useFakeTimers();
+      serverDown = true;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((_url: string, init?: RequestInit) => {
+          const refused = serverDown && isInitiativePush(init);
+          return Promise.resolve({
+            ok: !refused,
+            status: refused ? 403 : 200,
+            json: () => Promise.resolve({ players: [] }),
+          });
+        })
+      );
+    });
+    afterEach(() => vi.useRealTimers());
+
+    async function poke(onPoke: (feature: string) => void) {
+      // Past the players-refresh debounce window, so each poke fetches.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1100);
+        onPoke('players');
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+
+    it('re-sends a refused initiative push on each players refresh, once per refresh, until delivered', async () => {
+      seed();
+      const { result } = renderHook(() =>
+        useDmVttScreen({
+          campaignCode: 'ABC',
+          battleMapId: 'bm-1',
+          dmId: 'dm-1',
+        })
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      const afterMount = initiativePushCount();
+      expect(afterMount).toBeGreaterThanOrEqual(1);
+
+      // Permanent refusal: one retry per refresh, never more.
+      for (let i = 0; i < 3; i++) await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 3);
+
+      // The server recovers: the next refresh delivers it ...
+      serverDown = false;
+      await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 4);
+
+      // ... and later refreshes send nothing more.
+      await poke(result.current.onPoke);
+      await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 4);
+    });
   });
 });

@@ -18,6 +18,8 @@ interface UseDmVttInitiativeResult {
   activeEntity: EncounterEntity | null;
   handleNextTurn: () => void;
   handlePrevTurn: () => void;
+  /** Re-sends the followed encounter's initiative if its last push failed. */
+  retryFailedInitiative: () => Promise<void>;
 }
 
 /**
@@ -56,7 +58,10 @@ export function useDmVttInitiative({
   const nextTurn = useEncounterStore(state => state.nextTurn);
   const prevTurn = useEncounterStore(state => state.prevTurn);
 
-  const { pushInitiative } = useDmInitiativeSync({ campaignCode, dmId });
+  const { pushInitiative, retryFailedInitiative } = useDmInitiativeSync({
+    campaignCode,
+    dmId,
+  });
 
   const linked = useMemo(
     () => encounters.filter(e => linkedEncounterIds.includes(e.id)),
@@ -110,5 +115,6 @@ export function useDmVttInitiative({
     activeEntity,
     handleNextTurn,
     handlePrevTurn,
+    retryFailedInitiative,
   };
 }
