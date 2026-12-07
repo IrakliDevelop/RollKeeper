@@ -55,6 +55,7 @@ export function YouDiedOverlay({
 
       return () => clearTimeout(visibleTimer);
     }
+    return undefined;
   }, [isVisible, animationPhase]);
 
   // Auto-dismiss after delay (starts counting from when fully visible)
@@ -66,6 +67,7 @@ export function YouDiedOverlay({
 
       return () => clearTimeout(dismissTimer);
     }
+    return undefined;
   }, [animationPhase, autoDismissAfter, handleDismiss]);
 
   // Handle escape key and click - allow during entering phase too
@@ -83,6 +85,7 @@ export function YouDiedOverlay({
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
+    return undefined;
   }, [shouldRender, animationPhase, handleDismiss]);
 
   const handleClick = useCallback(() => {

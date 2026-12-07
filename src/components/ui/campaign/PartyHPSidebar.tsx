@@ -216,6 +216,7 @@ export function PartyHPSidebar({
       return () =>
         document.removeEventListener('mousedown', handleOutsideClick);
     }
+    return undefined;
   }, [isOpen, handleOutsideClick]);
 
   // Don't render anything if not in a campaign

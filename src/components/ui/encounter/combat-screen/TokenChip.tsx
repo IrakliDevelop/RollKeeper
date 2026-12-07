@@ -66,6 +66,7 @@ export function TokenChip({ entity, size, actions }: TokenChipProps) {
       returnFocus.current = false;
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [open]);
 
   useEffect(() => {

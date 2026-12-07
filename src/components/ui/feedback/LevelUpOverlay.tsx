@@ -53,6 +53,7 @@ export function LevelUpOverlay({
 
       return () => clearTimeout(visibleTimer);
     }
+    return undefined;
   }, [isVisible, animationPhase]);
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export function LevelUpOverlay({
 
       return () => clearTimeout(dismissTimer);
     }
+    return undefined;
   }, [animationPhase, autoDismissAfter, handleDismiss]);
 
   useEffect(() => {
@@ -79,6 +81,7 @@ export function LevelUpOverlay({
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
+    return undefined;
   }, [shouldRender, animationPhase, handleDismiss]);
 
   const handleClick = useCallback(() => {

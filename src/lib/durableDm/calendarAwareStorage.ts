@@ -58,6 +58,7 @@ export function createCalendarAwareStorage(backing?: Storage): StateStorage {
       } catch {
         return safe.setItem(key, nextRaw);
       }
+      return undefined;
     },
   };
 }

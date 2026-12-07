@@ -217,6 +217,7 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
         event.returnValue = '';
         return '';
       }
+      return undefined;
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
