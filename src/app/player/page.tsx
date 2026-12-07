@@ -150,6 +150,7 @@ export default function PlayerDashboardPage() {
     if (beforeImage) {
       void awaitCharacterPersistenceResult().then(result => {
         if (result.saved) return recordAutomaticCharacterDelete(beforeImage);
+        return undefined;
       });
     }
   };

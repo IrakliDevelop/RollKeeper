@@ -180,6 +180,7 @@ export function createCombatLogArchiveAwareStorage(
       } catch {
         return safe.setItem(key, nextRaw);
       }
+      return undefined;
     },
   };
 }

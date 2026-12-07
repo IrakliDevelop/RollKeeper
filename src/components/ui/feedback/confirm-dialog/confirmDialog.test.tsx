@@ -153,6 +153,7 @@ describe('confirm dialog', () => {
               if (confirmed) {
                 return alertDialog({ title: 'Fireball deleted' });
               }
+              return undefined;
             })
           }
         >

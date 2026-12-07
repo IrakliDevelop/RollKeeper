@@ -103,7 +103,7 @@ describe('follower side', () => {
  * an uncloneable argument throws DataCloneError at postMessage. */
 class CloningChannel extends FakeChannel {
   failOn: ((data: Message) => boolean) | null = null;
-  postMessage(data: unknown) {
+  override postMessage(data: unknown) {
     if (this.failOn?.(data as Message)) throw new Error('channel closed');
     super.postMessage(structuredClone(data));
   }

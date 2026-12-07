@@ -89,7 +89,7 @@ export class PlayerHandTool extends HandTool {
     super();
   }
 
-  onPointerDown(state: PointerState, ctx: ToolContext): void {
+  override onPointerDown(state: PointerState, ctx: ToolContext): void {
     const world = ctx.camera.screenToWorld({ x: state.x, y: state.y });
     const grabbed = ctx.store
       .snapshot()
@@ -104,7 +104,7 @@ export class PlayerHandTool extends HandTool {
     super.onPointerDown(state, ctx);
   }
 
-  onPointerMove(state: PointerState, ctx: ToolContext): void {
+  override onPointerMove(state: PointerState, ctx: ToolContext): void {
     if (!this.panAnchor) return;
     const here = { x: state.x, y: state.y };
 
@@ -128,14 +128,14 @@ export class PlayerHandTool extends HandTool {
     ctx.camera.pan(dx, dy);
   }
 
-  onPointerUp(state: PointerState, ctx: ToolContext): void {
+  override onPointerUp(state: PointerState, ctx: ToolContext): void {
     this.resetPan();
     super.onPointerUp(state, ctx);
   }
 
   // A tool switch mid-press never delivers this tool's pointerup; drop the
   // pan so reactivating doesn't resume from a stale anchor.
-  onDeactivate(ctx: ToolContext): void {
+  override onDeactivate(ctx: ToolContext): void {
     this.resetPan();
     super.onDeactivate(ctx);
   }

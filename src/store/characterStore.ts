@@ -994,6 +994,7 @@ function withIntentForwarding(
           return (original as (...a: unknown[]) => unknown)(...args);
         }
         characterIntentBus.send(characterId, name, args);
+        return undefined;
       };
     }
     return wrapped as unknown as CharacterStore;

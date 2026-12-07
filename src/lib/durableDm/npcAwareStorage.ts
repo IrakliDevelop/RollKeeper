@@ -67,6 +67,7 @@ export function createNpcAwareStorage(backing?: Storage): StateStorage {
       } catch {
         return safe.setItem(key, nextRaw);
       }
+      return undefined;
     },
   };
 }
