@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useDmStoreHydrated } from '@/hooks/useDmStoreHydrated';
 import { CampaignPlayerData } from '@/types/campaign';
 
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 3 minutes
@@ -35,9 +36,14 @@ export function useCampaignSync({
   campaignName: localCampaignName,
   createdAt,
   interval = 10000,
-  enabled = true,
+  enabled: enabledOption = true,
   idleTimeout = IDLE_TIMEOUT_MS,
 }: UseCampaignSyncOptions): UseCampaignSyncResult {
+  // A missing campaign is restored under the caller's dmId and local name.
+  // Both come from the DM store, so polling waits until it has loaded;
+  // restoring earlier would hand the campaign to a throwaway dmId.
+  const dmStoreHydrated = useDmStoreHydrated();
+  const enabled = enabledOption && dmStoreHydrated;
   const [players, setPlayers] = useState<CampaignPlayerData[]>([]);
   const [campaignName, setCampaignName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

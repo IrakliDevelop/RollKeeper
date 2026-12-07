@@ -8,10 +8,19 @@ import {
 } from '@/test/mocks/fetch';
 import { createMockPlayerData } from '@/test/helpers';
 
+const { dmStoreHydrated } = vi.hoisted(() => ({
+  dmStoreHydrated: { current: true },
+}));
+
+vi.mock('@/hooks/useDmStoreHydrated', () => ({
+  useDmStoreHydrated: () => dmStoreHydrated.current,
+}));
+
 describe('useCampaignSync', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     resetFetch();
+    dmStoreHydrated.current = true;
   });
 
   afterEach(() => {
@@ -86,6 +95,28 @@ describe('useCampaignSync', () => {
     expect(secondCall[1]?.method).toBe('PUT');
 
     expect(result.current.campaignName).toBe('Test Campaign');
+  });
+
+  it('does not fetch or restore until the DM store has loaded', async () => {
+    dmStoreHydrated.current = false;
+    const fetchFn = mockFetchSequence([
+      { status: 200, body: { campaign: null, players: [] } },
+    ]);
+
+    const { rerender } = renderHook(() => useCampaignSync(defaultOptions));
+    await new Promise(r => setTimeout(r, 50));
+
+    expect(fetchFn as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
+
+    dmStoreHydrated.current = true;
+    rerender();
+
+    await waitFor(() => {
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+    });
+    const restore = (fetchFn as ReturnType<typeof vi.fn>).mock.calls[1];
+    expect(restore[1]?.method).toBe('PUT');
+    expect(JSON.parse(restore[1]?.body as string).dmId).toBe('dm-1');
   });
 
   it('sets error on fetch failure', async () => {
