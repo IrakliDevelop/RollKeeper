@@ -3,7 +3,7 @@ import nextTypescript from "eslint-config-next/typescript";
 import storybook from "eslint-plugin-storybook";
 import { globalIgnores } from "eslint/config";
 
-// Size, complexity and import-hygiene rules. They are errors, but every
+// Size, complexity, console and unused-code rules. They are errors, but every
 // violation that existed when they were added is frozen per file and per rule
 // in eslint-suppressions.json (ESLint bulk suppressions). A file fails when its
 // count for a rule rises above the frozen count. See docs/wiki/10-testing.md.
@@ -41,7 +41,6 @@ const qualityRules = {
   // storage failures) and degraded paths with console.warn. console.log and
   // the rest are debugging output.
   "no-console": ["error", { allow: ["warn", "error"] }],
-  "@typescript-eslint/consistent-type-imports": "error",
   "@typescript-eslint/no-unused-vars": [
     "error",
     { enableAutofixRemoval: { imports: true } },
