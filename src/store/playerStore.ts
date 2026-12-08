@@ -46,7 +46,6 @@ interface PlayerStoreState {
   lastSelectedCharacterId: string | null;
 
   // Computed getters
-  getActiveCharacter: () => PlayerCharacter | null;
   getCharacterById: (id: string) => PlayerCharacter | null;
   getActiveCharacters: () => PlayerCharacter[];
   getArchivedCharacters: () => PlayerCharacter[];
@@ -82,7 +81,6 @@ interface PlayerStoreState {
 
   // Settings management
   updateSettings: (updates: Partial<PlayerSettings>) => void;
-  resetSettings: () => void;
 
   // Reset and cleanup
   resetStore: () => void;
@@ -249,13 +247,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
       lastSelectedCharacterId: null,
 
       // Computed getters
-      getActiveCharacter: () => {
-        const { characters, activeCharacterId } = get();
-        return activeCharacterId
-          ? characters.find(c => c.id === activeCharacterId) || null
-          : null;
-      },
-
       getCharacterById: (id: string) => {
         const character = get().characters.find(c => c.id === id) || null;
 
@@ -491,10 +482,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
         set(state => ({
           settings: { ...state.settings, ...updates },
         }));
-      },
-
-      resetSettings: () => {
-        set({ settings: { ...DEFAULT_PLAYER_SETTINGS } });
       },
 
       resetStore: () => {
