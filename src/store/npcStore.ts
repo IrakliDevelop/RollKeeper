@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { createNpcAwareStorage } from '@/lib/durableDm/npcAwareStorage';
 import { initCrossTabNpcSync } from '@/lib/crossTabNpcSync';
 import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
@@ -863,7 +862,7 @@ export const useNPCStore = create<NPCStoreState>()(
       storage: createJSONStorage(() =>
         typeof localStorage === 'undefined'
           ? createSafeStorage()
-          : createNpcAwareStorage(localStorage)
+          : createSafeStorage(localStorage)
       ),
       version: 4,
       migrate: migrateNpcPersistedState,

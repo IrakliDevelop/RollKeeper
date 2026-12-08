@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { createMagicItemAwareStorage } from '@/lib/durableDm/magicItemAwareStorage';
 import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
 import type { CustomMagicItem } from '@/types/magicItemLibrary';
@@ -108,7 +107,7 @@ export const useMagicItemLibraryStore = create<MagicItemLibraryState>()(
       storage: createJSONStorage(() =>
         typeof localStorage === 'undefined'
           ? createSafeStorage()
-          : createMagicItemAwareStorage(localStorage)
+          : createSafeStorage(localStorage)
       ),
       version: 1,
     }
