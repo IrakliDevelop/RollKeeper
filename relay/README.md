@@ -39,7 +39,7 @@ App side (`.env.local`): `BATTLEMAP_RELAY_SECRET=dev-secret-change-me`,
 3. Railway builds via `relay/railway.json` and health-checks `/healthz`.
 4. Set `NEXT_PUBLIC_BATTLEMAP_RELAY_URL=wss://<service>.up.railway.app` on Vercel and redeploy the app.
 5. Version coupling: the relay runs `@fieldnotes/core` 0.111.3, `@fieldnotes/vtt` 0.21.2,
-   `@fieldnotes/sync` 0.31.0, `@fieldnotes/sync-server` 0.33.1, and
+   `@fieldnotes/sync` 0.31.0, `@fieldnotes/sync-server` 0.34.0, and
    `@fieldnotes/sync-redis` 0.15.1. The web app runs the same core/VTT/sync versions plus
    `@fieldnotes/react` 0.18.0. Deploy and verify the relay before releasing the coupled web build.
 
