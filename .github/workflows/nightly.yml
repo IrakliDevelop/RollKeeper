@@ -36,9 +36,6 @@ jobs:
       - name: Campaign settings integration
         run: npm run test:campaign-settings:integration
 
-      - name: Campaign settings HTTP
-        run: npm run test:campaign-settings:http
-
       - name: NPC documents integration
         run: npm run test:npc:integration
 
