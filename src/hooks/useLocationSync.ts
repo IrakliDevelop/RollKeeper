@@ -31,6 +31,11 @@ export function useLocationSync(
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
   const isPausedRef = useRef(false);
+  // Polls can overlap (interval tick + resume); an older response must not
+  // overwrite a newer one, and polls in flight die with the campaign.
+  const pollSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
+  const pollAbortRef = useRef<AbortController | null>(null);
 
   // Cache: locationId → { updatedAt, data }
   const cacheRef = useRef<
@@ -47,16 +52,22 @@ export function useLocationSync(
       return;
     }
     if (document.hidden || isIdle()) return;
+    const seq = ++pollSeqRef.current;
+    const signal = pollAbortRef.current?.signal;
 
     try {
-      const res = await fetch(`/api/campaign/${campaignCode}/locations`);
+      const res = await fetch(`/api/campaign/${campaignCode}/locations`, {
+        signal,
+      });
       if (!res.ok) return;
       const data = await res.json();
+      if (signal?.aborted || seq < appliedSeqRef.current) return;
+      appliedSeqRef.current = seq;
       setLocations(data.locations ?? []);
     } catch {
       // Silently ignore fetch errors — we'll retry on next interval
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [campaignCode, isIdle]);
 
@@ -121,6 +132,8 @@ export function useLocationSync(
       return;
     }
 
+    const controller = new AbortController();
+    pollAbortRef.current = controller;
     // Initial fetch
     fetchLocations();
 
@@ -139,6 +152,7 @@ export function useLocationSync(
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      controller.abort();
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
