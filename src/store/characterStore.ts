@@ -5646,18 +5646,22 @@ function applyForwardedIntent(intent: CharacterIntent): void {
   const action = (state as unknown as Record<string, unknown>)[
     intent.actionName
   ];
-  if (typeof action === 'function') {
-    withIntentContext({ tabId: intent.tabId, seq: intent.seq }, () => {
-      (action as (...a: unknown[]) => void)(...intent.args);
-    });
-  }
-  // Actions that never called set (early return before set) still need the
-  // watermark advanced so the sender's retry is dedupable after failover.
-  if (
-    (useCharacterStore.getState().intentWatermarks[intent.tabId]?.seq ?? 0) <
-    intent.seq
-  ) {
-    useCharacterStore.getState().noteIntentApplied(intent.tabId, intent.seq);
+  try {
+    if (typeof action === 'function') {
+      withIntentContext({ tabId: intent.tabId, seq: intent.seq }, () => {
+        (action as (...a: unknown[]) => void)(...intent.args);
+      });
+    }
+  } finally {
+    // Actions that never called set (early return before set, or a throw)
+    // still need the watermark advanced so the sender's retry is dedupable
+    // after failover and its later intents are not held back.
+    if (
+      (useCharacterStore.getState().intentWatermarks[intent.tabId]?.seq ?? 0) <
+      intent.seq
+    ) {
+      useCharacterStore.getState().noteIntentApplied(intent.tabId, intent.seq);
+    }
   }
 }
 

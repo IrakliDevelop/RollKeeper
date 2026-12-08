@@ -25,7 +25,12 @@ class FakeChannel implements BroadcastChannelLike {
   }
 }
 
-function makeBus(overrides: Partial<IntentBusDeps> = {}) {
+/** `throwOn` names an action whose apply throws after advancing the
+ * watermark, as the store's applyIntent does when an action throws. */
+function makeBus(
+  overrides: Partial<IntentBusDeps> = {},
+  { throwOn }: { throwOn?: string } = {}
+) {
   const applied: CharacterIntent[] = [];
   const watermarks = new Map<string, number>();
   const channel = new FakeChannel();
@@ -37,6 +42,7 @@ function makeBus(overrides: Partial<IntentBusDeps> = {}) {
     applyIntent: intent => {
       applied.push(intent);
       watermarks.set(`${intent.characterId}\u0000${intent.tabId}`, intent.seq);
+      if (intent.actionName === throwOn) throw new Error('action failed');
     },
     ...overrides,
   };
@@ -306,6 +312,61 @@ describe('leader side', () => {
     expect(applied.map(i => i.actionName)).toEqual(['first', 'second']);
   });
 
+  it('acks a throwing intent once and keeps applying the same tab', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { channel, applied } = makeBus(
+      { isLeader: () => true },
+      { throwOn: 'boom' }
+    );
+    const mk = (seq: number, actionName: string) => ({
+      type: 'intent',
+      opId: `op-${seq}`,
+      tabId: 'sender',
+      seq,
+      characterId: 'char-1',
+      actionName,
+      args: [],
+    });
+    channel.receive(mk(3, 'third')); // buffered behind the gap
+    expect(() => channel.receive(mk(1, 'boom'))).not.toThrow();
+    channel.receive(mk(2, 'second'));
+
+    expect(applied.map(i => i.actionName)).toEqual(['boom', 'second', 'third']);
+    const ackedSeqs = channel.posted
+      .filter(m => m.type === 'ack')
+      .map(m => m.seq);
+    expect(ackedSeqs).toEqual([1, 2, 3]);
+    expect(error).toHaveBeenCalledOnce();
+
+    // The sender's retry of the failed intent is a duplicate: re-acked, not re-run.
+    channel.receive(mk(1, 'boom'));
+    expect(applied).toHaveLength(3);
+    expect(error).toHaveBeenCalledOnce();
+  });
+
+  it('keeps draining buffered intents when one of them throws', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { channel, applied } = makeBus(
+      { isLeader: () => true },
+      { throwOn: 'boom' }
+    );
+    const mk = (seq: number, actionName: string) => ({
+      type: 'intent',
+      opId: `op-${seq}`,
+      tabId: 'sender',
+      seq,
+      characterId: 'char-1',
+      actionName,
+      args: [],
+    });
+    channel.receive(mk(2, 'boom'));
+    channel.receive(mk(3, 'third'));
+    expect(() => channel.receive(mk(1, 'first'))).not.toThrow();
+
+    expect(applied.map(i => i.actionName)).toEqual(['first', 'boom', 'third']);
+    expect(error).toHaveBeenCalledOnce();
+  });
+
   it('ignores intents for a character it does not have loaded', () => {
     const { channel, applied } = makeBus({
       isLeader: () => true,
@@ -349,6 +410,27 @@ describe('promotion', () => {
     bus.reconcileOwnPending('char-1');
 
     expect(applied).toHaveLength(0); // deduped, not re-applied
+  });
+
+  it('a throwing intent does not drop the intents queued after it', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { bus, applied } = makeBus(
+      { isLeader: () => true },
+      { throwOn: 'boom' }
+    );
+    bus.send('char-1', 'a', []);
+    bus.send('char-1', 'boom', []);
+    bus.send('char-1', 'c', []);
+
+    expect(() => bus.reconcileOwnPending('char-1')).not.toThrow();
+
+    expect(applied.map(i => i.actionName)).toEqual(['a', 'boom', 'c']);
+    expect(error).toHaveBeenCalledOnce();
+    // Bounded: the failed intent counts as applied and is not retried.
+    vi.advanceTimersByTime(2100);
+    bus.reconcileOwnPending('char-1');
+    expect(applied).toHaveLength(3);
+    expect(error).toHaveBeenCalledOnce();
   });
 
   it('still applies a pending intent when the watermark has NOT caught up (no false dedup)', () => {

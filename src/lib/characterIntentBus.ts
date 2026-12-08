@@ -34,7 +34,8 @@ export interface IntentBusDeps {
   getLoadedCharacterId: () => string;
   /** Highest contiguously applied seq for a character and sender tab. */
   getWatermark: (characterId: string, tabId: string) => number;
-  /** Executes the action under intent context; MUST leave the watermark advanced. */
+  /** Executes the action under intent context; MUST leave the watermark
+   * advanced, even when the action throws. */
   applyIntent: (intent: CharacterIntent) => void;
 }
 
@@ -226,7 +227,7 @@ export class CharacterIntentBus {
       }
       return; // wait for the sender's ordered re-send to fill the gap
     }
-    this.deps.applyIntent(intent);
+    this.applyOne(intent);
     if (opts.ack) this.ack(intent);
     this.drainGapBuffer(intent.characterId, intent.tabId, opts);
   }
@@ -242,8 +243,23 @@ export class CharacterIntentBus {
       const next = buffered[0];
       if (next.seq !== this.deps.getWatermark(characterId, tabId) + 1) break;
       buffered.shift();
-      this.deps.applyIntent(next);
+      this.applyOne(next);
       if (opts.ack) this.ack(next);
+    }
+  }
+
+  /** A throwing action is reported once and counted as applied, like an
+   * action that returns early without changing anything: the watermark has
+   * still advanced, so it is acked, its retries dedup, and the sender's
+   * later intents are not held back. */
+  private applyOne(intent: CharacterIntent): void {
+    try {
+      this.deps.applyIntent(intent);
+    } catch (error) {
+      console.error(
+        `Character intent ${intent.seq} ("${intent.actionName}") failed and was skipped.`,
+        error
+      );
     }
   }
 
