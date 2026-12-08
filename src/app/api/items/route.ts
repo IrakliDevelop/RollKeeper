@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GAME_DATA_CACHE_CONTROL } from '@/utils/gameDataServer';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllItems } from '@/utils/itemDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
           total: items.length,
           hasMore: offsetNum + limitNum < items.length,
         },
-        { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+        { headers: gameDataCacheHeaders(items.length) }
       );
     }
 
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
         total: items.length,
         hasMore: false,
       },
-      { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+      { headers: gameDataCacheHeaders(items.length) }
     );
   } catch (error) {
     console.error('Error loading items:', error);

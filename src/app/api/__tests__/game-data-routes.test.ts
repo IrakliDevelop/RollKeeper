@@ -37,8 +37,7 @@ import { loadAllSenses } from '@/utils/sensesDataLoader';
 import { loadAllSpells } from '@/utils/spellDataLoader';
 import { loadAllWeapons } from '@/utils/weaponDataLoader';
 
-const CACHE_CONTROL =
-  'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600';
+const CACHE_CONTROL = 'public, max-age=300, s-maxage=86400';
 
 function request(url: string): NextRequest {
   return new NextRequest(`http://localhost${url}`);

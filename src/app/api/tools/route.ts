@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { readItemsBaseJson } from '@/utils/gameDataServer';
+import {
+  EmptyGameDataPrerenderError,
+  readItemsBaseJson,
+  refuseEmptyPrerender,
+} from '@/utils/gameDataServer';
 
 interface BaseItem {
   name: string;
@@ -47,11 +51,13 @@ export async function GET() {
       }
     }
 
+    refuseEmptyPrerender(artisans.length + instruments.length, 'tool');
     return NextResponse.json({
       artisans: artisans.sort(),
       instruments: instruments.sort(),
     });
   } catch (error) {
+    if (error instanceof EmptyGameDataPrerenderError) throw error;
     console.error('Error loading tools data:', error);
     return NextResponse.json(
       { error: 'Failed to load tools data' },

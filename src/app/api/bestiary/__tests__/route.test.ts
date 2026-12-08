@@ -105,7 +105,7 @@ describe('GET /api/bestiary', () => {
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(false);
     expect(res.headers.get('cache-control')).toBe(
-      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+      'public, max-age=300, s-maxage=86400'
     );
   });
 
@@ -121,7 +121,7 @@ describe('GET /api/bestiary', () => {
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(true);
     expect(res.headers.get('cache-control')).toBe(
-      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+      'public, max-age=300, s-maxage=86400'
     );
   });
 
@@ -146,6 +146,20 @@ describe('GET /api/bestiary', () => {
 
     expect(data.hasMore).toBe(false);
     expect(data.monsters).toHaveLength(3);
+  });
+
+  it('sends no Cache-Control when the loader found no monsters', async () => {
+    mockLoadAllBestiary.mockResolvedValue([]);
+
+    const res = await GET(makeRequest('/api/bestiary'));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      monsters: [],
+      total: 0,
+      hasMore: false,
+    });
+    expect(res.headers.get('cache-control')).toBeNull();
   });
 
   it('returns 500 when the data loader throws', async () => {
@@ -331,6 +345,29 @@ describe('GET /api/bestiary/search', () => {
     expect(data.filters.types).toContain('humanoid');
     expect(data.filters.crRange.min).toBe(0);
     expect(data.filters.crRange.max).toBe(5);
+  });
+
+  it('sends no Cache-Control when the loader found no monsters', async () => {
+    mockLoadAllBestiary.mockResolvedValue([]);
+
+    const res = await searchGET(makeRequest('/api/bestiary/search'));
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBeNull();
+  });
+
+  it('caches a search with no matches when the bestiary loaded', async () => {
+    mockLoadAllBestiary.mockResolvedValue(mockMonsters);
+
+    const res = await searchGET(
+      makeRequest('/api/bestiary/search', { q: 'zzzz-no-such-monster' })
+    );
+    const data = await res.json();
+
+    expect(data.total).toBe(0);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400'
+    );
   });
 
   it('returns 500 when the data loader throws', async () => {

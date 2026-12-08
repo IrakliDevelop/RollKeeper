@@ -34,7 +34,7 @@ describe('GET /api/spells', () => {
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(false);
     expect(res.headers.get('cache-control')).toBe(
-      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+      'public, max-age=300, s-maxage=86400'
     );
   });
 
@@ -51,7 +51,7 @@ describe('GET /api/spells', () => {
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(true);
     expect(res.headers.get('cache-control')).toBe(
-      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+      'public, max-age=300, s-maxage=86400'
     );
   });
 
@@ -93,6 +93,27 @@ describe('GET /api/spells', () => {
     expect(data.spells).toHaveLength(3);
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(false);
+  });
+
+  it('sends no Cache-Control when the loader found no spells', async () => {
+    vi.mocked(loadAllSpells).mockResolvedValueOnce([]);
+
+    const res = await GET(new NextRequest('http://localhost/api/spells'));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ spells: [], total: 0, hasMore: false });
+    expect(res.headers.get('cache-control')).toBeNull();
+  });
+
+  it('caches an empty name lookup when the spell list itself loaded', async () => {
+    const res = await GET(
+      new NextRequest('http://localhost/api/spells?name=Nonexistent')
+    );
+
+    expect(await res.json()).toEqual({ spells: [], total: 0, hasMore: false });
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400'
+    );
   });
 
   it('returns 500 on loader error', async () => {

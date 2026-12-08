@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GAME_DATA_CACHE_CONTROL } from '@/utils/gameDataServer';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllClasses } from '@/utils/classDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
           total: classes.length,
           hasMore: offsetNum + limitNum < classes.length,
         },
-        { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+        { headers: gameDataCacheHeaders(classes.length) }
       );
     }
 
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         total: classes.length,
         hasMore: false,
       },
-      { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+      { headers: gameDataCacheHeaders(classes.length) }
     );
   } catch (error) {
     console.error('Error loading classes:', error);

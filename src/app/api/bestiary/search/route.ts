@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GAME_DATA_CACHE_CONTROL } from '@/utils/gameDataServer';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllBestiary } from '@/utils/bestiaryDataLoader';
 import {
   filterMonsters,
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
         hasMore: offset + limit < rankedMonsters.length,
         filters: filters,
       },
-      { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+      { headers: gameDataCacheHeaders(allMonsters.length) }
     );
   } catch (error) {
     console.error('Error searching bestiary:', error);

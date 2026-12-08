@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { GAME_DATA_CACHE_CONTROL } from '@/utils/gameDataServer';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllSpells } from '@/utils/spellDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
           total: spells.length,
           hasMore: offsetNum + limitNum < spells.length,
         },
-        { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+        { headers: gameDataCacheHeaders(allSpells.length) }
       );
     }
 
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         total: spells.length,
         hasMore: false,
       },
-      { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+      { headers: gameDataCacheHeaders(allSpells.length) }
     );
   } catch (error) {
     console.error('Error loading spells:', error);

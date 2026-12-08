@@ -7,6 +7,43 @@ afterEach(() => {
   vi.resetModules();
 });
 
+describe('cache headers', () => {
+  it('cache in browsers for 5 minutes and on the CDN for a day, with no stale window', async () => {
+    const { GAME_DATA_CACHE_CONTROL } = await import('@/utils/gameDataServer');
+    expect(GAME_DATA_CACHE_CONTROL).toBe('public, max-age=300, s-maxage=86400');
+  });
+
+  it('are left off when the loader produced no data', async () => {
+    const { gameDataCacheHeaders, GAME_DATA_CACHE_CONTROL } = await import(
+      '@/utils/gameDataServer'
+    );
+    expect(gameDataCacheHeaders(0)).toBeUndefined();
+    expect(gameDataCacheHeaders(12)).toEqual({
+      'Cache-Control': GAME_DATA_CACHE_CONTROL,
+    });
+  });
+});
+
+describe('refuseEmptyPrerender', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('throws for an empty list only during next build', async () => {
+    const { refuseEmptyPrerender, EmptyGameDataPrerenderError } = await import(
+      '@/utils/gameDataServer'
+    );
+
+    expect(() => refuseEmptyPrerender(0, 'armor')).not.toThrow();
+
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    expect(() => refuseEmptyPrerender(0, 'armor')).toThrow(
+      EmptyGameDataPrerenderError
+    );
+    expect(() => refuseEmptyPrerender(3, 'armor')).not.toThrow();
+  });
+});
+
 describe('singleFlight', () => {
   it('shares one in-flight call and runs again once it settles', async () => {
     const { singleFlight } = await import('@/utils/gameDataServer');
