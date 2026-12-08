@@ -12,6 +12,17 @@ const ACTIVITY_EVENTS = [
   'scroll',
 ] as const;
 
+/** `prev` plus the transfers it doesn't hold yet; `prev` itself if none. */
+function appendNewTransfers(
+  prev: ItemTransfer[],
+  incoming: ItemTransfer[] | undefined
+): ItemTransfer[] {
+  if (!incoming || incoming.length === 0) return prev;
+  const existingIds = new Set(prev.map(t => t.id));
+  const newTransfers = incoming.filter(t => !existingIds.has(t.id));
+  return newTransfers.length > 0 ? [...prev, ...newTransfers] : prev;
+}
+
 interface UseSharedCampaignStateResult {
   sharedState: SharedCampaignState | null;
   loading: boolean;
@@ -68,6 +79,11 @@ export function useSharedCampaignState(
   const currentIntervalRef = useRef(POLL_INTERVAL_MS);
   // Stable ref so fetchSharedState can call startPolling without a circular dep.
   const startPollingRef = useRef<() => void>(() => {});
+  // Polls can overlap (interval tick + poke); an older response must not
+  // overwrite a newer one, and polls in flight die with the campaign.
+  const pollSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
+  const pollAbortRef = useRef<AbortController | null>(null);
 
   const stopPolling = useCallback(() => {
     if (intervalRef.current) {
@@ -78,14 +94,22 @@ export function useSharedCampaignState(
 
   const fetchSharedState = useCallback(async () => {
     if (!campaignCode) return;
+    const seq = ++pollSeqRef.current;
+    const signal = pollAbortRef.current?.signal;
+    const isStale = () => signal?.aborted || seq < appliedSeqRef.current;
     try {
       const params = new URLSearchParams({ role: 'player' });
       if (playerId) params.set('playerId', playerId);
-      const res = await fetch(`/api/campaign/${campaignCode}/shared?${params}`);
+      const res = await fetch(
+        `/api/campaign/${campaignCode}/shared?${params}`,
+        { signal }
+      );
       if (!res.ok) {
         throw new Error('Failed to fetch shared state');
       }
       const data: SharedCampaignState = await res.json();
+      if (isStale()) return;
+      appliedSeqRef.current = seq;
       setSharedState(data);
       setError(null);
       setLastFetched(new Date());
@@ -97,21 +121,14 @@ export function useSharedCampaignState(
         currentIntervalRef.current = desired;
         startPollingRef.current();
       }
-      if (data.transfers && data.transfers.length > 0) {
-        setPendingTransfers(prev => {
-          const existingIds = new Set(prev.map(t => t.id));
-          const newTransfers = data.transfers.filter(
-            t => !existingIds.has(t.id)
-          );
-          return newTransfers.length > 0 ? [...prev, ...newTransfers] : prev;
-        });
-      }
+      setPendingTransfers(prev => appendNewTransfers(prev, data.transfers));
     } catch (err) {
+      if (isStale()) return;
       setError(
         err instanceof Error ? err.message : 'Failed to fetch shared state'
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [campaignCode, playerId]);
 
@@ -205,11 +222,14 @@ export function useSharedCampaignState(
     }
 
     isPausedRef.current = false;
+    const controller = new AbortController();
+    pollAbortRef.current = controller;
     setLoading(true);
     fetchSharedState();
     startPolling();
 
     return () => {
+      controller.abort();
       stopPolling();
     };
   }, [campaignCode, fetchSharedState, startPolling, stopPolling]);
