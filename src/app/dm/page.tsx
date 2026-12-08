@@ -16,7 +16,7 @@ import { useHydration } from '@/hooks/useHydration';
 import {
   campaignSettingsProjectionAuthorityKey,
   parseProjectionAuthorityMarker,
-} from '@/lib/durableDm/campaignSettingsLegacyProjection';
+} from '@/lib/campaignSettingsProjectionMarker';
 import { CampaignInfo } from '@/types/campaign';
 import {
   alertDialog,
@@ -25,22 +25,13 @@ import {
 
 /**
  * Spec R2b / R8.3: whether this campaign's `campaign_settings` family is
- * CURRENTLY routed off legacy storage (authority `indexedDB` or
- * `postgres`), regardless of whether the `campaign_settings` client flag
- * (`NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE`) happens to be on right now.
+ * routed off legacy storage (authority `indexedDB` or `postgres`) by a build
+ * that ran the campaign settings cloud family.
  *
- * Deliberately flag-independent, and note WHY.
- *
- * While the family flag is off, `campaignSettingsUsesIndexedDbAuthority`
- * reads through the flag-gated marker reader
- * (`readCampaignSettingsProjectionAuthority`), returns `false`, and the
- * aware storage passes writes through -- so legacy writes are NOT frozen
- * while the flag is off. That is the hazard, not the protection: those
- * writes land in the legacy envelope that the family no longer reads from,
- * and the moment the flag is re-enabled the campaign is authoritative from
- * IndexedDB again and the edits made in between are invisible. So this
- * dashboard must hide the unsafe controls for any campaign that is
- * CURRENTLY ROUTED, whatever the flag says.
+ * Deliberately flag-independent. Legacy writes are not frozen for such a
+ * campaign, but they land in the legacy envelope the family no longer reads
+ * from, so this dashboard hides the unsafe controls for any campaign whose
+ * marker says it is routed.
  *
  * Currently routed means `indexedDB` or `postgres`; a rolled-back campaign
  * carries `legacy_restored` and is deliberately editable again -- rollback
@@ -48,12 +39,7 @@ import {
  * marker at all is untouched.
  *
  * This reuses `campaignSettingsProjectionAuthorityKey` for the storage key
- * and `parseProjectionAuthorityMarker` for shape validation (fix round 1,
- * Minor 3 -- one validated parser, not a hand-rolled divergent copy) but
- * does NOT call `readCampaignSettingsProjectionAuthority` or
- * `campaignSettingsUsesIndexedDbAuthority` -- both are gated on
- * `isCampaignSettingsClientVisible()` and would silently disable this
- * hardening whenever that flag is off.
+ * and `parseProjectionAuthorityMarker` for shape validation.
  */
 function campaignSettingsRouted(campaignCode: string): boolean {
   if (typeof window === 'undefined') return false;
@@ -255,8 +241,7 @@ function CampaignCard({
   onExport: (campaign: CampaignInfo) => void;
 }) {
   // Spec R2b: flag-independent -- see the `campaignSettingsRouted` doc
-  // comment above for why this must not reuse
-  // `campaignSettingsUsesIndexedDbAuthority`.
+  // comment above.
   const routed = campaignSettingsRouted(campaign.code);
   const nameId = `campaign-${campaign.code}-name`;
 

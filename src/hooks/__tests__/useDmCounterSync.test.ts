@@ -105,4 +105,26 @@ describe('useDmCounterSync', () => {
     }
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
+
+  it('still pushes when storage holds a stale cloud authority marker', async () => {
+    localStorage.setItem(
+      'rollkeeper:campaign-settings-projection-authority:ABC',
+      JSON.stringify({
+        version: 1,
+        authority: 'postgres',
+        epoch: 1,
+        campaignId: 'campaign-ABC',
+      })
+    );
+    const fetchMock = mockFetchStatus(200);
+
+    try {
+      renderHook(() => useDmCounterSync('ABC', 'dm-1'));
+      await vi.advanceTimersByTimeAsync(600);
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      localStorage.clear();
+    }
+  });
 });

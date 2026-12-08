@@ -75,8 +75,8 @@ feedback primitives, despite living in `ui/feedback/`.
 
 ## Rule of thumb before editing anything here
 
-1. Check `src/lib/durableDm/*Flags.ts` and any character-cutover flag for
-   current rollout state — don't assume a domain has cut over just because
+1. Check the DM family `*Selection.ts` flags and any character-cutover flag
+   for current rollout state — don't assume a domain has cut over just because
    the code path exists (see [13](13-feature-flags-and-gated-work.md)).
 2. Prefer adding to an existing domain's authority/repository/migration
    trio over inventing a new pattern — the shape is deliberately uniform

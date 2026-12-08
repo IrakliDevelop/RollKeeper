@@ -1,6 +1,8 @@
-import { isCombatLogArchiveClientVisible } from '@/lib/durableDm/slice11fFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isCombatLogArchiveClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_COMBAT_LOG_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;

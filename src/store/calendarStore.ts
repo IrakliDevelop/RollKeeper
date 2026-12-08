@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
-import { createCalendarAwareStorage } from '@/lib/durableDm/calendarAwareStorage';
 import type {
   CalendarConfig,
   CalendarEvent,
@@ -224,7 +223,7 @@ export const useCalendarStore = create<CalendarStoreState>()(
       storage: createJSONStorage(() =>
         typeof localStorage === 'undefined'
           ? createSafeStorage()
-          : createCalendarAwareStorage(localStorage)
+          : createSafeStorage(localStorage)
       ),
       version: 3,
       migrate: (persisted: unknown, version: number) => {

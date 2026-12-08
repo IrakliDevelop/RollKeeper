@@ -51,17 +51,11 @@ jobs:
       - name: Guest HTTP
         run: npm run test:guest:http
 
-      - name: Calendar Redis
-        run: npm run test:calendar:redis
-
       - name: Loot Redis
         run: npm run test:loot:redis
 
       - name: Shop Redis
         run: npm run test:shop:redis
-
-      - name: Campaign settings Redis
-        run: npm run test:campaign-settings:redis
 
       - name: Stop local Supabase stack
         if: always()

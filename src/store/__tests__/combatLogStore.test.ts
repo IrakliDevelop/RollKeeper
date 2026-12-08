@@ -1,14 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   useCombatLogStore,
   migrateCombatLogPersistedState,
   COMBAT_LOG_ARCHIVE_PERSIST_VERSION,
   COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES,
-  COMBAT_LOG_ARCHIVE_MAX_ITEMS,
-  COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES,
 } from '@/store/combatLogStore';
-import { writeCombatLogArchiveAuthorityMarker } from '@/lib/durableDm/combatLogArchiveLegacyAuthority';
-import { buildCombatLogArchiveManifest } from '@/lib/durableDm/combatLogArchiveFamily';
 import type {
   CombatLogState,
   CombatLogFilters,
@@ -28,7 +24,6 @@ import type {
 
 const ENC_A = 'enc-alpha';
 const ENC_B = 'enc-beta';
-const ENC_C = 'enc-gamma';
 
 function resetStore() {
   useCombatLogStore.setState({
@@ -854,23 +849,6 @@ describe('combatLogStore archive identity (Slice 11F)', () => {
 
 // ── Slice 11F: prospective admission gates (ruling 5) and prune (ruling 2) ──
 
-/** Marks `campaignCode` as routed to the durable DM store. */
-function seedRouted(campaignCode: string) {
-  vi.stubEnv('NEXT_PUBLIC_COMBAT_LOG_SYNC_VISIBLE', 'true');
-  writeCombatLogArchiveAuthorityMarker(localStorage, {
-    version: 1,
-    campaignCode,
-    authority: 'indexedDB',
-    epoch: 1,
-    accountId: 'account-synthetic',
-    campaignId: 'campaign-synthetic',
-  });
-}
-
-function makeLargeDamagePayload() {
-  return makeDamagePayload({ weaponOrSpellName: 'x'.repeat(16_384) });
-}
-
 function seedEvent(pad: number, index: number): DamageEvent {
   return {
     ...makeDamagePayload({ weaponOrSpellName: 'x'.repeat(pad) }),
@@ -912,167 +890,14 @@ function fillArchiveToBytes(archiveId: string, targetBytes: number) {
   }
 }
 
-/** Writes `count` empty routed archives straight into state (bypasses the gates). */
-function seedArchives(campaignCode: string, count: number) {
-  const encounters = { ...useCombatLogStore.getState().encounters };
-  const seeded: Array<{ archiveId: string } & CombatLogState> = [];
-  for (let i = 0; i < count; i += 1) {
-    const archiveId = `seed-${campaignCode}-${i}`;
-    const archive: CombatLogState = {
-      encounterId: `${ENC_A}-${i}`,
-      campaignCode,
-      events: [],
-      startedAt: new Date(Date.now() - (count - i) * 1_000).toISOString(),
-    };
-    encounters[archiveId] = archive;
-    seeded.push({ archiveId, ...archive });
-  }
-  useCombatLogStore.setState({ encounters });
-  return seeded;
-}
-
-/** Writes routed archives straight into state until the campaign holds >= targetBytes. */
-function seedArchivesToBytes(campaignCode: string, targetBytes: number) {
-  const encounters = { ...useCombatLogStore.getState().encounters };
-  let total = Object.values(encounters)
-    .filter(archive => archive.campaignCode === campaignCode)
-    .reduce((sum, archive) => sum + recordBytes(archive), 0);
-
-  for (let index = 0; total < targetBytes && index < 200; index += 1) {
-    const archive: CombatLogState = {
-      encounterId: `${ENC_B}-${index}`,
-      campaignCode,
-      events: [],
-      startedAt: new Date(Date.now() - (200 - index) * 1_000).toISOString(),
-    };
-    const cap = Math.min(
-      targetBytes - total,
-      COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES - 1_024
-    );
-    for (let guard = 0; guard < 100; guard += 1) {
-      const room = cap - recordBytes(archive);
-      if (room <= PAD_EVENT_OVERHEAD) break;
-      archive.events.push(
-        seedEvent(Math.min(32_768, room - PAD_EVENT_OVERHEAD), guard)
-      );
-    }
-    encounters[`bulk-${campaignCode}-${index}`] = archive;
-    total += recordBytes(archive);
-  }
-
-  useCombatLogStore.setState({ encounters });
-}
-
-/**
- * Writes a routed archive of *exactly* `targetBytes` straight into state.
- * A coarse fill gets within ~40 KB, then one final event is padded by the exact
- * deficit — `seedEvent` ids are fixed-width, so one extra `x` costs one byte.
- */
-function seedRoutedArchiveOfExactBytes(
-  archiveId: string,
-  campaignCode: string,
-  targetBytes: number
-): CombatLogState {
-  const archive: CombatLogState = {
-    encounterId: ENC_A,
-    campaignCode,
-    events: [],
-    startedAt: '2026-01-01T00:00:00.000Z',
-  };
-  const push = (pad: number) =>
-    archive.events.push(seedEvent(pad, archive.events.length));
-
-  for (let guard = 0; guard < 100; guard += 1) {
-    const room = targetBytes - 40_000 - recordBytes(archive);
-    if (room <= PAD_EVENT_OVERHEAD) break;
-    push(Math.min(32_768, room - PAD_EVENT_OVERHEAD));
-  }
-  push(0);
-  const deficit = targetBytes - recordBytes(archive);
-  if (deficit > 0) {
-    archive.events[archive.events.length - 1] = seedEvent(
-      deficit,
-      archive.events.length - 1
-    );
-  }
-
-  useCombatLogStore.setState(state => ({
-    encounters: { ...state.encounters, [archiveId]: archive },
-  }));
-  return archive;
-}
-
-/** Canonical bytes the campaign currently occupies across its live archives. */
-function campaignBytes(campaignCode: string): number {
-  return Object.values(useCombatLogStore.getState().encounters)
-    .filter(archive => archive.campaignCode === campaignCode)
-    .reduce((sum, archive) => sum + recordBytes(archive), 0);
-}
-
-describe('combatLogStore admission gates (Slice 11F)', () => {
+describe('combatLogStore admission', () => {
   beforeEach(() => {
     localStorage.clear();
     resetStore();
   });
 
   afterEach(() => {
-    vi.unstubAllEnvs();
     localStorage.clear();
-  });
-
-  it('rejects an append that would exceed the per-record byte limit without changing the store', () => {
-    seedRouted('SYNTH1');
-    const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
-    fillArchiveToBytes(id, COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES - 200);
-
-    const before = JSON.stringify(useCombatLogStore.getState().encounters);
-    useCombatLogStore.getState().logEvent(id, makeLargeDamagePayload());
-
-    const after = useCombatLogStore.getState();
-    expect(JSON.stringify(after.encounters)).toBe(before);
-    expect(after.lastAdmissionError).toMatchObject({
-      archiveId: id,
-      reason: 'record-bytes',
-    });
-  });
-
-  it('rejects a new routed archive once the campaign holds MAX_ITEMS documents, counting tombstones', () => {
-    seedRouted('SYNTH1');
-    seedArchives('SYNTH1', COMBAT_LOG_ARCHIVE_MAX_ITEMS - 1);
-    const doomed = useCombatLogStore.getState().startArchive(ENC_B, 'SYNTH1')!;
-    useCombatLogStore.getState().clearArchive(doomed); // tombstone still occupies a slot
-
-    const before = JSON.stringify(useCombatLogStore.getState().encounters);
-    const refused = useCombatLogStore.getState().startArchive(ENC_C, 'SYNTH1');
-
-    expect(refused).toBeNull();
-    expect(JSON.stringify(useCombatLogStore.getState().encounters)).toBe(
-      before
-    );
-    expect(useCombatLogStore.getState().lastAdmissionError?.reason).toBe(
-      'item-count'
-    );
-  });
-
-  it('rejects growth past the campaign aggregate byte limit without changing the store', () => {
-    seedRouted('SYNTH1');
-    seedArchivesToBytes('SYNTH1', COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - 500);
-    const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1');
-    // Without this the seeding could overshoot, `startArchive` could return
-    // null, and the `logEvent` below would be the unknown-id no-op — leaving
-    // every assertion true with the gate under test never running.
-    expect(id).toBeTruthy();
-
-    const before = JSON.stringify(useCombatLogStore.getState().encounters);
-    useCombatLogStore.getState().logEvent(id!, makeLargeDamagePayload());
-
-    expect(JSON.stringify(useCombatLogStore.getState().encounters)).toBe(
-      before
-    );
-    expect(useCombatLogStore.getState().lastAdmissionError).toMatchObject({
-      archiveId: id,
-      reason: 'total-bytes',
-    });
   });
 
   it('leaves an unrouted campaign ungated', () => {
@@ -1080,152 +905,6 @@ describe('combatLogStore admission gates (Slice 11F)', () => {
     const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
     fillArchiveToBytes(id, COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES + 4_096);
     expect(useCombatLogStore.getState().lastAdmissionError).toBeNull();
-  });
-
-  it('never prunes or tombstones a routed archive', () => {
-    seedRouted('SYNTH1');
-    const routed = seedArchives('SYNTH1', 15).map(a => a.archiveId);
-    useCombatLogStore.getState().pruneOldArchives();
-
-    const state = useCombatLogStore.getState();
-    for (const id of routed) expect(state.encounters[id]).toBeDefined();
-    expect(state.combatLogTombstones).toEqual({});
-  });
-
-  it('refuses to close a routed archive sitting exactly on the per-record cap', () => {
-    seedRouted('SYNTH1');
-    const id = 'archive-at-the-cap';
-    const seeded = seedRoutedArchiveOfExactBytes(
-      id,
-      'SYNTH1',
-      COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES
-    );
-    // The gate admits a record *at* the cap, so `endedAt` is what pushes it over.
-    expect(recordBytes(seeded)).toBe(COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES);
-
-    const before = JSON.stringify(useCombatLogStore.getState().encounters);
-    useCombatLogStore.getState().endArchive(id);
-
-    const after = useCombatLogStore.getState();
-    expect(JSON.stringify(after.encounters)).toBe(before);
-    expect(after.encounters[id].endedAt).toBeUndefined();
-    expect(after.lastAdmissionError).toMatchObject({
-      archiveId: id,
-      reason: 'record-bytes',
-    });
-  });
-
-  it('refuses to close a routed archive that would push the campaign past the aggregate cap', () => {
-    seedRouted('SYNTH1');
-    const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1');
-    expect(id).toBeTruthy();
-
-    // Cost of stamping `endedAt` — the only growth `endArchive` causes.
-    const archive = useCombatLogStore.getState().encounters[id!];
-    const endCost =
-      recordBytes({ ...archive, endedAt: '2026-01-01T00:00:00.000Z' }) -
-      recordBytes(archive);
-
-    // Park the campaign one byte below the point where `endedAt` overflows it,
-    // so the archive is admitted as it stands and only closing it is refused.
-    seedArchivesToBytes('SYNTH1', COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - 100_000);
-    seedRoutedArchiveOfExactBytes(
-      'filler-exact',
-      'SYNTH1',
-      COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - endCost + 1 - campaignBytes('SYNTH1')
-    );
-    expect(campaignBytes('SYNTH1')).toBe(
-      COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - endCost + 1
-    );
-
-    const before = JSON.stringify(useCombatLogStore.getState().encounters);
-    useCombatLogStore.getState().endArchive(id!);
-
-    const after = useCombatLogStore.getState();
-    expect(JSON.stringify(after.encounters)).toBe(before);
-    expect(after.encounters[id!].endedAt).toBeUndefined();
-    expect(after.lastAdmissionError).toMatchObject({
-      archiveId: id,
-      reason: 'total-bytes',
-    });
-  });
-
-  it('measures exactly the bytes the durable manifest measures', async () => {
-    seedRouted('SYNTH1');
-    const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
-    useCombatLogStore
-      .getState()
-      .logEvent(id, makeDamagePayload({ weaponOrSpellName: 'Longsword' }));
-    useCombatLogStore.getState().endArchive(id);
-    const archive = useCombatLogStore.getState().encounters[id];
-
-    // The gates and the cutover manifest must agree on the *same object*: the
-    // campaignCode-stripped payload, canonically encoded. A store-side measure
-    // over the whole `CombatLogState` counts ~24 bytes the durable side never
-    // stores, so it would admit records the cloud bound then rejects.
-    const manifest = await buildCombatLogArchiveManifest({
-      campaignCode: 'SYNTH1',
-      rawEnvelope: JSON.stringify({
-        state: {
-          encounters: { [id]: archive },
-          combatLogTombstones: {},
-          activeArchiveId: id,
-        },
-        version: COMBAT_LOG_ARCHIVE_PERSIST_VERSION,
-      }),
-    });
-
-    expect(manifest.records).toHaveLength(1);
-    expect(manifest.records[0].byteCount).toBe(recordBytes(archive));
-  });
-
-  it('admits a new routed archive that lands exactly on the aggregate cap, and refuses one byte more', () => {
-    seedRouted('SYNTH1');
-    // `startArchive` writes {encounterId, events: [], startedAt}; the ISO
-    // timestamp is always 24 characters, so the cost is exact.
-    const newArchiveBytes = recordBytes({
-      encounterId: ENC_A,
-      events: [],
-      startedAt: new Date().toISOString(),
-    });
-
-    seedArchivesToBytes(
-      'SYNTH1',
-      COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - newArchiveBytes - 100_000
-    );
-    seedRoutedArchiveOfExactBytes(
-      'filler-aggregate-exact',
-      'SYNTH1',
-      COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES -
-        newArchiveBytes -
-        campaignBytes('SYNTH1')
-    );
-    expect(campaignBytes('SYNTH1')).toBe(
-      COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES - newArchiveBytes
-    );
-
-    // Exactly on the cap: admitted (the gate rejects only *past* the bound).
-    const admitted = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1');
-    expect(admitted).toBeTruthy();
-    expect(useCombatLogStore.getState().lastAdmissionError).toBeNull();
-    expect(campaignBytes('SYNTH1')).toBe(COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES);
-
-    // One more archive is one byte too many.
-    const refused = useCombatLogStore.getState().startArchive(ENC_B, 'SYNTH1');
-    expect(refused).toBeNull();
-    expect(useCombatLogStore.getState().lastAdmissionError?.reason).toBe(
-      'total-bytes'
-    );
-  });
-
-  it('still closes a routed archive that stays within the caps', () => {
-    seedRouted('SYNTH1');
-    const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
-    useCombatLogStore.getState().endArchive(id);
-
-    const after = useCombatLogStore.getState();
-    expect(after.encounters[id].endedAt).toBeTruthy();
-    expect(after.lastAdmissionError).toBeNull();
   });
 
   it('closes an oversized unrouted archive, because gates apply only to routed ones', () => {

@@ -1459,11 +1459,6 @@
       "count": 1
     }
   },
-  "src/hooks/useDmCalendarSync.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/hooks/useDmConditionOverrides.ts": {
     "no-console": {
       "count": 1
@@ -1531,11 +1526,6 @@
       "count": 1
     }
   },
-  "src/lib/crossTabEncounterSync.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/crossTabNpcSync.ts": {
     "complexity": {
       "count": 1
@@ -1556,56 +1546,6 @@
       "count": 1
     }
   },
-  "src/lib/durableDm/adapters/calendarAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/campaignSettingsAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/combatLogArchiveAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/encounterAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/magicItemAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/npcAdapter.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/shared.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "src/lib/durableDm/calendarFamily.ts": {
     "complexity": {
       "count": 1
@@ -1617,21 +1557,6 @@
       "count": 1
     }
   },
-  "src/lib/durableDm/campaignSettingsAwareStorage.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/campaignSettingsProjection.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/combatLogArchiveAwareStorage.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/durableDm/combatLogArchiveFamily.ts": {
     "complexity": {
       "count": 2
@@ -1640,11 +1565,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/encounterAwareStorage.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -2048,11 +1968,6 @@
       "count": 1
     }
   },
-  "src/store/__tests__/combatLogStore.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/store/__tests__/encounterStore.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -2093,9 +2008,6 @@
   "src/store/combatLogStore.ts": {
     "complexity": {
       "count": 3
-    },
-    "max-lines": {
-      "count": 1
     },
     "max-lines-per-function": {
       "count": 1

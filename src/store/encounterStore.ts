@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { createEncounterAwareStorage } from '@/lib/durableDm/encounterAwareStorage';
 import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
+import { createSafeStorage } from '@/lib/safeStorage';
 import {
   Encounter,
   EncounterEntity,
@@ -1725,7 +1725,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
     {
       name: ENCOUNTER_STORAGE_KEY,
       skipHydration: isIndexedDbMigrationEnabled(),
-      storage: createJSONStorage(() => createEncounterAwareStorage()),
+      storage: createJSONStorage(() => createSafeStorage()),
       version: 2,
       migrate: migrateEncounterPersistedState,
       merge: (persisted, current) =>

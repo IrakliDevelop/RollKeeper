@@ -1,10 +1,10 @@
 # Cloud Backend (Supabase)
 
-Supabase is the durable, cross-device backend — auth, campaign membership,
-guest sessions, and the "durable DM" per-entity sync family. It is separate
-from the ephemeral Redis session sync ([04](04-campaign-sync-redis.md)) and
-from the player-facing backup/restore wizard ([06](06-player-backup-wizard.md)),
-though the durable-DM family and the backup wizard both write to Supabase.
+Supabase is the durable, cross-device backend — auth, campaign membership
+and guest sessions. It is separate from the ephemeral Redis session sync
+([04](04-campaign-sync-redis.md)) and from the player-facing backup/restore
+wizard ([06](06-player-backup-wizard.md)), though the backup wizard also
+writes to Supabase.
 
 ## Local development
 
@@ -32,35 +32,25 @@ separate per-entity tables.
 `campaignMembershipGatewayServer`, `characterCloud` /
 `characterCloudCodec` / `characterCloudGateway` / `characterCloudLinks` /
 `characterCloudRecovery`, `dmWorkspaceGateway` / `dmWorkspaceService`,
-`guestSessionGateway` / `guestSessionGatewayServer`, `encounterServer`,
-`npcServer`, `magicItemServer`, `calendarServer`, `combatLogArchiveServer`,
-`campaignSettingsServer`, and the `automaticCharacterSync*` family
+`guestSessionGateway` / `guestSessionGatewayServer`, and the
+`automaticCharacterSync*` family
 (`Coordinator`/`Puller`/`Runtime`/`Service`/`Worker`/`Preferences`/
 `Validation`) — the background engine that pulls/pushes character data to
 Supabase automatically (distinct from the manual backup wizard in
 [06](06-player-backup-wizard.md)).
 
-## `src/lib/durableDm/` — the per-entity "family" migration
+## Durable DM families (removed)
 
-For each domain — `calendar`, `campaignSettings`, `combatLogArchive`,
-`encounter`, `magicItem`, `npc` — there's a matching set:
-
-- `*Family.ts` — the domain's sync family definition
-- `*AwareStorage.ts` — storage wrapper aware of authority state
-- `*HttpGateway.ts` — HTTP client to the Supabase-backed API route
-- `*LegacyProjection.ts` / `*LegacyAuthority.ts` — bridges from the
-  pre-migration (Redis-authoritative) shape
-- `*SyncService.ts` — the sync orchestration itself
-- `*ProjectionServer.ts` — server-side projection endpoint (used by
-  `src/app/api/internal/*-projection` routes)
-
-This is a **systematic migration from Redis-authoritative to
-Supabase-authoritative storage, rolled out one domain at a time, flag-gated
-per slice** (`slice8` … `slice11g` — see
-`src/lib/durableDm/slice11[a-g]Flags.ts`). The per-slice coverage contracts
-were removed; the slices' tests run in the `unit` project. Don't assume a domain has fully cut
-over to Supabase-authoritative just because its `durableDm` files exist —
-check the slice flag (see [13](13-feature-flags-and-gated-work.md)).
+The flag-gated `src/lib/durableDm/` layer that moved calendar, campaign
+settings, combat log archive, encounter, magic item and NPC data to the
+`campaign_documents` table was never switched on and has been removed. The
+six DM stores persist to plain localStorage, and the legacy Redis pushes are
+the only sync. What remains: the SQL schema, the per-family `*Family.ts`
+codecs and `familyAuthorityNormalizer.ts` in `src/lib/durableDm/`, the DM
+family authority/migration/repository/selection files in `src/lib/indexeddb/`
+(reached only by their tests), and the flag-independent campaign settings
+marker reader in `src/lib/campaignSettingsProjectionMarker.ts` that `/dm`
+uses.
 
 ## Guest sessions & campaign membership
 
@@ -79,8 +69,8 @@ authenticated-DM/player membership model. Both are backed by the
 Node's built-in test runner (not vitest) exercises this layer directly against
 a local Supabase instance: `npm run test:db:integration`,
 `test:guest:http`, `test:membership:integration` / `test:membership:http`,
-`test:campaign-settings:integration` / `:http` / `:redis`,
-`test:calendar:integration` / `:redis`, `test:magic-item:integration`,
+`test:campaign-settings:integration` / `:http`,
+`test:calendar:integration`, `test:magic-item:integration`,
 `test:npc:integration`, `test:encounter:integration`,
 `test:combat-log-archive:integration`, `test:auth:integration`,
 `test:db:replay`. See [10-testing.md](10-testing.md).

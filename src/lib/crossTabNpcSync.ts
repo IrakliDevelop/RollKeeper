@@ -1,6 +1,4 @@
 import { NPC_STORAGE_KEY } from '@/lib/durableDm/npcFamily';
-import { npcUsesIndexedDbAuthority } from '@/lib/durableDm/npcLegacyAuthority';
-import { isNpcClientVisible } from '@/lib/durableDm/slice11dFlags';
 import { capAppliedSaleIds, capShopSalesLog } from '@/lib/shopSaleLedgerCaps';
 
 import type { CampaignNPC } from '@/types/encounter';
@@ -15,29 +13,6 @@ interface NpcSyncState {
 export interface NpcStoreLike {
   getState: () => NpcSyncState;
   setState: (partial: Partial<NpcSyncState>) => void;
-}
-
-/**
- * The campaign codes whose NPCs this device no longer keeps in the legacy
- * key (mirrors `routedCampaignCodes` in `crossTabEncounterSync`). Resolved
- * once per storage event from the local and incoming NPCs. While the client
- * flag is off no campaign can be routed, so the merge stays byte-identical
- * to the pre-flag one and performs no extra localStorage reads.
- */
-function routedCampaignCodes(
-  local: Record<string, CampaignNPC[]>,
-  incoming: Record<string, CampaignNPC[]>
-): Set<string> {
-  const routed = new Set<string>();
-  if (!isNpcClientVisible() || typeof localStorage === 'undefined')
-    return routed;
-  const codes = new Set<string>([
-    ...Object.keys(local),
-    ...Object.keys(incoming),
-  ]);
-  for (const code of codes)
-    if (npcUsesIndexedDbAuthority(localStorage, code)) routed.add(code);
-  return routed;
 }
 
 function mergeNpcsForCampaign(
@@ -136,12 +111,9 @@ function mergeShopSalesLogByNpc(
  * already-applied sale re-apply and double-credit the merchant's purse.
  *
  * Limitations (same as `crossTabEncounterSync`/`crossTabRosterSync`): no
- * deletion sync, last-writer-wins on exactly equal timestamps, and
- * campaigns routed to the cloud NPC family (`npcUsesIndexedDbAuthority`)
- * are skipped — their legacy envelope is deliberately frozen by
- * `createNpcAwareStorage`. `setState` is called only when something
- * actually changed, so the echo event the other tab receives finds equal
- * state and terminates.
+ * deletion sync and last-writer-wins on exactly equal timestamps.
+ * `setState` is called only when something actually changed, so the echo
+ * event the other tab receives finds equal state and terminates.
  *
  * Two more limitations worth naming now that a merchant's currency rides on
  * this merge (both apply identically to `crossTabEncounterSync` — they are
@@ -181,11 +153,6 @@ export function initCrossTabNpcSync(store: NpcStoreLike): () => void {
     const incomingAppliedShopSaleIds = incoming.appliedShopSaleIds ?? {};
     const incomingShopSalesLogByNpc = incoming.shopSalesLogByNpc ?? {};
 
-    const routed = routedCampaignCodes(
-      current.npcsByCampaign,
-      incomingNpcsByCampaign
-    );
-
     let changed = false;
     const npcsByCampaign = { ...current.npcsByCampaign };
     const codes = new Set([
@@ -193,7 +160,6 @@ export function initCrossTabNpcSync(store: NpcStoreLike): () => void {
       ...Object.keys(incomingNpcsByCampaign),
     ]);
     for (const code of codes) {
-      if (routed.has(code)) continue;
       const { merged, changed: campaignChanged } = mergeNpcsForCampaign(
         current.npcsByCampaign[code] ?? [],
         incomingNpcsByCampaign[code] ?? []

@@ -1,11 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 
-const { calendarWriteAllowed } = vi.hoisted(() => ({
-  calendarWriteAllowed: vi.fn().mockResolvedValue(true),
-}));
-vi.mock('@/lib/supabase/calendarServer', () => ({
-  calendarProjectionWriteAllowed: calendarWriteAllowed,
-}));
 import {
   resetRedis,
   seedRedis,
@@ -52,11 +46,6 @@ function storedMessages(playerId: string): DmMessage[] {
     .map(value => JSON.parse(value) as DmMessage)
     .sort((a, b) => a.id.localeCompare(b.id));
 }
-
-beforeEach(() => {
-  calendarWriteAllowed.mockReset();
-  calendarWriteAllowed.mockResolvedValue(true);
-});
 
 // ---------------------------------------------------------------------------
 // Fixture builders
@@ -413,29 +402,6 @@ describe('POST /api/campaign/[code]/shared', () => {
     expect(stored).toBeDefined();
     const parsed = JSON.parse(stored!);
     expect(parsed.config.moons).toHaveLength(1);
-  });
-
-  it('rejects browser calendar projection writes after cloud authority activation', async () => {
-    seedRedis(campaignKey('TEST'), createMockCampaignData());
-    calendarWriteAllowed.mockResolvedValueOnce(false);
-    const req = createNextRequest('/api/campaign/TEST/shared', {
-      method: 'POST',
-      body: {
-        feature: 'calendar',
-        data: makeCalendar(),
-        dmId: 'dm-test-123',
-      },
-    });
-
-    const res = await POST(
-      req as NextRequest,
-      createRouteParams({ code: 'TEST' })
-    );
-
-    expect(res.status).toBe(409);
-    expect(getRedisStore().has(campaignSharedKey('TEST', 'calendar'))).toBe(
-      false
-    );
   });
 
   it('sends a DM message to multiple players', async () => {

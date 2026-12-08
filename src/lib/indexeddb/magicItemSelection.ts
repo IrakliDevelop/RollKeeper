@@ -1,6 +1,8 @@
-import { isMagicItemClientVisible } from '@/lib/durableDm/slice11cFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isMagicItemClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_MAGIC_ITEM_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;

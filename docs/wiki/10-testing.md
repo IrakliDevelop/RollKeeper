@@ -74,12 +74,12 @@ manually rather than relying on default CI.
 
 `node --test scripts/*.integration.test.mjs`, run against a real local
 Supabase instance. Covers: DB integration, guest-session HTTP, membership
-(integration + HTTP), campaign-settings (integration + HTTP + Redis),
-calendar (integration + Redis), magic-item, npc, encounter,
+(integration + HTTP), campaign-settings (integration + HTTP),
+calendar, magic-item, npc, encounter,
 combat-log-archive, auth, backup-restore drill, and a Supabase reset/replay
 check. Scripts: `test:db:integration`, `test:guest:http`,
 `test:membership:integration`/`:http`, `test:campaign-settings:integration`/
-`:http`/`:redis`, `test:calendar:integration`/`:redis`,
+`:http`, `test:calendar:integration`,
 `test:magic-item:integration`, `test:npc:integration`,
 `test:encounter:integration`, `test:combat-log-archive:integration`,
 `test:auth:integration`, `test:db:backup-restore`, `test:db:replay`. Requires
