@@ -24,13 +24,6 @@ const CONFIG_FILES = [
   ".storybook/**",
 ];
 const GENERATED_FILES = ["**/*.generated.*"];
-// eslint-plugin-import comes with eslint-config-next, which registers it as
-// `import`. Reuse that instance rather than depending on the package directly.
-const importPlugin = nextVitals.find((config) => config.plugins?.import)
-  ?.plugins.import;
-if (!importPlugin) {
-  throw new Error("eslint-config-next no longer registers eslint-plugin-import");
-}
 // Import boundaries resolve paths from the repository root, wherever ESLint
 // runs from.
 const REPO_ROOT = import.meta.dirname;
@@ -256,30 +249,6 @@ const eslintConfig = [
               from: "./src/store",
               message:
                 "Design-system primitives take data through props: read the store in the domain component that renders this one.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // The FieldNotes prototype is reachable only through its own route. A
-    // separate rule name keeps its frozen counts apart from the layer rules
-    // above, and it applies to tests too.
-    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
-    ignores: ["src/prototypes/**", "src/app/prototype/**"],
-    plugins: { "prototype-boundary": importPlugin },
-    rules: {
-      "prototype-boundary/no-restricted-paths": [
-        "error",
-        {
-          basePath: REPO_ROOT,
-          zones: [
-            {
-              target: ".",
-              from: "./src/prototypes",
-              message:
-                "Prototype code is not part of the app: copy what you need into src/ outside src/prototypes.",
             },
           ],
         },

@@ -2348,33 +2348,6 @@
       "count": 1
     }
   },
-  "src/prototypes/notes-module/FieldNotesCanvas.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/prototypes/notes-module/FieldNotesDemoPanels.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
-  "src/prototypes/notes-module/notesStore.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/store/__tests__/characterStore-abilities.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
