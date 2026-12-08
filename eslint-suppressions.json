@@ -1638,6 +1638,11 @@
       "count": 1
     }
   },
+  "src/store/character/types.ts": {
+    "max-params": {
+      "count": 3
+    }
+  },
   "src/store/characterStore.ts": {
     "complexity": {
       "count": 1
@@ -1649,7 +1654,7 @@
       "count": 1
     },
     "max-params": {
-      "count": 6
+      "count": 3
     }
   },
   "src/store/combatLogStore.ts": {

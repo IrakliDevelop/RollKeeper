@@ -2,21 +2,21 @@
 // as unsaved. Built from the store's wrapped `set` (withCanonicalMutation), so
 // a changed character still gets its revision bump and lastMutated stamps.
 import type { CharacterState } from '@/types/character';
-import type { CharacterStore } from '@/store/characterStore';
+import type { CharacterStore } from '@/store/character/types';
 import {
   withCanonicalMutation,
   type CharacterStoreCreator,
 } from '@/store/character/middleware';
 
-type CharacterStoreSet = Parameters<CharacterStoreCreator>[0];
-type CharacterStoreGet = Parameters<CharacterStoreCreator>[1];
+export type CharacterStoreSet = Parameters<CharacterStoreCreator>[0];
+export type CharacterStoreGet = Parameters<CharacterStoreCreator>[1];
 
 type CharacterRecipe = (
   character: CharacterState,
   state: CharacterStore
 ) => CharacterState;
 
-type Mutate = (recipe: CharacterRecipe) => void;
+export type Mutate = (recipe: CharacterRecipe) => void;
 
 // `recipe` returns the next character. Returning the same object is a no-op:
 // the state is left as is, so no revision bump, no flags, no listener call.
