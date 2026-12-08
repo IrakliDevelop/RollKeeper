@@ -1649,11 +1649,6 @@
       "count": 3
     }
   },
-  "src/store/dmStore.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/store/encounterStore.ts": {
     "complexity": {
       "count": 1

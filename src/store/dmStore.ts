@@ -17,7 +17,6 @@ interface DmStoreState {
   updateCampaign: (code: string, updates: Partial<CampaignInfo>) => void;
   setCustomCounterLabel: (code: string, label: string | undefined) => void;
   adjustPlayerCounter: (code: string, playerId: string, delta: number) => void;
-  setPlayerCounter: (code: string, playerId: string, value: number) => void;
   setPlayerColor: (
     code: string,
     playerCharacterId: string,
@@ -104,21 +103,6 @@ export const useDmStore = create<DmStoreState>()(
               playerCounters: {
                 ...c.playerCounters,
                 [playerId]: Math.max(0, current + delta),
-              },
-            };
-          }),
-        }));
-      },
-
-      setPlayerCounter: (code, playerId, value) => {
-        set(state => ({
-          campaigns: state.campaigns.map(c => {
-            if (c.code !== code) return c;
-            return {
-              ...c,
-              playerCounters: {
-                ...c.playerCounters,
-                [playerId]: Math.max(0, value),
               },
             };
           }),

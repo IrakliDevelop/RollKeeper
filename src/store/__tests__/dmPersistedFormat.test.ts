@@ -68,7 +68,7 @@ const CASES: PersistedFormatCase[] = [
         edit: () => {
           const state = useDmStore.getState();
           state.updateCampaign('MANUAL', { stackableInspiration: true });
-          state.setPlayerCounter('SECOND', 'player-seed-03', 4);
+          state.adjustPlayerCounter('SECOND', 'player-seed-03', 3);
         },
       };
     },

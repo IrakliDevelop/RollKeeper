@@ -200,32 +200,6 @@ describe('dmStore — adjustPlayerCounter', () => {
   });
 });
 
-describe('dmStore — setPlayerCounter', () => {
-  beforeEach(() => {
-    useDmStore.setState({ dmId: 'dm-test-fixed', campaigns: [] });
-  });
-
-  it('sets the counter to a specific value', () => {
-    const campaign = createMockCampaignInfo({ code: 'AAA111' });
-    useDmStore.getState().addCampaign(campaign);
-
-    useDmStore.getState().setPlayerCounter('AAA111', 'player-1', 7);
-
-    const found = useDmStore.getState().getCampaign('AAA111');
-    expect(found?.playerCounters?.['player-1']).toBe(7);
-  });
-
-  it('clamps negative values to 0', () => {
-    const campaign = createMockCampaignInfo({ code: 'AAA111' });
-    useDmStore.getState().addCampaign(campaign);
-
-    useDmStore.getState().setPlayerCounter('AAA111', 'player-1', -3);
-
-    const found = useDmStore.getState().getCampaign('AAA111');
-    expect(found?.playerCounters?.['player-1']).toBe(0);
-  });
-});
-
 describe('dmStore — setPlayerColor / getPlayerColor', () => {
   beforeEach(() => {
     useDmStore.setState({ dmId: 'dm-test-fixed', campaigns: [] });
