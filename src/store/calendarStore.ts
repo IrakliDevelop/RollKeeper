@@ -11,7 +11,6 @@ import {
   isSameEventDay,
   moveEventWithinDay,
   nextSortOrderForDay,
-  sortEventsWithinDay,
   type EventMoveDirection,
 } from '@/utils/calendarEventOrder';
 
@@ -46,12 +45,6 @@ interface CalendarStoreState {
     direction: EventMoveDirection
   ) => void;
   setWeather: (campaignCode: string, weather: WeatherType) => void;
-  getEventsForDay: (
-    campaignCode: string,
-    year: number,
-    month: number,
-    day: number
-  ) => CalendarEvent[];
 }
 
 export const useCalendarStore = create<CalendarStoreState>()(
@@ -202,18 +195,6 @@ export const useCalendarStore = create<CalendarStoreState>()(
             c.campaignCode === campaignCode ? { ...c, weather } : c
           ),
         }));
-      },
-
-      getEventsForDay: (campaignCode, year, month, day) => {
-        const calendar = get().calendars.find(
-          c => c.campaignCode === campaignCode
-        );
-        if (!calendar) return [];
-        return sortEventsWithinDay(
-          (calendar.events ?? []).filter(e =>
-            isSameEventDay(e, { year, month, day })
-          )
-        );
       },
     }),
     {
