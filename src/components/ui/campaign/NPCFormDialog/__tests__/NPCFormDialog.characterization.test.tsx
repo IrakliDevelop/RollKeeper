@@ -148,9 +148,11 @@ describe('NPCFormDialog payloads', () => {
 
 type User = ReturnType<typeof userEvent.setup>;
 
+// Paste rather than type: each keystroke re-renders the whole dialog, and
+// typing every field key by key made these the slowest tests in the suite.
 async function fillField(user: User, field: HTMLElement, text: string) {
   await user.clear(field);
-  await user.type(field, text);
+  await user.paste(text);
 }
 
 async function fillLabel(user: User, label: string, text: string) {
@@ -183,12 +185,13 @@ describe('NPCFormDialog field wiring', () => {
     const onSave = renderDialog();
 
     // Basic tab.
-    await user.type(
+    await fillField(
+      user,
       screen.getByPlaceholderText('Brenn Ironhand'),
       'Brenn Voss'
     );
     await fillLabel(user, 'Description', 'Gruff caravan guard');
-    await user.type(screen.getByLabelText('Group'), 'Caravan Guard');
+    await fillLabel(user, 'Group', 'Caravan Guard');
     await user.type(screen.getByPlaceholderText('merchant'), 'ally{Enter}');
     await pickOption(screen.getByRole('combobox', { name: 'Size' }), 'Large');
     await pickOption(screen.getByRole('combobox', { name: 'Type' }), 'Beast');
@@ -272,7 +275,8 @@ describe('NPCFormDialog field wiring', () => {
   it('create with list entries saves them', async () => {
     const user = userEvent.setup();
     const onSave = renderDialog();
-    await user.type(
+    await fillField(
+      user,
       screen.getByPlaceholderText('Brenn Ironhand'),
       'Sister Vale'
     );
@@ -300,11 +304,12 @@ describe('NPCFormDialog field wiring', () => {
       addLabel: string,
       name: string
     ) => {
-      await user.click(
-        regionFor(heading).getByRole('button', { name: addLabel })
-      );
-      await user.type(
-        regionFor(heading).getByRole('textbox', { name: 'Name' }),
+      // One region lookup per entry: each one scans every region in the dialog.
+      const region = regionFor(heading);
+      await user.click(region.getByRole('button', { name: addLabel }));
+      await fillField(
+        user,
+        region.getByRole('textbox', { name: 'Name' }),
         name
       );
     };
@@ -327,7 +332,8 @@ describe('NPCFormDialog field wiring', () => {
     // Inventory tab: one manual item.
     await user.click(screen.getByRole('tab', { name: /Inventory/ }));
     await user.click(screen.getByRole('button', { name: 'Add custom item' }));
-    await user.type(
+    await fillField(
+      user,
       screen.getByRole('textbox', { name: 'Item name' }),
       'Hemp rope'
     );

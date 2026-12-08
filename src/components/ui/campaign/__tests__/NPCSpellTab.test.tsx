@@ -656,8 +656,12 @@ describe('NPCSpellTab empty state', () => {
 });
 
 describe('NPCSpellTab add and edit', () => {
+  // These two mount the full spell form dialog, the slowest render in this
+  // file. Keep each query scoped to the dialog or the spell's level section:
+  // a role query over the whole tab re-checks every button's styles after
+  // each re-render, and that pushed these tests past 5 s under load.
   it('opens the add dialog through addSpellRef, adds, and focuses the new Cast', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const addSpellRef: React.MutableRefObject<(() => void) | null> = {
       current: null,
     };
@@ -666,7 +670,8 @@ describe('NPCSpellTab add and edit', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Add a spell to Mira',
     });
-    await user.type(within(dialog).getByLabelText(/Spell Name/), 'Shield');
+    await user.click(within(dialog).getByLabelText(/Spell Name/));
+    await user.paste('Shield');
     await user.click(within(dialog).getByRole('button', { name: 'Add spell' }));
 
     await waitFor(() =>
@@ -674,15 +679,19 @@ describe('NPCSpellTab add and edit', () => {
         'Shield'
       )
     );
+    const cantrips = within(screen.getByRole('region', { name: 'Cantrips' }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Cast Shield' })).toHaveFocus()
+      expect(
+        cantrips.getByRole('button', { name: 'Cast Shield' })
+      ).toHaveFocus()
     );
   });
 
   it('edits through the dialog, keeps createdAt, and returns focus to Edit', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     setup();
-    await user.click(screen.getByRole('button', { name: 'Edit Fire Bolt' }));
+    const cantrips = within(screen.getByRole('region', { name: 'Cantrips' }));
+    await user.click(cantrips.getByRole('button', { name: 'Edit Fire Bolt' }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Edit Fire Bolt',
     });
@@ -698,7 +707,7 @@ describe('NPCSpellTab add and edit', () => {
     expect(storedNpc().spellcasting?.spells[0].createdAt).toBe(NOW);
     await waitFor(() =>
       expect(
-        screen.getByRole('button', { name: 'Edit Fire Bolt' })
+        cantrips.getByRole('button', { name: 'Edit Fire Bolt' })
       ).toHaveFocus()
     );
   });
