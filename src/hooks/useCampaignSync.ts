@@ -64,6 +64,11 @@ export function useCampaignSync({
   const restoreRefusedForRef = useRef<string | null>(null);
   const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isPausedRef = useRef(false);
+  // Polls can overlap (interval tick + resume); an older response must not
+  // overwrite a newer one, and polls in flight die with the campaign.
+  const pollSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
+  const pollAbortRef = useRef<AbortController | null>(null);
 
   const restoreCampaign = useCallback(async () => {
     const restoreKey = `${code}:${dmId}`;
@@ -90,8 +95,11 @@ export function useCampaignSync({
   }, [code, dmId, localCampaignName, createdAt]);
 
   const fetchPlayers = useCallback(async () => {
+    const seq = ++pollSeqRef.current;
+    const signal = pollAbortRef.current?.signal;
+    const isStale = () => signal?.aborted || seq < appliedSeqRef.current;
     try {
-      const res = await fetch(`/api/campaign/${code}/players`);
+      const res = await fetch(`/api/campaign/${code}/players`, { signal });
       if (!res.ok) {
         throw new Error('Failed to fetch players');
       }
@@ -100,20 +108,25 @@ export function useCampaignSync({
 
       if (data.campaign === null) {
         await restoreCampaign();
-        setCampaignName(localCampaignName);
-      } else {
-        setCampaignName(data.campaign?.name ?? null);
       }
+      if (isStale()) return;
+      appliedSeqRef.current = seq;
 
+      setCampaignName(
+        data.campaign === null
+          ? localCampaignName
+          : (data.campaign?.name ?? null)
+      );
       setPlayers(data.players ?? []);
       setError(null);
       setLastFetched(new Date());
     } catch (err) {
+      if (isStale()) return;
       setError(
         err instanceof Error ? err.message : 'Failed to fetch player data'
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [code, localCampaignName, restoreCampaign]);
 
@@ -200,10 +213,13 @@ export function useCampaignSync({
     if (!enabled || !code) return;
 
     isPausedRef.current = false;
+    const controller = new AbortController();
+    pollAbortRef.current = controller;
     fetchPlayers();
     startPolling();
 
     return () => {
+      controller.abort();
       stopPolling();
     };
   }, [code, enabled, fetchPlayers, startPolling, stopPolling]);

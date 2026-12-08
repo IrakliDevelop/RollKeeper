@@ -37,12 +37,24 @@ export function usePartySync({
   const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isPausedRef = useRef(false);
 
+  // Polls can overlap (interval tick + poke); an older response must not
+  // overwrite a newer one, and polls in flight die with the campaign.
+  const pollSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
+  const pollAbortRef = useRef<AbortController | null>(null);
+
   const fetchPartyHP = useCallback(async () => {
     if (!campaignCode) return;
+    const seq = ++pollSeqRef.current;
+    const signal = pollAbortRef.current?.signal;
     try {
-      const res = await fetch(`/api/campaign/${campaignCode}/party-hp`);
+      const res = await fetch(`/api/campaign/${campaignCode}/party-hp`, {
+        signal,
+      });
       if (!res.ok) return;
       const data = await res.json();
+      if (signal?.aborted || seq < appliedSeqRef.current) return;
+      appliedSeqRef.current = seq;
       const members: PartyMemberHP[] = data.members ?? [];
       // Filter out self
       setPartyMembers(
@@ -51,7 +63,7 @@ export function usePartySync({
     } catch {
       // Silent failure — party HP is non-critical
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [campaignCode, currentCharacterId]);
 
@@ -164,10 +176,13 @@ export function usePartySync({
     }
 
     isPausedRef.current = false;
+    const controller = new AbortController();
+    pollAbortRef.current = controller;
     fetchPartyHP();
     startPolling();
 
     return () => {
+      controller.abort();
       stopPolling();
     };
   }, [campaignCode, enabled, fetchPartyHP, startPolling, stopPolling]);
