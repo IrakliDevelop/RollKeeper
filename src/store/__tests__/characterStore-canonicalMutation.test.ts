@@ -1,6 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import { useCharacterStore } from '@/store/characterStore';
+import {
+  characterIntentBus,
+  onPromotedToLeader,
+  useCharacterStore,
+} from '@/store/characterStore';
 import { withIntentContext } from '@/store/characterIntentContext';
 import { TAB_ID } from '@/lib/tabIdentity';
 import { withExternalApply } from '@/lib/characterRevision';
@@ -130,5 +134,24 @@ describe('canonical mutation middleware', () => {
     const hp = useCharacterStore.getState().character.hitPoints;
     useCharacterStore.getState().applyDamageToCharacter(hp.current + hp.max);
     expect(useCharacterStore.getState().showDeathAnimation).toBe(false);
+  });
+});
+
+describe('forwarded intent whose action throws', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is reported once, counted as applied, and does not block later intents', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const hpBefore = useCharacterStore.getState().character.hitPoints.current;
+    // Queued in this tab while it was a follower; null makes the action throw.
+    characterIntentBus.send('test-char', 'backfillCantripScaling', [null]);
+    characterIntentBus.send('test-char', 'applyDamageToCharacter', [3]);
+
+    expect(() => onPromotedToLeader('test-char')).not.toThrow();
+
+    const state = useCharacterStore.getState();
+    expect(state.character.hitPoints.current).toBe(hpBefore - 3);
+    expect(state.intentWatermarks[TAB_ID]?.seq).toBeGreaterThan(0);
+    expect(error).toHaveBeenCalledOnce();
   });
 });
