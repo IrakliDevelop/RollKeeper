@@ -1,5 +1,9 @@
-import { CHARACTER_CUTOVER_SELECTION_PREFIX } from '@/lib/indexeddb/characterCutoverSelection';
 import { PLAYER_STORAGE_KEY } from '@/utils/constants';
+
+/** Key prefix of the marker an IndexedDB character-storage build wrote when
+ * a device selected it. No released build writes it; the link stays out on a
+ * device that holds one, because its roster copy may be stale. */
+const CHARACTER_STORAGE_SELECTION_PREFIX = 'rollkeeper:indexeddb-selection:';
 
 export const CONTINUE_SLOT_ID = 'launcher-continue';
 export const CONTINUE_TEMPLATE_ID = 'launcher-continue-template';
@@ -42,15 +46,14 @@ export function pickLastCharacter(raw: string | null): LastCharacter | null {
 /**
  * The static launcher's only behaviour: show "Open {name}'s sheet" for the
  * last character played on this device. Characters are read from the
- * player store's localStorage copy; once a device has moved characters to
- * IndexedDB that copy can be stale, so the link is left out there.
+ * player store's localStorage copy.
  */
 export const staticContinueScript = `
 (function() {
   try {
     for (var i = 0; i < localStorage.length; i++) {
       var key = localStorage.key(i);
-      if (key && key.indexOf(${JSON.stringify(CHARACTER_CUTOVER_SELECTION_PREFIX)}) === 0) return;
+      if (key && key.indexOf(${JSON.stringify(CHARACTER_STORAGE_SELECTION_PREFIX)}) === 0) return;
     }
     var pick = ${pickLastCharacter.toString()};
     var last = pick(localStorage.getItem(${JSON.stringify(PLAYER_STORAGE_KEY)}));

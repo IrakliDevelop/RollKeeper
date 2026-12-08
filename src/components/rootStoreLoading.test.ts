@@ -37,7 +37,7 @@ describe('root layout store loading', () => {
       return getItem.call(this, key);
     });
 
-    await import('@/components/PersistenceBootstrap');
+    await import('@/components/PersistedStores');
 
     expect(reads).toEqual([
       'rollkeeper-battlemap-data',
