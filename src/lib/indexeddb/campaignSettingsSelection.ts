@@ -1,6 +1,8 @@
-import { isCampaignSettingsClientVisible } from '@/lib/durableDm/slice11aFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isCampaignSettingsClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;

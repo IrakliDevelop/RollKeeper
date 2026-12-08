@@ -13,7 +13,7 @@ import { useDmStore } from '@/store/dmStore';
 import {
   campaignSettingsProjectionAuthorityKey,
   type ProjectionAuthorityMarker,
-} from '@/lib/durableDm/campaignSettingsLegacyProjection';
+} from '@/lib/campaignSettingsProjectionMarker';
 
 import {
   clickConfirmDialogButton,
@@ -140,13 +140,10 @@ describe('DM dashboard — migrated campaigns (spec R2b)', () => {
 
   /**
    * Fix round 1, Minor 3 (coordinator review): the dashboard's routed check
-   * must apply the SAME shape validation as
-   * `readCampaignSettingsProjectionAuthority` (via the shared
-   * `parseProjectionAuthorityMarker`), not a looser hand-rolled check. A
-   * marker with an unrecognized `version` is invalid everywhere else in the
-   * codebase and must not be treated as routed here either -- otherwise the
-   * dashboard could show "Synced" and hide delete for a campaign every
-   * other reader still treats as legacy.
+   * must apply the shared `parseProjectionAuthorityMarker` validation, not a
+   * looser hand-rolled check. A marker with an unrecognized `version` is
+   * invalid and must not be treated as routed -- otherwise the dashboard
+   * could show "Synced" and hide delete for a legacy campaign.
    */
   it('does not treat a marker with an unrecognized version as routed', () => {
     localStorage.setItem(

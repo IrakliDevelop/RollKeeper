@@ -1,6 +1,8 @@
-import { isCalendarClientVisible } from '@/lib/durableDm/slice11bFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isCalendarClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_CALENDAR_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;

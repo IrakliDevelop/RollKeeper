@@ -1,6 +1,8 @@
-import { isNpcClientVisible } from '@/lib/durableDm/slice11dFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isNpcClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_NPC_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;

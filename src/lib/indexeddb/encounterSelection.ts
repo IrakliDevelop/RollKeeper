@@ -1,6 +1,8 @@
-import { isEncounterClientVisible } from '@/lib/durableDm/slice11eFlags';
-
 import type { StorageNamespace } from './shadowJournal';
+
+function isEncounterClientVisible(): boolean {
+  return process.env.NEXT_PUBLIC_ENCOUNTER_SYNC_VISIBLE === 'true';
+}
 
 interface SelectionStorage {
   getItem(key: string): string | null;
