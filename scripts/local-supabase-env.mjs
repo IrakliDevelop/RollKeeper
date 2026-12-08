@@ -66,33 +66,6 @@ export function expireLocalEmailOtp(email) {
   );
 }
 
-export function setLocalCharacterTombstone(characterId, deletedAt) {
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(characterId)) {
-    throw new Error('Invalid local fixture character ID');
-  }
-
-  const timestamp = new Date(deletedAt);
-  if (Number.isNaN(timestamp.valueOf())) {
-    throw new Error('Invalid local fixture tombstone timestamp');
-  }
-
-  execFileSync(
-    'docker',
-    [
-      'exec',
-      DATABASE_CONTAINER,
-      'psql',
-      '--username=postgres',
-      '--dbname=postgres',
-      '--command',
-      `update public.characters
-       set deleted_at = '${timestamp.toISOString()}'::timestamptz
-       where id = '${characterId}'::uuid;`,
-    ],
-    { stdio: 'pipe' }
-  );
-}
-
 export function provisionLocalWorkspaceClaim({
   authorizationId,
   claimantId,

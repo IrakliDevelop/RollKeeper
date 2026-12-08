@@ -66,11 +66,6 @@
       "count": 1
     }
   },
-  "scripts/supabase-integration.test.mjs": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "src/app/api/bestiary/search/route.ts": {
     "complexity": {
       "count": 1
