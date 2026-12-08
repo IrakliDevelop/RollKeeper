@@ -59,6 +59,9 @@ describe('authenticate', () => {
     const t = tokenFor('dm-1', 'dm', ROOM, Date.now() - 1);
     expect(await authenticate(req(`/?room=${ROOM}&token=${t}`))).toBeNull();
   });
+  it('rejects a malformed request target', async () => {
+    expect(await authenticate(req('//'))).toBeNull();
+  });
 });
 
 describe('authorize', () => {

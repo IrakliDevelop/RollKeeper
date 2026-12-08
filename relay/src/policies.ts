@@ -35,7 +35,12 @@ export function makePolicies(secret: string): {
   resolvePresenceAudience: ResolvePresenceAudience;
 } {
   const authenticate: Authenticate = ({ req, room }) => {
-    const url = new URL(req.url ?? '', 'http://relay');
+    let url: URL;
+    try {
+      url = new URL(req.url ?? '', 'http://relay');
+    } catch {
+      return null;
+    }
     const token = url.searchParams.get('token');
     if (!token) return null;
     const payload = verifyBattleMapToken(token, secret);
