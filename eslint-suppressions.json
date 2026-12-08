@@ -1895,11 +1895,6 @@
       "count": 1
     }
   },
-  "src/utils/lazyDataLoader.ts": {
-    "no-console": {
-      "count": 8
-    }
-  },
   "src/utils/magicItemDataLoader.ts": {
     "no-console": {
       "count": 1

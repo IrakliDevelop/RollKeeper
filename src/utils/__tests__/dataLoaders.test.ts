@@ -12,8 +12,6 @@
  *       project root where json/ lives.
  *   - fetch-based (conditionsDiseasesLoader)
  *     → fetch('/data/conditionsdiseases.json'); needs fetch mock.
- *   - API-based (lazyDataLoader)
- *     → wraps apiClient which calls /api routes; skip (no server in unit tests).
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -684,16 +682,4 @@ describe('magicItemDataLoader', () => {
     const sorted = [...names].sort((a, b) => a.localeCompare(b));
     expect(names).toEqual(sorted);
   }, 20000);
-});
-
-// ---------------------------------------------------------------------------
-// lazyDataLoader — wraps apiClient (fetch to /api routes)
-// Skipped: requires a running Next.js server; not suitable for unit tests.
-// ---------------------------------------------------------------------------
-describe.skip('lazyDataLoader (skipped — requires Next.js API server)', () => {
-  it('lazyLoadBestiary should call fetchBestiary', async () => {
-    const { lazyLoadBestiary } = await import('@/utils/lazyDataLoader');
-    const result = await lazyLoadBestiary();
-    expect(Array.isArray(result)).toBe(true);
-  });
 });
