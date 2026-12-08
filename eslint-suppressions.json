@@ -104,22 +104,6 @@
       "count": 1
     }
   },
-  "src/app/api/calendar-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/campaign-settings/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/app/api/campaign/[code]/battlemaps/[id]/markers/route.ts": {
     "complexity": {
       "count": 1
@@ -201,38 +185,6 @@
       "count": 1
     },
     "max-depth": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/combat-log-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/encounter-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/magic-item-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/npc-sync/route.ts": {
-    "complexity": {
       "count": 1
     },
     "max-lines-per-function": {
