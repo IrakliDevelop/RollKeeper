@@ -1093,9 +1093,9 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Class and spell management
         updateClass: classInfo => {
-          set(state => {
+          mutate(character => {
             // Ensure character has multiclass structure
-            const migratedCharacter = migrateToMulticlass(state.character);
+            const migratedCharacter = migrateToMulticlass(character);
 
             // Update the primary class (first class or create new one)
             const updatedClasses = [...(migratedCharacter.classes || [])];
@@ -1129,26 +1129,22 @@ export const useCharacterStore = create<CharacterStore>()(
               calculateCharacterSpellSlots(updatedCharacter);
             const preservedSpellSlots = updateSpellSlotsPreservingUsed(
               newSpellSlots,
-              state.character.spellSlots
+              character.spellSlots
             );
 
             const pactMagic = calculateCharacterPactMagic(updatedCharacter);
             // Preserve existing pact magic used slots if possible
-            if (state.character.pactMagic && pactMagic) {
+            if (character.pactMagic && pactMagic) {
               pactMagic.slots.used = Math.min(
-                state.character.pactMagic.slots.used,
+                character.pactMagic.slots.used,
                 pactMagic.slots.max
               );
             }
 
             return {
-              character: {
-                ...updatedCharacter,
-                spellSlots: preservedSpellSlots,
-                pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...updatedCharacter,
+              spellSlots: preservedSpellSlots,
+              pactMagic,
             };
           });
         },
@@ -1156,9 +1152,9 @@ export const useCharacterStore = create<CharacterStore>()(
         updateLevel: level => {
           const clampedLevel = Math.max(1, Math.min(20, level));
 
-          set(state => {
+          mutate(character => {
             // Ensure character has multiclass structure
-            const migratedCharacter = migrateToMulticlass(state.character);
+            const migratedCharacter = migrateToMulticlass(character);
 
             // For single class characters, update the primary class level
             // For multiclass characters, this updates the total level by adjusting the primary class
@@ -1217,154 +1213,126 @@ export const useCharacterStore = create<CharacterStore>()(
               calculateCharacterSpellSlots(updatedCharacter);
             const preservedSpellSlots = updateSpellSlotsPreservingUsed(
               newSpellSlots,
-              state.character.spellSlots
+              character.spellSlots
             );
 
             const pactMagic = calculateCharacterPactMagic(updatedCharacter);
             // Preserve existing pact magic used slots if possible
-            if (state.character.pactMagic && pactMagic) {
+            if (character.pactMagic && pactMagic) {
               pactMagic.slots.used = Math.min(
-                state.character.pactMagic.slots.used,
+                character.pactMagic.slots.used,
                 pactMagic.slots.max
               );
             }
 
             // Update XP to minimum for the new level (only if current XP is less than required)
             const minXPForLevel = getXPForLevel(clampedLevel);
-            const currentXP = state.character.experience || 0;
+            const currentXP = character.experience || 0;
             const newXP = currentXP < minXPForLevel ? minXPForLevel : currentXP;
 
             return {
-              character: {
-                ...updatedCharacter,
-                experience: newXP,
-                spellSlots: preservedSpellSlots,
-                pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...updatedCharacter,
+              experience: newXP,
+              spellSlots: preservedSpellSlots,
+              pactMagic,
             };
           });
         },
 
         spendSpellSlot: (level, amount = 1) =>
-          set(state => {
-            const slot = state.character.spellSlots[level];
-            if (!slot) return state;
+          mutate(character => {
+            const slot = character.spellSlots[level];
+            if (!slot) return character;
             const used = Math.max(0, Math.min(slot.used + amount, slot.max));
-            if (used === slot.used) return state;
+            if (used === slot.used) return character;
             return {
-              character: {
-                ...state.character,
-                spellSlots: {
-                  ...state.character.spellSlots,
-                  [level]: { ...slot, used },
-                },
+              ...character,
+              spellSlots: {
+                ...character.spellSlots,
+                [level]: { ...slot, used },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
             };
           }),
 
         restoreSpellSlot: (level, amount = 1) =>
-          set(state => {
-            const slot = state.character.spellSlots[level];
-            if (!slot) return state;
+          mutate(character => {
+            const slot = character.spellSlots[level];
+            if (!slot) return character;
             const used = Math.max(0, Math.min(slot.used - amount, slot.max));
-            if (used === slot.used) return state;
+            if (used === slot.used) return character;
             return {
-              character: {
-                ...state.character,
-                spellSlots: {
-                  ...state.character.spellSlots,
-                  [level]: { ...slot, used },
-                },
+              ...character,
+              spellSlots: {
+                ...character.spellSlots,
+                [level]: { ...slot, used },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
             };
           }),
 
         spendPactMagicSlot: (amount = 1) =>
-          set(state => {
-            const pact = state.character.pactMagic;
-            if (!pact) return state;
+          mutate(character => {
+            const pact = character.pactMagic;
+            if (!pact) return character;
             const used = Math.max(
               0,
               Math.min(pact.slots.used + amount, pact.slots.max)
             );
-            if (used === pact.slots.used) return state;
+            if (used === pact.slots.used) return character;
             return {
-              character: {
-                ...state.character,
-                pactMagic: { ...pact, slots: { ...pact.slots, used } },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              pactMagic: { ...pact, slots: { ...pact.slots, used } },
             };
           }),
 
         restorePactMagicSlot: (amount = 1) =>
-          set(state => {
-            const pact = state.character.pactMagic;
-            if (!pact) return state;
+          mutate(character => {
+            const pact = character.pactMagic;
+            if (!pact) return character;
             const used = Math.max(
               0,
               Math.min(pact.slots.used - amount, pact.slots.max)
             );
-            if (used === pact.slots.used) return state;
+            if (used === pact.slots.used) return character;
             return {
-              character: {
-                ...state.character,
-                pactMagic: { ...pact, slots: { ...pact.slots, used } },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              pactMagic: { ...pact, slots: { ...pact.slots, used } },
             };
           }),
 
         resetSpellSlots: () => {
-          set(state => {
+          mutate(character => {
             const resetSlots: SpellSlots = {
-              1: { ...state.character.spellSlots[1], used: 0 },
-              2: { ...state.character.spellSlots[2], used: 0 },
-              3: { ...state.character.spellSlots[3], used: 0 },
-              4: { ...state.character.spellSlots[4], used: 0 },
-              5: { ...state.character.spellSlots[5], used: 0 },
-              6: { ...state.character.spellSlots[6], used: 0 },
-              7: { ...state.character.spellSlots[7], used: 0 },
-              8: { ...state.character.spellSlots[8], used: 0 },
-              9: { ...state.character.spellSlots[9], used: 0 },
+              1: { ...character.spellSlots[1], used: 0 },
+              2: { ...character.spellSlots[2], used: 0 },
+              3: { ...character.spellSlots[3], used: 0 },
+              4: { ...character.spellSlots[4], used: 0 },
+              5: { ...character.spellSlots[5], used: 0 },
+              6: { ...character.spellSlots[6], used: 0 },
+              7: { ...character.spellSlots[7], used: 0 },
+              8: { ...character.spellSlots[8], used: 0 },
+              9: { ...character.spellSlots[9], used: 0 },
             };
 
             return {
-              character: {
-                ...state.character,
-                spellSlots: resetSlots,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              spellSlots: resetSlots,
             };
           });
         },
 
         resetPactMagicSlots: () => {
-          set(state => {
-            if (!state.character.pactMagic) return state;
+          mutate(character => {
+            if (!character.pactMagic) return character;
 
             return {
-              character: {
-                ...state.character,
-                pactMagic: {
-                  ...state.character.pactMagic,
-                  slots: {
-                    ...state.character.pactMagic.slots,
-                    used: 0,
-                  },
+              ...character,
+              pactMagic: {
+                ...character.pactMagic,
+                slots: {
+                  ...character.pactMagic.slots,
+                  used: 0,
                 },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
@@ -1377,9 +1345,9 @@ export const useCharacterStore = create<CharacterStore>()(
           hitDie = 8,
           subclass
         ) => {
-          set(state => {
+          mutate(character => {
             // Ensure character has multiclass structure
-            const migratedCharacter = migrateToMulticlass(state.character);
+            const migratedCharacter = migrateToMulticlass(character);
             const classes = [...(migratedCharacter.classes || [])];
 
             // Find existing class or create new one
@@ -1440,39 +1408,35 @@ export const useCharacterStore = create<CharacterStore>()(
               calculateCharacterSpellSlots(updatedCharacter);
             const preservedSpellSlots = updateSpellSlotsPreservingUsed(
               newSpellSlots,
-              state.character.spellSlots
+              character.spellSlots
             );
 
             const pactMagic = calculateCharacterPactMagic(updatedCharacter);
-            if (state.character.pactMagic && pactMagic) {
+            if (character.pactMagic && pactMagic) {
               pactMagic.slots.used = Math.min(
-                state.character.pactMagic.slots.used,
+                character.pactMagic.slots.used,
                 pactMagic.slots.max
               );
             }
 
             return {
-              character: {
-                ...updatedCharacter,
-                spellSlots: preservedSpellSlots,
-                pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...updatedCharacter,
+              spellSlots: preservedSpellSlots,
+              pactMagic,
             };
           });
         },
 
         removeClassLevel: className => {
-          set(state => {
-            const migratedCharacter = migrateToMulticlass(state.character);
+          mutate(character => {
+            const migratedCharacter = migrateToMulticlass(character);
             const classes = [...(migratedCharacter.classes || [])];
 
             const classIndex = classes.findIndex(
               cls => cls.className === className
             );
             if (classIndex === -1) {
-              return state; // Class not found
+              return character; // Class not found
             }
 
             if (classes[classIndex].level > 1) {
@@ -1488,7 +1452,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
             // If no classes left, this shouldn't happen but handle gracefully
             if (classes.length === 0) {
-              return state;
+              return character;
             }
 
             const totalLevel = classes.reduce((sum, cls) => sum + cls.level, 0);
@@ -1525,33 +1489,29 @@ export const useCharacterStore = create<CharacterStore>()(
               calculateCharacterSpellSlots(updatedCharacter);
             const preservedSpellSlots = updateSpellSlotsPreservingUsed(
               newSpellSlots,
-              state.character.spellSlots
+              character.spellSlots
             );
 
             const pactMagic = calculateCharacterPactMagic(updatedCharacter);
 
             return {
-              character: {
-                ...updatedCharacter,
-                spellSlots: preservedSpellSlots,
-                pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...updatedCharacter,
+              spellSlots: preservedSpellSlots,
+              pactMagic,
             };
           });
         },
 
         updateClassLevel: (className, newLevel) => {
-          set(state => {
-            const migratedCharacter = migrateToMulticlass(state.character);
+          mutate(character => {
+            const migratedCharacter = migrateToMulticlass(character);
             const classes = [...(migratedCharacter.classes || [])];
 
             const classIndex = classes.findIndex(
               cls => cls.className === className
             );
             if (classIndex === -1) {
-              return state; // Class not found
+              return character; // Class not found
             }
 
             const clampedLevel = Math.max(1, Math.min(20, newLevel));
@@ -1594,25 +1554,21 @@ export const useCharacterStore = create<CharacterStore>()(
               calculateCharacterSpellSlots(updatedCharacter);
             const preservedSpellSlots = updateSpellSlotsPreservingUsed(
               newSpellSlots,
-              state.character.spellSlots
+              character.spellSlots
             );
 
             const pactMagic = calculateCharacterPactMagic(updatedCharacter);
-            if (state.character.pactMagic && pactMagic) {
+            if (character.pactMagic && pactMagic) {
               pactMagic.slots.used = Math.min(
-                state.character.pactMagic.slots.used,
+                character.pactMagic.slots.used,
                 pactMagic.slots.max
               );
             }
 
             return {
-              character: {
-                ...updatedCharacter,
-                spellSlots: preservedSpellSlots,
-                pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...updatedCharacter,
+              spellSlots: preservedSpellSlots,
+              pactMagic,
             };
           });
         },
