@@ -14,7 +14,6 @@ import { useCalendar } from '@/hooks/useCalendar';
 import { useDmCalendarSync } from '@/hooks/useDmCalendarSync';
 import { useTimeAgo } from '@/hooks/useTimeAgo';
 import { CALENDAR_PRESETS } from '@/utils/calendarPresets';
-import { legacyCalendarProjectionAllowed } from '@/lib/durableDm/calendarLegacyProjection';
 
 export default function CalendarPage() {
   const params = useParams();
@@ -30,9 +29,6 @@ export default function CalendarPage() {
   // Auto-push calendar changes to Redis for player sync
   const { lastPushed, error: syncError } = useDmCalendarSync(code, dmId);
   const lastPushedAgo = useTimeAgo(lastPushed);
-  const legacyProjection =
-    typeof localStorage === 'undefined' ||
-    legacyCalendarProjectionAllowed(localStorage, code);
 
   const [selectedPreset, setSelectedPreset] = useState<string>(
     CALENDAR_PRESETS[0].id
@@ -75,22 +71,20 @@ export default function CalendarPage() {
               campaignCode={code}
               onReset={() => void handleReset()}
             />
-            {legacyProjection && (
-              <div className="mt-4">
-                {syncError ? (
-                  <p role="alert" className="type-small text-blood-text">
-                    Couldn&apos;t sync the calendar to players. The next change
-                    will try again.
-                  </p>
-                ) : lastPushedAgo ? (
-                  <p className="type-small text-muted">
-                    Synced to players {lastPushedAgo}
-                  </p>
-                ) : (
-                  <p className="type-small text-muted">Syncing…</p>
-                )}
-              </div>
-            )}
+            <div className="mt-4">
+              {syncError ? (
+                <p role="alert" className="type-small text-blood-text">
+                  Couldn&apos;t sync the calendar to players. The next change
+                  will try again.
+                </p>
+              ) : lastPushedAgo ? (
+                <p className="type-small text-muted">
+                  Synced to players {lastPushedAgo}
+                </p>
+              ) : (
+                <p className="type-small text-muted">Syncing…</p>
+              )}
+            </div>
           </>
         ) : (
           <Section heading="Choose a calendar" contentClassName="space-y-4">

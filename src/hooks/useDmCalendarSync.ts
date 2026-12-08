@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useCalendarStore } from '@/store/calendarStore';
 import type { SharedCalendar } from '@/types/sharedState';
-import { legacyCalendarProjectionAllowed } from '@/lib/durableDm/calendarLegacyProjection';
 
 const DEBOUNCE_MS = 2000;
 
@@ -32,14 +31,6 @@ export function useDmCalendarSync(
       startTime: number;
       weather?: SharedCalendar['weather'];
     }) => {
-      if (
-        typeof localStorage !== 'undefined' &&
-        !legacyCalendarProjectionAllowed(localStorage, campaignCode)
-      ) {
-        pendingCalendarRef.current = null;
-        setError(null);
-        return;
-      }
       const data: SharedCalendar = {
         config: calendar.config,
         currentTime: calendar.currentTime,
@@ -81,12 +72,6 @@ export function useDmCalendarSync(
   );
 
   useEffect(() => {
-    if (
-      typeof localStorage !== 'undefined' &&
-      !legacyCalendarProjectionAllowed(localStorage, campaignCode)
-    ) {
-      return;
-    }
     const debouncedPush = (calendar: {
       config: SharedCalendar['config'];
       currentTime: number;

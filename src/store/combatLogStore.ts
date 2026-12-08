@@ -2,19 +2,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
-import { combatLogArchiveUsesIndexedDbAuthority } from '@/lib/durableDm/combatLogArchiveLegacyAuthority';
-import {
-  canonicalJson,
-  combatLogArchivePayloadFrom,
-  COMBAT_LOG_ARCHIVE_MAX_ITEMS,
-  COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES,
-  COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES,
-  COMBAT_LOG_ARCHIVE_PERSIST_VERSION,
-} from '@/lib/durableDm/combatLogArchiveFamily';
+import { COMBAT_LOG_ARCHIVE_PERSIST_VERSION } from '@/lib/durableDm/combatLogArchiveFamily';
 import { COMBAT_LOG_STORAGE_KEY } from '@/utils/constants';
 import {
   CombatLogAdmissionError,
-  CombatLogAdmissionReason,
   CombatLogEvent,
   CombatLogFilters,
   CombatLogState,
@@ -33,7 +24,7 @@ export {
   COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES,
 } from '@/lib/durableDm/combatLogArchiveFamily';
 
-/** Cap on locally retained *unrouted* archives. Routed ones are never pruned. */
+/** Cap on locally retained archives. */
 const MAX_ARCHIVES_STORED = 10;
 
 function generateEventId(): string {
@@ -44,107 +35,6 @@ function generateEventId(): string {
 
 function generateArchiveId(): string {
   return crypto.randomUUID();
-}
-
-/**
- * Canonical UTF-8 byte length of one archive record. Never `length`.
- *
- * `campaignCode` is stripped first: the manifest, IndexedDB and Postgres all
- * store and measure the campaignCode-less *payload*, so measuring the store's
- * `CombatLogState` here would count ~24 bytes per record that the durable side
- * never sees, and admit at a bound the cloud then applies differently. Sharing
- * `combatLogArchivePayloadFrom` and `canonicalJson` with the family module
- * makes both sides measure the same bytes of the same object.
- */
-function archiveRecordBytes(archive: CombatLogState): number {
-  return new TextEncoder().encode(
-    canonicalJson(combatLogArchivePayloadFrom(archive))
-  ).byteLength;
-}
-
-/**
- * Resolves `isRoutedCampaign` at most once per distinct campaign code. Each
- * miss is a `localStorage.getItem` plus a `JSON.parse`, and a prune pass can
- * walk up to `COMBAT_LOG_ARCHIVE_MAX_ITEMS` archives that mostly share a
- * handful of campaigns. Scoped to a single pass so authority flips are picked
- * up on the next one.
- */
-function createRoutedResolver(): (campaignCode?: string) => boolean {
-  const resolved = new Map<string, boolean>();
-  return campaignCode => {
-    if (!campaignCode) return false;
-    const cached = resolved.get(campaignCode);
-    if (cached !== undefined) return cached;
-    const routed = isRoutedCampaign(campaignCode);
-    resolved.set(campaignCode, routed);
-    return routed;
-  };
-}
-
-/**
- * An archive is *routed* when its campaign has handed authority to the durable
- * DM store. Only routed archives are gated, and only routed archives are exempt
- * from local pruning. Reads nothing while the client flag is off.
- */
-function isRoutedCampaign(campaignCode: string | undefined): boolean {
-  if (!campaignCode) return false;
-  if (typeof localStorage === 'undefined') return false;
-  return combatLogArchiveUsesIndexedDbAuthority(localStorage, campaignCode);
-}
-
-interface AdmissionCandidate {
-  archiveId: string;
-  campaignCode?: string;
-  /** The would-be post-edit record. Gates never inspect the committed one. */
-  nextArchive: CombatLogState;
-  /** True when the edit adds a document the campaign does not already hold. */
-  isNewDocument: boolean;
-}
-
-/**
- * Prospective admission control (ruling 5). Evaluates the value the caller is
- * about to commit and returns the first violated bound, or null to admit. The
- * caller must leave `encounters` untouched on rejection.
- */
-function admissionRejection(
-  encounters: Record<string, CombatLogState>,
-  tombstones: Record<string, CombatLogTombstone>,
-  candidate: AdmissionCandidate
-): CombatLogAdmissionReason | null {
-  const campaignCode = candidate.campaignCode;
-  if (!isRoutedCampaign(campaignCode)) return null;
-
-  const nextBytes = archiveRecordBytes(candidate.nextArchive);
-  if (nextBytes > COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES) return 'record-bytes';
-
-  const siblings = Object.entries(encounters).filter(
-    ([archiveId, archive]) =>
-      archive.campaignCode === campaignCode && archiveId !== candidate.archiveId
-  );
-
-  if (candidate.isNewDocument) {
-    // Tombstones still occupy a document slot until the server reaps them.
-    const tombstoneCount = Object.values(tombstones).filter(
-      tombstone => tombstone.beforeImage.campaignCode === campaignCode
-    ).length;
-    if (siblings.length + tombstoneCount + 1 > COMBAT_LOG_ARCHIVE_MAX_ITEMS)
-      return 'item-count';
-  }
-
-  const totalBytes = siblings.reduce(
-    (sum, [, archive]) => sum + archiveRecordBytes(archive),
-    nextBytes
-  );
-  if (totalBytes > COMBAT_LOG_ARCHIVE_MAX_TOTAL_BYTES) return 'total-bytes';
-
-  return null;
-}
-
-function admissionError(
-  archiveId: string,
-  reason: CombatLogAdmissionReason
-): CombatLogAdmissionError {
-  return { archiveId, reason, at: new Date().toISOString() };
 }
 
 export interface ArchiveWithId extends CombatLogState {
@@ -339,7 +229,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       lastAdmissionError: null,
 
       startArchive: (encounterId, campaignCode) => {
-        const { encounters, combatLogTombstones } = get();
         const archiveId = generateArchiveId();
         const archive: CombatLogState = {
           encounterId,
@@ -347,18 +236,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
           events: [],
           startedAt: new Date().toISOString(),
         };
-
-        const reason = admissionRejection(encounters, combatLogTombstones, {
-          archiveId,
-          campaignCode,
-          nextArchive: archive,
-          isNewDocument: true,
-        });
-        if (reason) {
-          // Refuse without touching `encounters` — the object identity is kept.
-          set({ lastAdmissionError: admissionError(archiveId, reason) });
-          return null;
-        }
 
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: archive },
@@ -370,28 +247,13 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       },
 
       endArchive: archiveId => {
-        const { encounters, combatLogTombstones } = get();
-        const archive = encounters[archiveId];
+        const archive = get().encounters[archiveId];
         if (!archive) return;
 
-        // Stamping `endedAt` grows the record, and the record may already sit
-        // exactly on a bound — the gates admit up to and including the cap. An
-        // ungated close would leave a routed record the Postgres bound rejects
-        // and no local edit can shrink back.
         const nextArchive: CombatLogState = {
           ...archive,
           endedAt: new Date().toISOString(),
         };
-        const reason = admissionRejection(encounters, combatLogTombstones, {
-          archiveId,
-          campaignCode: archive.campaignCode,
-          nextArchive,
-          isNewDocument: false,
-        });
-        if (reason) {
-          set({ lastAdmissionError: admissionError(archiveId, reason) });
-          return;
-        }
 
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: nextArchive },
@@ -404,8 +266,7 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       },
 
       logEvent: (archiveId, eventData) => {
-        const { encounters, combatLogTombstones } = get();
-        const archive = encounters[archiveId];
+        const archive = get().encounters[archiveId];
         // Ruling 7: no implicit creation. An unknown archive is a silent no-op.
         if (!archive) return;
 
@@ -418,17 +279,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
           ...archive,
           events: [...archive.events, event],
         };
-
-        const reason = admissionRejection(encounters, combatLogTombstones, {
-          archiveId,
-          campaignCode: archive.campaignCode,
-          nextArchive,
-          isNewDocument: false,
-        });
-        if (reason) {
-          set({ lastAdmissionError: admissionError(archiveId, reason) });
-          return;
-        }
 
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: nextArchive },
@@ -475,18 +325,10 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       pruneOldArchives: () => {
         set(state => {
           const entries = Object.entries(state.encounters);
-          // Ruling 2: a routed archive is the cloud's to retire, never ours.
-          const isRouted = createRoutedResolver();
-          const routed: typeof entries = [];
-          const unrouted: typeof entries = [];
-          for (const entry of entries) {
-            if (isRouted(entry[1].campaignCode)) routed.push(entry);
-            else unrouted.push(entry);
-          }
-          if (unrouted.length <= MAX_ARCHIVES_STORED) return state;
+          if (entries.length <= MAX_ARCHIVES_STORED) return state;
 
           // Sort by startedAt, keep the newest
-          const kept = unrouted
+          const kept = entries
             .sort(
               ([, a], [, b]) =>
                 new Date(b.startedAt).getTime() -
@@ -494,7 +336,7 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
             )
             .slice(0, MAX_ARCHIVES_STORED);
           // Tombstones are deliberately untouched — pruning is not a deletion.
-          return { encounters: Object.fromEntries([...routed, ...kept]) };
+          return { encounters: Object.fromEntries(kept) };
         });
       },
 

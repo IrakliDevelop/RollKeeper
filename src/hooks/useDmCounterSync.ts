@@ -1,7 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useDmStore } from '@/store/dmStore';
 import type { SharedCustomCounter } from '@/types/sharedState';
-import { legacyCampaignSettingsProjectionAllowed } from '@/lib/durableDm/campaignSettingsLegacyProjection';
 
 const DEBOUNCE_MS = 500;
 
@@ -13,8 +12,6 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
 
   const pushCounters = useCallback(
     async (label: string, counters: Record<string, number>) => {
-      if (!legacyCampaignSettingsProjectionAllowed(localStorage, campaignCode))
-        return true;
       const data: SharedCustomCounter = {
         label,
         counters,
@@ -37,8 +34,6 @@ export function useDmCounterSync(campaignCode: string, dmId: string) {
   );
 
   useEffect(() => {
-    if (!legacyCampaignSettingsProjectionAllowed(localStorage, campaignCode))
-      return;
     const label = campaign?.customCounterLabel;
     const counters = campaign?.playerCounters;
 
