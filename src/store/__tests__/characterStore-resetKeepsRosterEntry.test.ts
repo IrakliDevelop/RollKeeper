@@ -39,7 +39,9 @@ function useSheetHarness(characterId: string) {
 
 function mountSheet(characterId: string) {
   const view = renderHook(() => useSheetHarness(characterId));
-  act(() => vi.advanceTimersByTime(50));
+  act(() => {
+    vi.advanceTimersByTime(50);
+  });
   expect(view.result.current.isInitialLoad).toBe(false);
   return view;
 }
