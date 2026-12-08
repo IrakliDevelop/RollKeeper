@@ -15,8 +15,7 @@
  * (characterActionClassification.ts):
  *   CANONICAL      applyDmXpAward, consumeInventoryCost, useWeapon
  *   EXTERNAL_APPLY importCharacter
- *   QUERY          exportCharacter, isMulticlassed, getClassDisplayString,
- *                  isConcentratingOn
+ *   QUERY          exportCharacter, isMulticlassed, getClassDisplayString
  *
  * Follower mode reuses the existing mechanism (see
  * characterStore-appliedTransfers.test.ts and characterStore-conditions.test.ts):
@@ -297,7 +296,6 @@ describe('QUERY actions return the same value in both roles', () => {
       s => s.getClassDisplayString(),
       'Fighter 3 / Wizard 2 (Level 5)',
     ],
-    ['isConcentratingOn', s => s.isConcentratingOn('Bless'), true],
   ];
 
   for (const [name, call, expected] of cases) {

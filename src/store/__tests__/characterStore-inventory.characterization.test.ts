@@ -99,35 +99,3 @@ describe('reorderInventoryItems', () => {
     expect(char().armorItems).toBe(armorItems);
   });
 });
-
-describe('updateAttunementSlots', () => {
-  it('sets the max and keeps the used count', () => {
-    resetStore({ attunementSlots: { max: 3, used: 2 } });
-    store().updateAttunementSlots(5);
-    expect(char().attunementSlots).toEqual({ max: 5, used: 2 });
-    expect(store().hasUnsavedChanges).toBe(true);
-    expect(store().saveStatus).toBe('saving');
-    expect(char().revision).toBe(4);
-  });
-
-  it('accepts a max below the used count without clamping either value', () => {
-    // Characterization: lowering the max below the slots in use leaves the
-    // character over-attuned; nothing is clamped.
-    resetStore({ attunementSlots: { max: 3, used: 3 } });
-    store().updateAttunementSlots(1);
-    expect(char().attunementSlots).toEqual({ max: 1, used: 3 });
-  });
-
-  it('accepts 0 and negative values as-is', () => {
-    store().updateAttunementSlots(0);
-    expect(char().attunementSlots.max).toBe(0);
-    store().updateAttunementSlots(-2);
-    expect(char().attunementSlots.max).toBe(-2);
-  });
-
-  it('does not touch attunement on magic items', () => {
-    const magicItems = char().magicItems;
-    store().updateAttunementSlots(4);
-    expect(char().magicItems).toBe(magicItems);
-  });
-});

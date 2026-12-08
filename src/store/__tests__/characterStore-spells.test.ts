@@ -6,7 +6,6 @@ import {
   makeWizard,
   makeWarlock,
 } from '@/utils/__tests__/test-utils';
-import type { ProcessedSpell } from '@/types/spells';
 import type { Spell } from '@/types/character';
 
 function resetStore(overrides = {}) {
@@ -43,80 +42,10 @@ const BASE_SPELL_SLOTS = {
   9: { max: 0, used: 0 },
 };
 
-function makeTestSpell(
-  overrides: Partial<ProcessedSpell> = {}
-): ProcessedSpell {
-  return {
-    id: 'custom-fireball',
-    name: 'Fireball',
-    level: 3,
-    school: 'E',
-    schoolName: 'Evocation',
-    source: 'PHB',
-    isRitual: false,
-    concentration: false,
-    castingTime: '1 action',
-    range: '150 feet',
-    components: {
-      verbal: true,
-      somatic: true,
-      material: true,
-      materialComponent: 'a tiny ball of bat guano',
-    },
-    duration: 'Instantaneous',
-    description:
-      'A bright streak flashes from your pointing finger to a point you choose.',
-    classes: ['wizard', 'sorcerer'],
-    tags: ['damage', 'fire'],
-    isCantrip: false,
-    isSrd: true,
-    ...overrides,
-  };
-}
-
 // ─── Spell Slots ──────────────────────────────────────────────────────────────
 
 describe('characterStore — spell slots', () => {
   beforeEach(() => resetStore({ spellSlots: BASE_SPELL_SLOTS }));
-
-  describe('updateSpellSlot', () => {
-    it('sets used count for a given level', () => {
-      useCharacterStore.getState().updateSpellSlot(1, 3);
-      expect(useCharacterStore.getState().character.spellSlots[1].used).toBe(3);
-    });
-
-    it('does not affect other slot levels', () => {
-      useCharacterStore.getState().updateSpellSlot(1, 3);
-      expect(useCharacterStore.getState().character.spellSlots[2].used).toBe(1);
-      expect(useCharacterStore.getState().character.spellSlots[3].used).toBe(0);
-    });
-
-    it('clamps used to max (cannot exceed max)', () => {
-      useCharacterStore.getState().updateSpellSlot(1, 10);
-      expect(useCharacterStore.getState().character.spellSlots[1].used).toBe(4);
-    });
-
-    it('clamps used to 0 (cannot go below 0)', () => {
-      useCharacterStore.getState().updateSpellSlot(1, -5);
-      expect(useCharacterStore.getState().character.spellSlots[1].used).toBe(0);
-    });
-
-    it('marks unsaved changes', () => {
-      useCharacterStore.getState().updateSpellSlot(1, 3);
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-      expect(useCharacterStore.getState().saveStatus).toBe('saving');
-    });
-
-    it('works for higher slot levels', () => {
-      useCharacterStore.getState().updateSpellSlot(2, 2);
-      expect(useCharacterStore.getState().character.spellSlots[2].used).toBe(2);
-    });
-
-    it('setting used to 0 clears the slot', () => {
-      useCharacterStore.getState().updateSpellSlot(1, 0);
-      expect(useCharacterStore.getState().character.spellSlots[1].used).toBe(0);
-    });
-  });
 
   describe('resetSpellSlots', () => {
     it('resets all used counts to 0', () => {
@@ -152,46 +81,9 @@ describe('characterStore — pact magic slots', () => {
     })
   );
 
-  describe('updatePactMagicSlot', () => {
-    it('sets used count for pact magic', () => {
-      useCharacterStore.getState().updatePactMagicSlot(1);
-      expect(useCharacterStore.getState().character.pactMagic?.slots.used).toBe(
-        1
-      );
-    });
-
-    it('clamps used to max', () => {
-      useCharacterStore.getState().updatePactMagicSlot(10);
-      expect(useCharacterStore.getState().character.pactMagic?.slots.used).toBe(
-        2
-      );
-    });
-
-    it('clamps used to 0', () => {
-      useCharacterStore.getState().updatePactMagicSlot(-1);
-      expect(useCharacterStore.getState().character.pactMagic?.slots.used).toBe(
-        0
-      );
-    });
-
-    it('marks unsaved changes', () => {
-      useCharacterStore.getState().updatePactMagicSlot(1);
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-
-    it('does nothing when pactMagic is not set', () => {
-      // Use a wizard (no pact magic)
-      resetStore();
-      const before = useCharacterStore.getState().hasUnsavedChanges;
-      useCharacterStore.getState().updatePactMagicSlot(1);
-      expect(useCharacterStore.getState().character.pactMagic).toBeUndefined();
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(before);
-    });
-  });
-
   describe('resetPactMagicSlots', () => {
     it('resets pact magic used to 0', () => {
-      useCharacterStore.getState().updatePactMagicSlot(2);
+      useCharacterStore.getState().spendPactMagicSlot(2);
       useCharacterStore.getState().resetPactMagicSlots();
       expect(useCharacterStore.getState().character.pactMagic?.slots.used).toBe(
         0
@@ -516,36 +408,6 @@ describe('characterStore — spellbook management', () => {
     });
   });
 
-  describe('addCustomSpell', () => {
-    it('adds a custom spell to the spellbook', () => {
-      const spell = makeTestSpell();
-      useCharacterStore.getState().addCustomSpell(spell);
-      expect(
-        useCharacterStore.getState().character.spellbook.customSpells
-      ).toHaveLength(1);
-      expect(
-        useCharacterStore.getState().character.spellbook.customSpells[0].id
-      ).toBe('custom-fireball');
-    });
-
-    it('accumulates multiple custom spells', () => {
-      useCharacterStore
-        .getState()
-        .addCustomSpell(makeTestSpell({ id: 'spell-a', name: 'Spell A' }));
-      useCharacterStore
-        .getState()
-        .addCustomSpell(makeTestSpell({ id: 'spell-b', name: 'Spell B' }));
-      expect(
-        useCharacterStore.getState().character.spellbook.customSpells
-      ).toHaveLength(2);
-    });
-
-    it('marks unsaved changes', () => {
-      useCharacterStore.getState().addCustomSpell(makeTestSpell());
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
   describe('reorderSpells', () => {
     beforeEach(() => {
       // Seed the character.spells array
@@ -571,83 +433,6 @@ describe('characterStore — spellbook management', () => {
 
     it('marks unsaved changes', () => {
       useCharacterStore.getState().reorderSpells(0, 1);
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
-  describe('reorderPreparedSpells', () => {
-    beforeEach(() => {
-      useCharacterStore.setState(state => ({
-        character: {
-          ...state.character,
-          spellbook: {
-            ...state.character.spellbook,
-            preparedSpells: ['sp-a', 'sp-b', 'sp-c'],
-          },
-        },
-      }));
-    });
-
-    it('reorders prepared spells', () => {
-      useCharacterStore.getState().reorderPreparedSpells(0, 2);
-      const prepared =
-        useCharacterStore.getState().character.spellbook.preparedSpells;
-      expect(prepared[0]).toBe('sp-b');
-      expect(prepared[1]).toBe('sp-c');
-      expect(prepared[2]).toBe('sp-a');
-    });
-
-    it('marks unsaved changes', () => {
-      useCharacterStore.getState().reorderPreparedSpells(0, 1);
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
-  describe('updateSpellbookSettings', () => {
-    it('updates showOnlyClassSpells setting', () => {
-      useCharacterStore
-        .getState()
-        .updateSpellbookSettings({ showOnlyClassSpells: false });
-      expect(
-        useCharacterStore.getState().character.spellbook.spellbookSettings
-          .showOnlyClassSpells
-      ).toBe(false);
-    });
-
-    it('updates showOnlyKnownSpells setting', () => {
-      useCharacterStore
-        .getState()
-        .updateSpellbookSettings({ showOnlyKnownSpells: true });
-      expect(
-        useCharacterStore.getState().character.spellbook.spellbookSettings
-          .showOnlyKnownSpells
-      ).toBe(true);
-    });
-
-    it('updates spellbookName setting', () => {
-      useCharacterStore
-        .getState()
-        .updateSpellbookSettings({ spellbookName: 'Tome of Secrets' });
-      expect(
-        useCharacterStore.getState().character.spellbook.spellbookSettings
-          .spellbookName
-      ).toBe('Tome of Secrets');
-    });
-
-    it('merges settings — preserves unrelated settings', () => {
-      useCharacterStore
-        .getState()
-        .updateSpellbookSettings({ showOnlyKnownSpells: true });
-      expect(
-        useCharacterStore.getState().character.spellbook.spellbookSettings
-          .showOnlyClassSpells
-      ).toBe(true);
-    });
-
-    it('marks unsaved changes', () => {
-      useCharacterStore
-        .getState()
-        .updateSpellbookSettings({ showOnlyKnownSpells: true });
       expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
     });
   });

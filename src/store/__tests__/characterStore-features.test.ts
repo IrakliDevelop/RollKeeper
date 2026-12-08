@@ -47,12 +47,16 @@ const longRestFeature = {
   displayOrder: 1,
 };
 
+/** Added through addExtendedFeature, which mirrors it into trackableTraits. */
 const baseTrait = {
   name: 'Breath Weapon',
   description: 'Exhale destructive energy',
+  sourceType: 'other' as const,
   maxUses: 1,
   usedUses: 0,
   restType: 'short' as const,
+  isPassive: false,
+  displayOrder: 0,
 };
 
 describe('characterStore — extended features', () => {
@@ -263,29 +267,8 @@ describe('characterStore — extended features', () => {
 describe('characterStore — trackable traits', () => {
   beforeEach(() => resetStore());
 
-  it('addTrackableTrait adds entry to trackableTraits', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    const { character } = useCharacterStore.getState();
-    expect(character.trackableTraits).toHaveLength(1);
-    expect(character.trackableTraits[0].name).toBe('Breath Weapon');
-    expect(character.trackableTraits[0].id).toBeTruthy();
-  });
-
-  it('addTrackableTrait also mirrors into extendedFeatures', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    const { character } = useCharacterStore.getState();
-    expect(character.extendedFeatures).toHaveLength(1);
-    expect(character.extendedFeatures[0].name).toBe('Breath Weapon');
-    expect(character.extendedFeatures[0].sourceType).toBe('other');
-  });
-
-  it('addTrackableTrait sets hasUnsavedChanges', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-  });
-
   it('updateTrackableTrait updates the trait by id', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
+    useCharacterStore.getState().addExtendedFeature(baseTrait);
     const id = useCharacterStore.getState().character.trackableTraits[0].id;
     useCharacterStore
       .getState()
@@ -296,33 +279,15 @@ describe('characterStore — trackable traits', () => {
   });
 
   it('updateTrackableTrait also syncs to extendedFeatures', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
+    useCharacterStore.getState().addExtendedFeature(baseTrait);
     const id = useCharacterStore.getState().character.trackableTraits[0].id;
     useCharacterStore.getState().updateTrackableTrait(id, { maxUses: 3 });
     const { character } = useCharacterStore.getState();
     expect(character.extendedFeatures[0].maxUses).toBe(3);
   });
 
-  it('deleteTrackableTrait removes from trackableTraits', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    const id = useCharacterStore.getState().character.trackableTraits[0].id;
-    useCharacterStore.getState().deleteTrackableTrait(id);
-    expect(useCharacterStore.getState().character.trackableTraits).toHaveLength(
-      0
-    );
-  });
-
-  it('deleteTrackableTrait also removes from extendedFeatures', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    const id = useCharacterStore.getState().character.trackableTraits[0].id;
-    useCharacterStore.getState().deleteTrackableTrait(id);
-    expect(
-      useCharacterStore.getState().character.extendedFeatures
-    ).toHaveLength(0);
-  });
-
   it('useTrackableTrait increments usedUses', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
+    useCharacterStore.getState().addExtendedFeature(baseTrait);
     const id = useCharacterStore.getState().character.trackableTraits[0].id;
     useCharacterStore.getState().useTrackableTrait(id);
     expect(
@@ -331,7 +296,7 @@ describe('characterStore — trackable traits', () => {
   });
 
   it('useTrackableTrait does not exceed maxUses', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
+    useCharacterStore.getState().addExtendedFeature(baseTrait);
     const id = useCharacterStore.getState().character.trackableTraits[0].id;
     useCharacterStore.getState().useTrackableTrait(id);
     useCharacterStore.getState().useTrackableTrait(id);
@@ -341,46 +306,12 @@ describe('characterStore — trackable traits', () => {
   });
 
   it('useTrackableTrait also syncs to extendedFeatures', () => {
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
+    useCharacterStore.getState().addExtendedFeature(baseTrait);
     const id = useCharacterStore.getState().character.trackableTraits[0].id;
     useCharacterStore.getState().useTrackableTrait(id);
     expect(
       useCharacterStore.getState().character.extendedFeatures[0].usedUses
     ).toBe(1);
-  });
-
-  it('resetTrackableTraits("short") resets short-rest traits', () => {
-    const longTrait = {
-      ...baseTrait,
-      name: 'Long Rest Trait',
-      restType: 'long' as const,
-    };
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    useCharacterStore.getState().addTrackableTrait(longTrait);
-    const traits = useCharacterStore.getState().character.trackableTraits;
-    const shortId = traits[0].id;
-    const longId = traits[1].id;
-    useCharacterStore.getState().useTrackableTrait(shortId);
-    useCharacterStore.getState().useTrackableTrait(longId);
-    useCharacterStore.getState().resetTrackableTraits('short');
-    const updated = useCharacterStore.getState().character.trackableTraits;
-    expect(updated.find(t => t.id === shortId)!.usedUses).toBe(0);
-    expect(updated.find(t => t.id === longId)!.usedUses).toBe(1);
-  });
-
-  it('resetTrackableTraits("long") resets all traits', () => {
-    const longTrait = {
-      ...baseTrait,
-      name: 'Long Rest Trait',
-      restType: 'long' as const,
-    };
-    useCharacterStore.getState().addTrackableTrait(baseTrait);
-    useCharacterStore.getState().addTrackableTrait(longTrait);
-    const traits = useCharacterStore.getState().character.trackableTraits;
-    traits.forEach(t => useCharacterStore.getState().useTrackableTrait(t.id));
-    useCharacterStore.getState().resetTrackableTraits('long');
-    const updated = useCharacterStore.getState().character.trackableTraits;
-    updated.forEach(t => expect(t.usedUses).toBe(0));
   });
 });
 

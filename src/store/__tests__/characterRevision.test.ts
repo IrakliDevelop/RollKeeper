@@ -25,7 +25,7 @@ describe('characterStore — revision bumping', () => {
 
   it('does not bump revision on non-character state changes', () => {
     useCharacterStore.setState({ hasUnsavedChanges: true });
-    useCharacterStore.getState().markUnsaved();
+    useCharacterStore.getState().setSaveStatus('saving');
     expect(useCharacterStore.getState().character.revision).toBe(3);
   });
 

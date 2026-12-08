@@ -37,7 +37,6 @@ import {
   SheetFavoriteKind,
 } from '@/types/character';
 import type { DmXpAward } from '@/types/sharedState';
-import { ProcessedSpell } from '@/types/spells';
 import {
   DEFAULT_CHARACTER_STATE,
   STORAGE_KEY,
@@ -538,12 +537,10 @@ interface CharacterStore {
 
   // Armor Class management
   updateTempArmorClass: (tempAC: number) => void;
-  toggleTempAC: () => void;
   toggleShield: () => void;
   /** Idempotent target-state forms — forwarded-intent safe. */
   setShieldEquipped: (equipped: boolean) => void;
   setTempACActive: (active: boolean) => void;
-  resetTempArmorClass: () => void;
   updateShieldBonus: (bonus: number) => void;
 
   // HP management actions
@@ -562,8 +559,6 @@ interface CharacterStore {
   // Class and spell management
   updateClass: (classInfo: ClassInfo) => void;
   updateLevel: (level: number) => void;
-  updateSpellSlot: (level: keyof SpellSlots, used: number) => void;
-  updatePactMagicSlot: (used: number) => void;
   /** Delta forms — REQUIRED for forwarded intents (spec delta rule):
    * concurrent casts from two tabs must both land. */
   spendSpellSlot: (level: keyof SpellSlots, amount?: number) => void;
@@ -598,7 +593,6 @@ interface CharacterStore {
     castAt?: number
   ) => void;
   stopConcentration: () => void;
-  isConcentratingOn: (spellName: string) => boolean;
 
   // Conditions and diseases management
   addCondition: (
@@ -628,7 +622,6 @@ interface CharacterStore {
   ) => void;
   removeDisease: (diseaseId: string) => void;
   setExhaustionVariant: (variant: ExhaustionVariant) => void;
-  clearAllConditions: () => void;
   clearNonBuffConditions: () => void;
   clearAllDiseases: () => void;
 
@@ -659,13 +652,8 @@ interface CharacterStore {
   reorderNotes: (sourceIndex: number, destinationIndex: number) => void;
 
   // Trackable trait management
-  addTrackableTrait: (
-    trait: Omit<TrackableTrait, 'id' | 'createdAt' | 'updatedAt'>
-  ) => void;
   updateTrackableTrait: (id: string, updates: Partial<TrackableTrait>) => void;
-  deleteTrackableTrait: (id: string) => void;
   useTrackableTrait: (id: string) => void;
-  resetTrackableTraits: (restType: 'short' | 'long') => void;
 
   // Extended feature management
   addExtendedFeature: (
@@ -718,10 +706,6 @@ interface CharacterStore {
       'id' | 'createdAt' | 'updatedAt'
     >
   ) => void;
-  updateSense: (
-    id: string,
-    updates: Partial<import('@/types/character').CharacterSense>
-  ) => void;
   removeSense: (id: string) => void;
 
   // Temporary buffs management
@@ -769,15 +753,9 @@ interface CharacterStore {
   updateMagicItem: (id: string, updates: Partial<MagicItem>) => void;
   deleteMagicItem: (id: string) => void;
   attuneMagicItem: (id: string, attuned: boolean) => void;
-  updateAttunementSlots: (max: number) => void;
   reorderMagicItems: (sourceId: string, destinationId: string) => void;
   expendMagicItemCharge: (itemId: string, chargeId: string) => void;
   restoreMagicItemCharge: (itemId: string, chargeId: string) => void;
-  setMagicItemChargeUsed: (
-    itemId: string,
-    chargeId: string,
-    usedCount: number
-  ) => void;
   expendChargePoolAbility: (itemId: string, abilityId: string) => void;
   restoreChargePool: (itemId: string, amount: number) => void;
   setChargePoolUsed: (itemId: string, usedCount: number) => void;
@@ -827,26 +805,11 @@ interface CharacterStore {
   toggleSpellFavorite: (spellId: string) => void;
   prepareSpell: (spellId: string) => void;
   unprepareSpell: (spellId: string) => void;
-  updateSpellbookSettings: (
-    settings: Partial<
-      typeof DEFAULT_CHARACTER_STATE.spellbook.spellbookSettings
-    >
-  ) => void;
-  addCustomSpell: (spell: ProcessedSpell) => void; // We'll type this properly later
-  removeCustomSpell: (spellId: string) => void;
-  reorderPreparedSpells: (
-    sourceIndex: number,
-    destinationIndex: number
-  ) => void;
   reorderSpells: (sourceIndex: number, destinationIndex: number) => void;
 
   // Summon management
   addSummon: (summon: import('@/types/summon').Summon) => void;
   removeSummon: (summonId: string) => void;
-  updateSummonEntity: (
-    summonId: string,
-    updates: Partial<import('@/types/encounter').EncounterEntity>
-  ) => void;
   damageSummon: (summonId: string, amount: number) => void;
   healSummon: (summonId: string, amount: number) => void;
   addSummonTempHp: (summonId: string, amount: number) => void;
@@ -855,8 +818,6 @@ interface CharacterStore {
     condition: import('@/types/encounter').EncounterCondition
   ) => void;
   removeSummonCondition: (summonId: string, conditionId: string) => void;
-  removeConcentrationSummons: () => void;
-  dismissFamiliar: () => void;
 
   // Saved creature templates
   addSavedCreature: (creature: import('@/types/summon').SavedCreature) => void;
@@ -876,7 +837,6 @@ interface CharacterStore {
   // Auto-save control
   setSaveStatus: (status: SaveStatus) => void;
   markSaved: () => void;
-  markUnsaved: () => void;
 }
 
 // Utility function to generate unique IDs
@@ -1530,17 +1490,6 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
         },
 
-        toggleTempAC: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              isTempACActive: !state.character.isTempACActive,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
         toggleShield: () => {
           set(state => ({
             character: {
@@ -1571,18 +1520,6 @@ export const useCharacterStore = create<CharacterStore>()(
               saveStatus: 'saving' as const,
             };
           }),
-
-        resetTempArmorClass: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              tempArmorClass: 0,
-              isTempACActive: false,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
 
         updateShieldBonus: bonus => {
           set(state => ({
@@ -1913,50 +1850,6 @@ export const useCharacterStore = create<CharacterStore>()(
                 experience: newXP,
                 spellSlots: preservedSpellSlots,
                 pactMagic,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
-        },
-
-        updateSpellSlot: (level, used) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellSlots: {
-                ...state.character.spellSlots,
-                [level]: {
-                  ...state.character.spellSlots[level],
-                  used: Math.max(
-                    0,
-                    Math.min(used, state.character.spellSlots[level].max)
-                  ),
-                },
-              },
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        updatePactMagicSlot: used => {
-          set(state => {
-            if (!state.character.pactMagic) return state;
-
-            return {
-              character: {
-                ...state.character,
-                pactMagic: {
-                  ...state.character.pactMagic,
-                  slots: {
-                    ...state.character.pactMagic.slots,
-                    used: Math.max(
-                      0,
-                      Math.min(used, state.character.pactMagic.slots.max)
-                    ),
-                  },
-                },
               },
               hasUnsavedChanges: true,
               saveStatus: 'saving',
@@ -2507,14 +2400,6 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
         },
 
-        isConcentratingOn: spellName => {
-          const state = get();
-          return (
-            state.character.concentration.isConcentrating &&
-            state.character.concentration.spellName === spellName
-          );
-        },
-
         // Conditions and diseases management
         addCondition: (
           conditionName,
@@ -2687,27 +2572,6 @@ export const useCharacterStore = create<CharacterStore>()(
             hasUnsavedChanges: true,
             saveStatus: 'saving',
           }));
-        },
-
-        clearAllConditions: () => {
-          set(state => {
-            if (
-              state.character.conditionsAndDiseases.activeConditions.length ===
-              0
-            )
-              return {};
-            return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeConditions: [],
-                },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
         },
 
         clearNonBuffConditions: () => {
@@ -2974,41 +2838,6 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         // Trackable trait management
-        addTrackableTrait: trait => {
-          set(state => {
-            const newTrait: TrackableTrait = {
-              ...trait,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            // Also add as extended feature
-            const newExtendedFeature: ExtendedFeature = {
-              ...newTrait,
-              sourceType: 'other' as const,
-              sourceDetail: newTrait.source || undefined,
-              displayOrder: (state.character.extendedFeatures || []).length,
-              isPassive: newTrait.maxUses === 0,
-            };
-
-            return {
-              character: {
-                ...state.character,
-                trackableTraits: [
-                  ...(state.character.trackableTraits || []),
-                  newTrait,
-                ],
-                extendedFeatures: [
-                  ...(state.character.extendedFeatures || []),
-                  newExtendedFeature,
-                ],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
-        },
 
         updateTrackableTrait: (id, updates) => {
           set(state => {
@@ -3053,22 +2882,6 @@ export const useCharacterStore = create<CharacterStore>()(
           });
         },
 
-        deleteTrackableTrait: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              trackableTraits: (state.character.trackableTraits || []).filter(
-                trait => trait.id !== id
-              ),
-              extendedFeatures: (state.character.extendedFeatures || []).filter(
-                feature => feature.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
         useTrackableTrait: id => {
           set(state => {
             const updatedTraits = (state.character.trackableTraits || []).map(
@@ -3096,44 +2909,6 @@ export const useCharacterStore = create<CharacterStore>()(
                       feature.usedUses + 1,
                       calculateTraitMaxUses(feature, state.character.level)
                     ),
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
-            );
-
-            return {
-              character: {
-                ...state.character,
-                trackableTraits: updatedTraits,
-                extendedFeatures: updatedExtendedFeatures,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
-        },
-
-        resetTrackableTraits: restType => {
-          set(state => {
-            const updatedTraits = (state.character.trackableTraits || []).map(
-              trait =>
-                trait.restType === restType || restType === 'long'
-                  ? {
-                      ...trait,
-                      usedUses: 0,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : trait
-            );
-
-            // Also update corresponding extended features
-            const updatedExtendedFeatures = (
-              state.character.extendedFeatures || []
-            ).map(feature =>
-              feature.restType === restType || restType === 'long'
-                ? {
-                    ...feature,
-                    usedUses: 0,
                     updatedAt: new Date().toISOString(),
                   }
                 : feature
@@ -3653,23 +3428,6 @@ export const useCharacterStore = create<CharacterStore>()(
               saveStatus: 'saving' as const,
             };
           });
-        },
-        updateSense: (
-          id: string,
-          updates: Partial<import('@/types/character').CharacterSense>
-        ) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              senses: (state.character.senses || []).map(s =>
-                s.id === id
-                  ? { ...s, ...updates, updatedAt: new Date().toISOString() }
-                  : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
-          }));
         },
         removeSense: (id: string) => {
           set(state => ({
@@ -4550,20 +4308,6 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
         },
 
-        updateAttunementSlots: max => {
-          set(state => ({
-            character: {
-              ...state.character,
-              attunementSlots: {
-                ...state.character.attunementSlots,
-                max,
-              },
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
         reorderMagicItems: (sourceId: string, destinationId: string) => {
           set(state => {
             const updatedMagicItems = reorderEquipmentById(
@@ -4641,49 +4385,6 @@ export const useCharacterStore = create<CharacterStore>()(
                 return {
                   ...charge,
                   usedCharges: currentUsed - 1,
-                };
-              });
-
-              return {
-                ...item,
-                charges: updatedCharges,
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              character: {
-                ...state.character,
-                magicItems: updatedMagicItems,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
-        },
-
-        setMagicItemChargeUsed: (itemId, chargeId, usedCount) => {
-          set(state => {
-            const updatedMagicItems = state.character.magicItems.map(item => {
-              if (item.id !== itemId || !item.charges) return item;
-
-              const updatedCharges = item.charges.map(charge => {
-                if (charge.id !== chargeId) return charge;
-
-                const maxCharges = calculateMagicItemChargeMax(
-                  charge,
-                  state.character.level
-                );
-
-                // Clamp between 0 and max
-                const clampedUsed = Math.max(
-                  0,
-                  Math.min(usedCount, maxCharges)
-                );
-
-                return {
-                  ...charge,
-                  usedCharges: clampedUsed,
                 };
               });
 
@@ -5180,81 +4881,6 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
         },
 
-        updateSpellbookSettings: settings => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellbook: {
-                ...state.character.spellbook,
-                spellbookSettings: {
-                  ...state.character.spellbook.spellbookSettings,
-                  ...settings,
-                },
-              },
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        addCustomSpell: (spell: ProcessedSpell) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellbook: {
-                ...state.character.spellbook,
-                customSpells: [
-                  ...(state.character.spellbook.customSpells || []),
-                  spell,
-                ],
-              },
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        removeCustomSpell: spellId => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellbook: {
-                ...state.character.spellbook,
-                customSpells: (
-                  state.character.spellbook.customSpells || []
-                ).filter(s => s.id !== spellId),
-              },
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        reorderPreparedSpells: (
-          sourceIndex: number,
-          destinationIndex: number
-        ) => {
-          set(state => {
-            const preparedSpells = [
-              ...state.character.spellbook.preparedSpells,
-            ];
-            const [removed] = preparedSpells.splice(sourceIndex, 1);
-            preparedSpells.splice(destinationIndex, 0, removed);
-
-            return {
-              character: {
-                ...state.character,
-                spellbook: {
-                  ...state.character.spellbook,
-                  preparedSpells,
-                },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
-          });
-        },
-
         reorderSpells: (sourceIndex: number, destinationIndex: number) => {
           set(state => {
             const spells = [...state.character.spells];
@@ -5307,21 +4933,6 @@ export const useCharacterStore = create<CharacterStore>()(
               ...state.character,
               summons: (state.character.summons || []).filter(
                 s => s.id !== summonId
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        updateSummonEntity: (summonId, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s =>
-                s.id === summonId
-                  ? { ...s, entity: { ...s.entity, ...updates } }
-                  : s
               ),
             },
             hasUnsavedChanges: true,
@@ -5446,32 +5057,6 @@ export const useCharacterStore = create<CharacterStore>()(
                       },
                     }
                   : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        removeConcentrationSummons: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).filter(
-                s => !s.requiresConcentration
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
-        },
-
-        dismissFamiliar: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).filter(
-                s => s.type !== 'familiar'
               ),
             },
             hasUnsavedChanges: true,
@@ -5622,13 +5207,6 @@ export const useCharacterStore = create<CharacterStore>()(
             saveStatus: 'saved',
             lastSaved: new Date(),
             hasUnsavedChanges: false,
-          });
-        },
-
-        markUnsaved: () => {
-          set({
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           });
         },
 
