@@ -58,7 +58,6 @@ import {
   calculateTraitMaxUses,
   calculateWeaponChargeMax,
   calculateMagicItemChargeMax,
-  shouldLevelUp,
 } from '@/utils/calculations';
 import { migrateToMulticlass, calculateHitDicePools } from '@/utils/multiclass';
 import {
@@ -79,6 +78,10 @@ import { isApplyingExternal, withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { CHARACTER_ACTION_CLASSIFICATION } from '@/store/characterActionClassification';
+import {
+  canPayInventoryCost,
+  planDmXpAward,
+} from '@/store/characterActionResults';
 import { withIntentContext } from '@/store/characterIntentContext';
 import {
   CharacterIntentBus,
@@ -971,6 +974,43 @@ function withCanonicalMutation(
   };
 }
 
+interface FollowerResult<R> {
+  result: R;
+  /** False when the leader would change nothing: no intent is sent. */
+  forward: boolean;
+}
+type FollowerResults = {
+  [K in keyof CharacterStore]?: CharacterStore[K] extends (
+    ...args: infer A
+  ) => infer R
+    ? (character: CharacterState, ...args: A) => FollowerResult<R>
+    : never;
+};
+
+// A follower can't wait for the leader, so the CANONICAL actions whose
+// return value callers read compute it from the follower's own state, with
+// the same pure checks the leader's action runs. Every other CANONICAL
+// action returns void.
+const FOLLOWER_RESULTS: FollowerResults = {
+  consumeInventoryCost: (character, cost) => {
+    const paid = canPayInventoryCost(character, cost);
+    return { result: paid, forward: paid && !!cost };
+  },
+  useWeapon: (character, weaponId) => {
+    const weapon = character.weapons.find(w => w.id === weaponId);
+    if (!weapon) return { result: false, forward: false };
+    const paid = canPayInventoryCost(character, weapon.inventoryCost);
+    return { result: paid, forward: paid && !!weapon.inventoryCost };
+  },
+  applyDmXpAward: (character, award) => {
+    const { status, becamePending } = planDmXpAward(character, award);
+    return {
+      result: { status, becamePending },
+      forward: status === 'applied',
+    };
+  },
+};
+
 // Follower tabs forward CANONICAL actions to the leader as intents instead
 // of executing them. Leader (and the no-Web-Locks fallback, where every tab
 // reports leader) executes directly — solo-tab behavior is unchanged.
@@ -993,8 +1033,18 @@ function withIntentForwarding(
         if (characterWriterLock.isLeader(characterId)) {
           return (original as (...a: unknown[]) => unknown)(...args);
         }
-        characterIntentBus.send(characterId, name, args);
-        return undefined;
+        const followerResult = FOLLOWER_RESULTS[
+          name as keyof FollowerResults
+        ] as
+          | ((c: CharacterState, ...a: unknown[]) => FollowerResult<unknown>)
+          | undefined;
+        if (!followerResult) {
+          characterIntentBus.send(characterId, name, args);
+          return undefined;
+        }
+        const { result, forward } = followerResult(get().character, ...args);
+        if (forward) characterIntentBus.send(characterId, name, args);
+        return result;
       };
     }
     return wrapped as unknown as CharacterStore;
@@ -2728,24 +2778,15 @@ export const useCharacterStore = create<CharacterStore>()(
 
         applyDmXpAward: award => {
           const { character } = get();
-          const applied = character.appliedDmXpAwardIds ?? [];
-          if (applied.includes(award.id)) {
+          const plan = planDmXpAward(character, award);
+          if (plan.status === 'duplicate') {
             return { status: 'duplicate' as const, becamePending: false };
           }
-          const currentLevel = character.totalLevel || character.level || 1;
-          const pendingBefore = shouldLevelUp(
-            character.experience,
-            currentLevel
-          );
-          const newXP =
-            award.mode === 'add'
-              ? Math.max(0, character.experience + award.amount)
-              : Math.max(0, award.amount);
-          const pendingAfter = shouldLevelUp(newXP, currentLevel);
+          const applied = character.appliedDmXpAwardIds ?? [];
           set(state => ({
             character: {
               ...state.character,
-              experience: newXP,
+              experience: plan.newXP,
               appliedDmXpAwardIds: [...applied, award.id].slice(-150),
             },
             hasUnsavedChanges: true,
@@ -2753,7 +2794,7 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
           return {
             status: 'applied' as const,
-            becamePending: !pendingBefore && pendingAfter,
+            becamePending: plan.becamePending,
           };
         },
 
@@ -4879,12 +4920,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         consumeInventoryCost: cost => {
           if (!cost) return true;
-          if (!Number.isInteger(cost.quantity) || cost.quantity < 1)
-            return false;
-          const item = get().character.inventoryItems.find(
-            candidate => candidate.id === cost.inventoryItemId
-          );
-          if (!item || item.quantity < cost.quantity) return false;
+          if (!canPayInventoryCost(get().character, cost)) return false;
           set(state => ({
             character: {
               ...state.character,

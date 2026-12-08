@@ -4,12 +4,12 @@
  * tab for the same call.
  *
  * In a follower tab, withIntentForwarding replaces each CANONICAL action with
- * a wrapper that forwards an intent to the leader and returns undefined. A
- * caller that reads the return value therefore sees `undefined` where the
- * leader tab sees a boolean or a result object. That is a known defect to be
- * fixed later as a deliberate behaviour change; until then it is pinned here.
- * Every `// Characterization:` comment marks a follower return that differs
- * from the leader return.
+ * a wrapper that forwards an intent to the leader instead of running it. The
+ * returning actions below compute their return value from the follower's own
+ * state (FOLLOWER_RESULTS in characterStore.ts) and forward an intent only
+ * when the leader would change something, so the follower returns what the
+ * leader returns for the same state. Every other CANONICAL action returns
+ * undefined in both roles.
  *
  * Returning actions in the CharacterStore interface and their class
  * (characterActionClassification.ts):
@@ -120,23 +120,21 @@ afterEach(() => {
 describe('CANONICAL: consumeInventoryCost', () => {
   const cost = { inventoryItemId: 'arrows', quantity: 2 };
 
-  it('with enough stock: leader returns true, follower returns undefined', () => {
+  it('with enough stock: both return true, follower forwards the spend', () => {
     const leader = callAs('leader', s => s.consumeInventoryCost(cost));
     expect(leader.returned).toBe(true);
     expect(leader.after.inventoryItems[0].quantity).toBe(3);
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.consumeInventoryCost(cost));
-    // Characterization: follower returns undefined, not true. Callers that
-    // test `!consumeInventoryCost(...)` read this as "not enough stock".
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toBe(true);
     expect(follower.characterChanged).toBe(false);
     expect(follower.sent).toEqual([
       [CHARACTER_ID, 'consumeInventoryCost', [cost]],
     ]);
   });
 
-  it('with too little stock: leader returns false, follower returns undefined', () => {
+  it('with too little stock: both return false, follower sends nothing', () => {
     const tooMany = { inventoryItemId: 'arrows', quantity: 9 };
     const leader = callAs('leader', s => s.consumeInventoryCost(tooMany));
     expect(leader.returned).toBe(false);
@@ -144,62 +142,52 @@ describe('CANONICAL: consumeInventoryCost', () => {
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.consumeInventoryCost(tooMany));
-    // Characterization: follower returns undefined, not false, and still
-    // forwards an intent the leader will reject.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toBe(false);
     expect(follower.characterChanged).toBe(false);
-    expect(follower.sent).toEqual([
-      [CHARACTER_ID, 'consumeInventoryCost', [tooMany]],
-    ]);
+    expect(follower.sent).toEqual([]);
   });
 
-  it('with no cost: leader returns true, follower returns undefined and forwards a no-op', () => {
+  it('with no cost: both return true, follower sends nothing', () => {
     const leader = callAs('leader', s => s.consumeInventoryCost(undefined));
     expect(leader.returned).toBe(true);
     expect(leader.characterChanged).toBe(false);
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.consumeInventoryCost(undefined));
-    // Characterization: follower returns undefined, not true, for a call
-    // that costs nothing; the intent it forwards does nothing on the leader.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toBe(true);
     expect(follower.characterChanged).toBe(false);
-    expect(follower.sent).toEqual([
-      [CHARACTER_ID, 'consumeInventoryCost', [undefined]],
-    ]);
+    expect(follower.sent).toEqual([]);
   });
 });
 
 describe('CANONICAL: useWeapon', () => {
-  it('weapon with ammunition: leader returns true, follower returns undefined', () => {
+  it('weapon with ammunition: both return true, follower forwards the use', () => {
     const leader = callAs('leader', s => s.useWeapon('longbow'));
     expect(leader.returned).toBe(true);
     expect(leader.after.inventoryItems[0].quantity).toBe(4);
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.useWeapon('longbow'));
-    // Characterization: follower returns undefined, not true.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toBe(true);
     expect(follower.characterChanged).toBe(false);
     expect(follower.sent).toEqual([[CHARACTER_ID, 'useWeapon', ['longbow']]]);
   });
 
-  it('unknown weapon: leader returns false, follower returns undefined', () => {
+  it('unknown weapon: both return false, follower sends nothing', () => {
     const leader = callAs('leader', s => s.useWeapon('missing'));
     expect(leader.returned).toBe(false);
     expect(leader.characterChanged).toBe(false);
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.useWeapon('missing'));
-    // Characterization: follower returns undefined, not false.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toBe(false);
     expect(follower.characterChanged).toBe(false);
-    expect(follower.sent).toEqual([[CHARACTER_ID, 'useWeapon', ['missing']]]);
+    expect(follower.sent).toEqual([]);
   });
 });
 
 describe('CANONICAL: applyDmXpAward', () => {
-  it('new award: leader returns the applied result, follower returns undefined', () => {
+  it('new award: both return the applied result, follower forwards the award', () => {
     const leader = callAs('leader', s => s.applyDmXpAward(XP_AWARD));
     expect(leader.returned).toEqual({ status: 'applied', becamePending: true });
     expect(leader.after.experience).toBe(14000);
@@ -207,16 +195,14 @@ describe('CANONICAL: applyDmXpAward', () => {
     expect(leader.sent).toEqual([]);
 
     const follower = callAs('follower', s => s.applyDmXpAward(XP_AWARD));
-    // Characterization: follower returns undefined, not a result object;
-    // reading `.status` on it throws.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toEqual(leader.returned);
     expect(follower.characterChanged).toBe(false);
     expect(follower.sent).toEqual([
       [CHARACTER_ID, 'applyDmXpAward', [XP_AWARD]],
     ]);
   });
 
-  it('duplicate award: leader returns duplicate, follower returns undefined', () => {
+  it('duplicate award: both return duplicate, follower sends nothing', () => {
     const alreadyApplied = baseCharacter({ appliedDmXpAwardIds: ['award-1'] });
     const leader = callAs(
       'leader',
@@ -235,12 +221,9 @@ describe('CANONICAL: applyDmXpAward', () => {
       s => s.applyDmXpAward(XP_AWARD),
       alreadyApplied
     );
-    // Characterization: follower returns undefined, not the duplicate result.
-    expect(follower.returned).toBeUndefined();
+    expect(follower.returned).toEqual(leader.returned);
     expect(follower.characterChanged).toBe(false);
-    expect(follower.sent).toEqual([
-      [CHARACTER_ID, 'applyDmXpAward', [XP_AWARD]],
-    ]);
+    expect(follower.sent).toEqual([]);
   });
 });
 
