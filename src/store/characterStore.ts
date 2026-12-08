@@ -1908,24 +1908,16 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // XP management
         addExperience: xpToAdd => {
-          set(state => ({
-            character: {
-              ...state.character,
-              experience: Math.max(0, state.character.experience + xpToAdd),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            experience: Math.max(0, character.experience + xpToAdd),
           }));
         },
 
         setExperience: newXP => {
-          set(state => ({
-            character: {
-              ...state.character,
-              experience: Math.max(0, newXP),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            experience: Math.max(0, newXP),
           }));
         },
 
@@ -1936,14 +1928,10 @@ export const useCharacterStore = create<CharacterStore>()(
             return { status: 'duplicate' as const, becamePending: false };
           }
           const applied = character.appliedDmXpAwardIds ?? [];
-          set(state => ({
-            character: {
-              ...state.character,
-              experience: plan.newXP,
-              appliedDmXpAwardIds: [...applied, award.id].slice(-150),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(current => ({
+            ...current,
+            experience: plan.newXP,
+            appliedDmXpAwardIds: [...applied, award.id].slice(-150),
           }));
           return {
             status: 'applied' as const,
@@ -1953,7 +1941,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Rich text content management
         addFeature: feature => {
-          set(state => {
+          mutate(character => {
             const newFeature: RichTextContent = {
               ...feature,
               id: generateId(),
@@ -1962,50 +1950,36 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                features: [...state.character.features, newFeature],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              features: [...character.features, newFeature],
             };
           });
         },
 
         updateFeature: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              features: state.character.features.map(feature =>
-                feature.id === id
-                  ? {
-                      ...feature,
-                      ...updates,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : feature
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            features: character.features.map(feature =>
+              feature.id === id
+                ? {
+                    ...feature,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : feature
+            ),
           }));
         },
 
         deleteFeature: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              features: state.character.features.filter(
-                feature => feature.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            features: character.features.filter(feature => feature.id !== id),
           }));
         },
 
         addTrait: trait => {
-          set(state => {
+          mutate(character => {
             const newTrait: RichTextContent = {
               ...trait,
               id: generateId(),
@@ -2014,98 +1988,74 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                traits: [...state.character.traits, newTrait],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              traits: [...character.traits, newTrait],
             };
           });
         },
 
         updateTrait: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              traits: state.character.traits.map(trait =>
-                trait.id === id
-                  ? {
-                      ...trait,
-                      ...updates,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : trait
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            traits: character.traits.map(trait =>
+              trait.id === id
+                ? {
+                    ...trait,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : trait
+            ),
           }));
         },
 
         deleteTrait: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              traits: state.character.traits.filter(trait => trait.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            traits: character.traits.filter(trait => trait.id !== id),
           }));
         },
 
         addNote: (
           note: Omit<RichTextContent, 'id' | 'createdAt' | 'updatedAt'>
         ) => {
-          set(state => {
+          mutate(character => {
             const newNote: RichTextContent = {
               ...note,
               id: generateId(),
-              order: state.character.notes.length, // Set order to the end
+              order: character.notes.length, // Set order to the end
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
             };
 
             return {
-              character: {
-                ...state.character,
-                notes: [...state.character.notes, newNote],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              notes: [...character.notes, newNote],
             };
           });
         },
 
         updateNote: (id: string, updates: Partial<RichTextContent>) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              notes: state.character.notes.map(note =>
-                note.id === id
-                  ? { ...note, ...updates, updatedAt: new Date().toISOString() }
-                  : note
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            notes: character.notes.map(note =>
+              note.id === id
+                ? { ...note, ...updates, updatedAt: new Date().toISOString() }
+                : note
+            ),
           }));
         },
 
         deleteNote: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              notes: state.character.notes.filter(note => note.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            notes: character.notes.filter(note => note.id !== id),
           }));
         },
 
         reorderNotes: (sourceIndex: number, destinationIndex: number) => {
-          set(state => {
-            const notes = [...state.character.notes];
+          mutate(character => {
+            const notes = [...character.notes];
             const [removed] = notes.splice(sourceIndex, 1);
             notes.splice(destinationIndex, 0, removed);
 
@@ -2117,12 +2067,8 @@ export const useCharacterStore = create<CharacterStore>()(
             }));
 
             return {
-              character: {
-                ...state.character,
-                notes: updatedNotes,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              notes: updatedNotes,
             };
           });
         },
@@ -2130,8 +2076,8 @@ export const useCharacterStore = create<CharacterStore>()(
         // Trackable trait management
 
         updateTrackableTrait: (id, updates) => {
-          set(state => {
-            const updatedTraits = (state.character.trackableTraits || []).map(
+          mutate(character => {
+            const updatedTraits = (character.trackableTraits || []).map(
               trait =>
                 trait.id === id
                   ? {
@@ -2144,7 +2090,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
             // Also update corresponding extended feature
             const updatedExtendedFeatures = (
-              state.character.extendedFeatures || []
+              character.extendedFeatures || []
             ).map(feature =>
               feature.id === id
                 ? {
@@ -2161,27 +2107,23 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                trackableTraits: updatedTraits,
-                extendedFeatures: updatedExtendedFeatures,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: updatedTraits,
+              extendedFeatures: updatedExtendedFeatures,
             };
           });
         },
 
         useTrackableTrait: id => {
-          set(state => {
-            const updatedTraits = (state.character.trackableTraits || []).map(
+          mutate(character => {
+            const updatedTraits = (character.trackableTraits || []).map(
               trait =>
                 trait.id === id
                   ? {
                       ...trait,
                       usedUses: Math.min(
                         trait.usedUses + 1,
-                        calculateTraitMaxUses(trait, state.character.level)
+                        calculateTraitMaxUses(trait, character.level)
                       ),
                       updatedAt: new Date().toISOString(),
                     }
@@ -2190,14 +2132,14 @@ export const useCharacterStore = create<CharacterStore>()(
 
             // Also update corresponding extended feature
             const updatedExtendedFeatures = (
-              state.character.extendedFeatures || []
+              character.extendedFeatures || []
             ).map(feature =>
               feature.id === id
                 ? {
                     ...feature,
                     usedUses: Math.min(
                       feature.usedUses + 1,
-                      calculateTraitMaxUses(feature, state.character.level)
+                      calculateTraitMaxUses(feature, character.level)
                     ),
                     updatedAt: new Date().toISOString(),
                   }
@@ -2205,13 +2147,9 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                trackableTraits: updatedTraits,
-                extendedFeatures: updatedExtendedFeatures,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: updatedTraits,
+              extendedFeatures: updatedExtendedFeatures,
             };
           });
         },
