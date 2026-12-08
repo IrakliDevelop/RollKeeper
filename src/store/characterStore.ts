@@ -1605,8 +1605,8 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Hit dice management
         useHitDie: (dieType, count = 1) => {
-          set(state => {
-            const hitDicePools = { ...state.character.hitDicePools };
+          mutate(character => {
+            const hitDicePools = { ...character.hitDicePools };
 
             if (hitDicePools[dieType]) {
               const pool = hitDicePools[dieType];
@@ -1621,19 +1621,15 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...state.character,
-                hitDicePools,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              hitDicePools,
             };
           });
         },
 
         restoreHitDice: (dieType, count = 1) => {
-          set(state => {
-            const hitDicePools = { ...state.character.hitDicePools };
+          mutate(character => {
+            const hitDicePools = { ...character.hitDicePools };
 
             if (hitDicePools[dieType]) {
               const pool = hitDicePools[dieType];
@@ -1648,19 +1644,15 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...state.character,
-                hitDicePools,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              hitDicePools,
             };
           });
         },
 
         resetAllHitDice: () => {
-          set(state => {
-            const hitDicePools = { ...state.character.hitDicePools };
+          mutate(character => {
+            const hitDicePools = { ...character.hitDicePools };
 
             // Reset all hit dice pools to 0 used
             Object.keys(hitDicePools).forEach(dieType => {
@@ -1671,19 +1663,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                hitDicePools,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              hitDicePools,
             };
           });
         },
 
         resetHalfHitDice: () => {
-          set(state => {
-            const hitDicePools = { ...state.character.hitDicePools };
+          mutate(character => {
+            const hitDicePools = { ...character.hitDicePools };
 
             // Restore half of used hit dice (rounded down)
             Object.keys(hitDicePools).forEach(dieType => {
@@ -1697,52 +1685,40 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                hitDicePools,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              hitDicePools,
             };
           });
         },
 
         // Concentration management
         startConcentration: (spellName, spellId, castAt) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              concentration: {
-                isConcentrating: true,
-                spellName,
-                spellId,
-                castAt,
-                startedAt: new Date().toISOString(),
-              },
+          mutate(character => ({
+            ...character,
+            concentration: {
+              isConcentrating: true,
+              spellName,
+              spellId,
+              castAt,
+              startedAt: new Date().toISOString(),
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         stopConcentration: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              concentration: {
-                isConcentrating: false,
-                spellName: undefined,
-                spellId: undefined,
-                castAt: undefined,
-                startedAt: undefined,
-              },
-              // Auto-dismiss concentration summons
-              summons: (state.character.summons || []).filter(
-                s => !s.requiresConcentration
-              ),
+          mutate(character => ({
+            ...character,
+            concentration: {
+              isConcentrating: false,
+              spellName: undefined,
+              spellId: undefined,
+              castAt: undefined,
+              startedAt: undefined,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+            // Auto-dismiss concentration summons
+            summons: (character.summons || []).filter(
+              s => !s.requiresConcentration
+            ),
           }));
         },
 
@@ -1756,7 +1732,7 @@ export const useCharacterStore = create<CharacterStore>()(
           icon,
           kind
         ) => {
-          set(state => {
+          mutate(character => {
             const newCondition: ActiveCondition = {
               id: `${conditionName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now()}`,
               name: conditionName,
@@ -1771,69 +1747,56 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeConditions: [
-                    ...state.character.conditionsAndDiseases.activeConditions,
-                    newCondition,
-                  ],
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeConditions: [
+                  ...character.conditionsAndDiseases.activeConditions,
+                  newCondition,
+                ],
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         updateCondition: (conditionId, updates) => {
-          set(state => {
+          mutate(character => {
             const updatedConditions =
-              state.character.conditionsAndDiseases.activeConditions.map(
-                condition =>
-                  condition.id === conditionId
-                    ? { ...condition, ...updates }
-                    : condition
+              character.conditionsAndDiseases.activeConditions.map(condition =>
+                condition.id === conditionId
+                  ? { ...condition, ...updates }
+                  : condition
               );
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeConditions: updatedConditions,
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeConditions: updatedConditions,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         removeCondition: conditionId => {
-          set(state => {
+          mutate(character => {
             const filteredConditions =
-              state.character.conditionsAndDiseases.activeConditions.filter(
+              character.conditionsAndDiseases.activeConditions.filter(
                 condition => condition.id !== conditionId
               );
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeConditions: filteredConditions,
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeConditions: filteredConditions,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         addDisease: (diseaseName, source, description, onsetTime, notes) => {
-          set(state => {
+          mutate(character => {
             const newDisease: ActiveDisease = {
               id: `${diseaseName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now()}`,
               name: diseaseName,
@@ -1845,78 +1808,59 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeDiseases: [
-                    ...state.character.conditionsAndDiseases.activeDiseases,
-                    newDisease,
-                  ],
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeDiseases: [
+                  ...character.conditionsAndDiseases.activeDiseases,
+                  newDisease,
+                ],
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         updateDisease: (diseaseId, updates) => {
-          set(state => {
+          mutate(character => {
             const updatedDiseases =
-              state.character.conditionsAndDiseases.activeDiseases.map(
-                disease =>
-                  disease.id === diseaseId
-                    ? { ...disease, ...updates }
-                    : disease
+              character.conditionsAndDiseases.activeDiseases.map(disease =>
+                disease.id === diseaseId ? { ...disease, ...updates } : disease
               );
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeDiseases: updatedDiseases,
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeDiseases: updatedDiseases,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         removeDisease: diseaseId => {
-          set(state => {
+          mutate(character => {
             const filteredDiseases =
-              state.character.conditionsAndDiseases.activeDiseases.filter(
+              character.conditionsAndDiseases.activeDiseases.filter(
                 disease => disease.id !== diseaseId
               );
 
             return {
-              character: {
-                ...state.character,
-                conditionsAndDiseases: {
-                  ...state.character.conditionsAndDiseases,
-                  activeDiseases: filteredDiseases,
-                },
+              ...character,
+              conditionsAndDiseases: {
+                ...character.conditionsAndDiseases,
+                activeDiseases: filteredDiseases,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         setExhaustionVariant: variant => {
-          set(state => ({
-            character: {
-              ...state.character,
-              conditionsAndDiseases: {
-                ...state.character.conditionsAndDiseases,
-                exhaustionVariant: variant,
-              },
+          mutate(character => ({
+            ...character,
+            conditionsAndDiseases: {
+              ...character.conditionsAndDiseases,
+              exhaustionVariant: variant,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
