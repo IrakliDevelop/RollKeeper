@@ -75,11 +75,11 @@ import { characterWriterLock } from '@/lib/characterWriterLock';
 import {
   advanceWatermark,
   FOLLOWER_RESULTS,
-  withCanonicalMutation,
   type CharacterStoreCreator,
   type FollowerResult,
   type FollowerResults,
 } from '@/store/character/middleware';
+import { withCanonicalMutate } from '@/store/character/mutate';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -535,7 +535,7 @@ function withIntentForwarding(
 export const useCharacterStore = create<CharacterStore>()(
   persist(
     withIntentForwarding(
-      withCanonicalMutation((set, get) => ({
+      withCanonicalMutate((set, get, mutate) => ({
         // Initial state
         character: {
           ...DEFAULT_CHARACTER_STATE,
@@ -553,11 +553,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Character update actions
         updateCharacter: updates => {
-          set(state => ({
-            character: { ...state.character, ...updates },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          }));
+          mutate(character => ({ ...character, ...updates }));
         },
 
         loadCharacterState: characterState => {
@@ -607,14 +603,14 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         updateAbilityScore: (ability, value) => {
-          set(state => {
+          mutate(character => {
             const newAbilities = {
-              ...state.character.abilities,
+              ...character.abilities,
               [ability]: Math.max(1, Math.min(30, value)),
             };
 
             // Auto-update initiative if it's not overridden and dexterity changed
-            let initiative = state.character.initiative;
+            let initiative = character.initiative;
             if (ability === 'dexterity' && !initiative.isOverridden) {
               initiative = {
                 ...initiative,
@@ -623,99 +619,79 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...state.character,
-                abilities: newAbilities,
-                initiative,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              abilities: newAbilities,
+              initiative,
             };
           });
         },
 
         updateSkillProficiency: (skill, proficient) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              skills: {
-                ...state.character.skills,
-                [skill]: {
-                  ...state.character.skills[skill],
-                  proficient,
-                },
+          mutate(character => ({
+            ...character,
+            skills: {
+              ...character.skills,
+              [skill]: {
+                ...character.skills[skill],
+                proficient,
               },
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         updateSkillExpertise: (skill, expertise) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              skills: {
-                ...state.character.skills,
-                [skill]: {
-                  ...state.character.skills[skill],
-                  expertise,
-                },
+          mutate(character => ({
+            ...character,
+            skills: {
+              ...character.skills,
+              [skill]: {
+                ...character.skills[skill],
+                expertise,
               },
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         toggleSkillBonusAbility: (skill, ability) => {
-          set(state => {
-            const current = state.character.skills[skill].bonusAbilities || [];
+          mutate(character => {
+            const current = character.skills[skill].bonusAbilities || [];
             const exists = current.includes(ability);
             const bonusAbilities = exists
               ? current.filter(a => a !== ability)
               : [...current, ability];
             return {
-              character: {
-                ...state.character,
-                skills: {
-                  ...state.character.skills,
-                  [skill]: {
-                    ...state.character.skills[skill],
-                    bonusAbilities:
-                      bonusAbilities.length > 0 ? bonusAbilities : undefined,
-                  },
+              ...character,
+              skills: {
+                ...character.skills,
+                [skill]: {
+                  ...character.skills[skill],
+                  bonusAbilities:
+                    bonusAbilities.length > 0 ? bonusAbilities : undefined,
                 },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as SaveStatus,
             };
           });
         },
 
         updateSavingThrowProficiency: (ability, proficient) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              savingThrows: {
-                ...state.character.savingThrows,
-                [ability]: {
-                  ...state.character.savingThrows[ability],
-                  proficient,
-                },
+          mutate(character => ({
+            ...character,
+            savingThrows: {
+              ...character.savingThrows,
+              [ability]: {
+                ...character.savingThrows[ability],
+                proficient,
               },
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         setCurrentHitPoints: value => {
           if (!Number.isFinite(value)) return;
-          set(state => {
-            const hp = state.character.hitPoints;
+          mutate(character => {
+            const hp = character.hitPoints;
             const current = Math.max(0, Math.min(hp.max, value));
-            if (current === hp.current) return state;
+            if (current === hp.current) return character;
             const deathSaves =
               current < hp.current
                 ? getDeathSavesAfterDamage(
@@ -728,121 +704,89 @@ export const useCharacterStore = create<CharacterStore>()(
                   ? undefined
                   : hp.deathSaves;
             return {
-              character: {
-                ...state.character,
-                hitPoints: { ...hp, current, deathSaves },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              hitPoints: { ...hp, current, deathSaves },
             };
           });
         },
 
         updateHitPoints: updates => {
-          set(state => ({
-            character: {
-              ...state.character,
-              hitPoints: {
-                ...state.character.hitPoints,
-                ...updates,
-              },
+          mutate(character => ({
+            ...character,
+            hitPoints: {
+              ...character.hitPoints,
+              ...updates,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         updateInitiative: (value, isOverride) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              initiative: {
-                value,
-                isOverridden: isOverride,
-              },
+          mutate(character => ({
+            ...character,
+            initiative: {
+              value,
+              isOverridden: isOverride,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         resetInitiativeToDefault: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              initiative: {
-                value: calculateModifier(state.character.abilities.dexterity),
-                isOverridden: false,
-              },
+          mutate(character => ({
+            ...character,
+            initiative: {
+              value: calculateModifier(character.abilities.dexterity),
+              isOverridden: false,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         // Reaction management actions
         toggleReaction: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              reaction: {
-                hasUsedReaction: !state.character.reaction.hasUsedReaction,
-              },
+          mutate(character => ({
+            ...character,
+            reaction: {
+              hasUsedReaction: !character.reaction.hasUsedReaction,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         resetReaction: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              reaction: {
-                hasUsedReaction: false,
-              },
+          mutate(character => ({
+            ...character,
+            reaction: {
+              hasUsedReaction: false,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         // Class Features actions
         toggleJackOfAllTrades: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              jackOfAllTrades: !state.character.jackOfAllTrades,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            jackOfAllTrades: !character.jackOfAllTrades,
           }));
         },
 
         // Heroic inspiration management actions
         updateHeroicInspiration: updates => {
-          set(state => {
+          mutate(character => {
             const merged = {
-              ...state.character.heroicInspiration,
+              ...character.heroicInspiration,
               ...updates,
             };
-            const stackable = state.character.stackableInspiration ?? false;
+            const stackable = character.stackableInspiration ?? false;
             if (!stackable) {
               merged.count = Math.min(merged.count, 1);
             }
-            return {
-              character: { ...state.character, heroicInspiration: merged },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, heroicInspiration: merged };
           });
         },
 
         addHeroicInspiration: (amount = 1) => {
-          set(state => {
-            const current = state.character.heroicInspiration.count;
-            const stackable = state.character.stackableInspiration ?? false;
-            const userMax = state.character.heroicInspiration.maxCount;
+          mutate(character => {
+            const current = character.heroicInspiration.count;
+            const stackable = character.stackableInspiration ?? false;
+            const userMax = character.heroicInspiration.maxCount;
             // Classic rules cap at 1; stacking respects the optional user max.
             const hardMax = stackable ? userMax : 1;
             const target = current + amount;
@@ -850,136 +794,106 @@ export const useCharacterStore = create<CharacterStore>()(
               hardMax != null ? Math.min(target, hardMax) : target;
 
             return {
-              character: {
-                ...state.character,
-                heroicInspiration: {
-                  ...state.character.heroicInspiration,
-                  count: Math.max(0, newCount),
-                },
+              ...character,
+              heroicInspiration: {
+                ...character.heroicInspiration,
+                count: Math.max(0, newCount),
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         setStackableInspiration: enabled => {
-          set(state => {
-            const insp = state.character.heroicInspiration;
+          mutate(character => {
+            const insp = character.heroicInspiration;
             const count = enabled ? insp.count : Math.min(insp.count, 1);
             return {
-              character: {
-                ...state.character,
-                stackableInspiration: enabled,
-                heroicInspiration: { ...insp, count },
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              stackableInspiration: enabled,
+              heroicInspiration: { ...insp, count },
             };
           });
         },
 
         useHeroicInspiration: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              heroicInspiration: {
-                ...state.character.heroicInspiration,
-                count: Math.max(0, state.character.heroicInspiration.count - 1),
-              },
+          mutate(character => ({
+            ...character,
+            heroicInspiration: {
+              ...character.heroicInspiration,
+              count: Math.max(0, character.heroicInspiration.count - 1),
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         resetHeroicInspiration: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              heroicInspiration: {
-                ...state.character.heroicInspiration,
-                count: 0,
-              },
+          mutate(character => ({
+            ...character,
+            heroicInspiration: {
+              ...character.heroicInspiration,
+              count: 0,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         // Generic class resource management
         useClassResource: (id, amount = 1) => {
-          set(state => {
-            const active = getActiveClassResources(state.character).find(
+          mutate(character => {
+            const active = getActiveClassResources(character).find(
               r => r.definition.id === id
             );
-            if (!active) return state;
-            const current =
-              state.character.classResources?.[id]?.usesExpended ?? 0;
+            if (!active) return character;
+            const current = character.classResources?.[id]?.usesExpended ?? 0;
             const next = Math.min(active.maxUses, current + amount);
-            if (next === current) return state;
+            if (next === current) return character;
             return {
-              character: {
-                ...state.character,
-                classResources: {
-                  ...state.character.classResources,
-                  [id]: {
-                    ...state.character.classResources?.[id],
-                    usesExpended: next,
-                  },
+              ...character,
+              classResources: {
+                ...character.classResources,
+                [id]: {
+                  ...character.classResources?.[id],
+                  usesExpended: next,
                 },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         restoreClassResource: (id, amount = 1) => {
-          set(state => {
-            const current =
-              state.character.classResources?.[id]?.usesExpended ?? 0;
+          mutate(character => {
+            const current = character.classResources?.[id]?.usesExpended ?? 0;
             const next = Math.max(0, current - amount);
-            if (next === current) return state;
+            if (next === current) return character;
             return {
-              character: {
-                ...state.character,
-                classResources: {
-                  ...state.character.classResources,
-                  [id]: {
-                    ...state.character.classResources?.[id],
-                    usesExpended: next,
-                  },
+              ...character,
+              classResources: {
+                ...character.classResources,
+                [id]: {
+                  ...character.classResources?.[id],
+                  usesExpended: next,
                 },
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         resetClassResource: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              classResources: {
-                ...state.character.classResources,
-                [id]: {
-                  ...state.character.classResources?.[id],
-                  usesExpended: 0,
-                },
+          mutate(character => ({
+            ...character,
+            classResources: {
+              ...character.classResources,
+              [id]: {
+                ...character.classResources?.[id],
+                usesExpended: 0,
               },
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         backfillCantripScaling: entries => {
-          set(state => {
+          mutate(character => {
             const tableById = new Map(entries.map(e => [e.spellId, e.scaling]));
             let changed = false;
-            const spells = state.character.spells.map(spell => {
+            const spells = character.spells.map(spell => {
               const scaling = tableById.get(spell.id);
               if (
                 !scaling ||
@@ -991,66 +905,42 @@ export const useCharacterStore = create<CharacterStore>()(
               changed = true;
               return { ...spell, damageScaling: scaling };
             });
-            if (!changed) return state;
-            return {
-              character: { ...state.character, spells },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
-            };
+            if (!changed) return character;
+            return { ...character, spells };
           });
         },
 
         // Armor Class management
         updateTempArmorClass: tempAC => {
-          set(state => ({
-            character: {
-              ...state.character,
-              tempArmorClass: tempAC,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            tempArmorClass: tempAC,
           }));
         },
 
         toggleShield: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              isWearingShield: !state.character.isWearingShield,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            isWearingShield: !character.isWearingShield,
           }));
         },
 
         setShieldEquipped: equipped =>
-          set(state => {
-            if (state.character.isWearingShield === equipped) return state;
-            return {
-              character: { ...state.character, isWearingShield: equipped },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
-            };
+          mutate(character => {
+            if (character.isWearingShield === equipped) return character;
+            return { ...character, isWearingShield: equipped };
           }),
 
         setTempACActive: active =>
-          set(state => {
-            if (state.character.isTempACActive === active) return state;
-            return {
-              character: { ...state.character, isTempACActive: active },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
-            };
+          mutate(character => {
+            if (character.isTempACActive === active) return character;
+            return { ...character, isTempACActive: active };
           }),
 
         updateShieldBonus: bonus => {
-          set(state => ({
-            character: {
-              ...state.character,
-              shieldBonus: bonus,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            shieldBonus: bonus,
           }));
         },
 
