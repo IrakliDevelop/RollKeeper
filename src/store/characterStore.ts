@@ -3018,7 +3018,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Weapon management actions
         addWeapon: weapon => {
-          set(state => {
+          mutate(character => {
             const newWeapon: Weapon = {
               ...weapon,
               id: generateId(),
@@ -3027,90 +3027,68 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                weapons: [...state.character.weapons, newWeapon],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: [...character.weapons, newWeapon],
             };
           });
         },
 
         updateWeapon: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.map(weapon =>
-                weapon.id === id
-                  ? {
-                      ...weapon,
-                      ...updates,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : weapon
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.map(weapon =>
+              weapon.id === id
+                ? {
+                    ...weapon,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : weapon
+            ),
           }));
         },
 
         deleteWeapon: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.filter(
-                weapon => weapon.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.filter(weapon => weapon.id !== id),
           }));
         },
 
         equipWeapon: (id, equipped) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.map(weapon =>
-                weapon.id === id
-                  ? {
-                      ...weapon,
-                      isEquipped: equipped,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : weapon
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.map(weapon =>
+              weapon.id === id
+                ? {
+                    ...weapon,
+                    isEquipped: equipped,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : weapon
+            ),
           }));
         },
 
         reorderWeapons: (sourceId: string, destinationId: string) => {
-          set(state => {
+          mutate(character => {
             const updatedWeapons = reorderEquipmentById(
-              state.character.weapons,
+              character.weapons,
               sourceId,
               destinationId
             );
-            if (!updatedWeapons) return state;
+            if (!updatedWeapons) return character;
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         expendWeaponCharge: (weaponId, chargeId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3118,7 +3096,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
                 const maxCharges = calculateWeaponChargeMax(
                   charge,
-                  state.character.level
+                  character.level
                 );
                 const currentUsed = charge.usedCharges || 0;
 
@@ -3139,19 +3117,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         restoreWeaponCharge: (weaponId, chargeId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3176,19 +3150,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         setWeaponChargeUsed: (weaponId, chargeId, usedCount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3196,7 +3166,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
                 const maxCharges = calculateWeaponChargeMax(
                   charge,
-                  state.character.level
+                  character.level
                 );
 
                 // Clamp between 0 and max
@@ -3219,19 +3189,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         expendWeaponChargePoolAbility: (weaponId, abilityId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const ability = weapon.chargePool.abilities.find(
@@ -3252,17 +3218,13 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
         restoreWeaponChargePool: (weaponId, amount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const newUsed = Math.max(
@@ -3280,17 +3242,13 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
         setWeaponChargePoolUsed: (weaponId, usedCount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const clamped = Math.max(
@@ -3308,11 +3266,7 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
