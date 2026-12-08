@@ -3705,336 +3705,260 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Spellbook management
         addSpellToSpellbook: spellId => {
-          set(state => {
+          mutate(character => {
             const isAlreadyKnown =
-              state.character.spellbook.knownSpells.includes(spellId);
+              character.spellbook.knownSpells.includes(spellId);
             if (!isAlreadyKnown) {
               return {
-                character: {
-                  ...state.character,
-                  spellbook: {
-                    ...state.character.spellbook,
-                    knownSpells: [
-                      ...state.character.spellbook.knownSpells,
-                      spellId,
-                    ],
-                  },
+                ...character,
+                spellbook: {
+                  ...character.spellbook,
+                  knownSpells: [...character.spellbook.knownSpells, spellId],
                 },
-                hasUnsavedChanges: true,
-                saveStatus: 'saving',
               };
             }
-            return state;
+            return character;
           });
         },
 
         removeSpellFromSpellbook: spellId => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellbook: {
-                ...state.character.spellbook,
-                knownSpells: state.character.spellbook.knownSpells.filter(
-                  id => id !== spellId
-                ),
-                preparedSpells: state.character.spellbook.preparedSpells.filter(
-                  id => id !== spellId
-                ),
-                favoriteSpells: state.character.spellbook.favoriteSpells.filter(
-                  id => id !== spellId
-                ),
-              },
+          mutate(character => ({
+            ...character,
+            spellbook: {
+              ...character.spellbook,
+              knownSpells: character.spellbook.knownSpells.filter(
+                id => id !== spellId
+              ),
+              preparedSpells: character.spellbook.preparedSpells.filter(
+                id => id !== spellId
+              ),
+              favoriteSpells: character.spellbook.favoriteSpells.filter(
+                id => id !== spellId
+              ),
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         toggleSpellFavorite: spellId => {
-          set(state => {
+          mutate(character => {
             const isFavorite =
-              state.character.spellbook.favoriteSpells.includes(spellId);
+              character.spellbook.favoriteSpells.includes(spellId);
             return {
-              character: {
-                ...state.character,
-                spellbook: {
-                  ...state.character.spellbook,
-                  favoriteSpells: isFavorite
-                    ? state.character.spellbook.favoriteSpells.filter(
-                        id => id !== spellId
-                      )
-                    : [...state.character.spellbook.favoriteSpells, spellId],
-                },
+              ...character,
+              spellbook: {
+                ...character.spellbook,
+                favoriteSpells: isFavorite
+                  ? character.spellbook.favoriteSpells.filter(
+                      id => id !== spellId
+                    )
+                  : [...character.spellbook.favoriteSpells, spellId],
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         prepareSpell: spellId => {
-          set(state => {
+          mutate(character => {
             const isAlreadyPrepared =
-              state.character.spellbook.preparedSpells.includes(spellId);
+              character.spellbook.preparedSpells.includes(spellId);
             if (!isAlreadyPrepared) {
               return {
-                character: {
-                  ...state.character,
-                  spellbook: {
-                    ...state.character.spellbook,
-                    preparedSpells: [
-                      ...state.character.spellbook.preparedSpells,
-                      spellId,
-                    ],
-                  },
+                ...character,
+                spellbook: {
+                  ...character.spellbook,
+                  preparedSpells: [
+                    ...character.spellbook.preparedSpells,
+                    spellId,
+                  ],
                 },
-                hasUnsavedChanges: true,
-                saveStatus: 'saving',
               };
             }
-            return state;
+            return character;
           });
         },
 
         unprepareSpell: spellId => {
-          set(state => ({
-            character: {
-              ...state.character,
-              spellbook: {
-                ...state.character.spellbook,
-                preparedSpells: state.character.spellbook.preparedSpells.filter(
-                  id => id !== spellId
-                ),
-              },
+          mutate(character => ({
+            ...character,
+            spellbook: {
+              ...character.spellbook,
+              preparedSpells: character.spellbook.preparedSpells.filter(
+                id => id !== spellId
+              ),
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         reorderSpells: (sourceIndex: number, destinationIndex: number) => {
-          set(state => {
-            const spells = [...state.character.spells];
+          mutate(character => {
+            const spells = [...character.spells];
             const [removed] = spells.splice(sourceIndex, 1);
             spells.splice(destinationIndex, 0, removed);
 
             return {
-              character: {
-                ...state.character,
-                spells,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              spells,
             };
           });
         },
 
         // Summon management
         addSummon: summon => {
-          set(state => {
-            const summons = state.character.summons || [];
+          mutate(character => {
+            const summons = character.summons || [];
             // For familiars, replace existing one
             if (summon.type === 'familiar') {
               return {
-                character: {
-                  ...state.character,
-                  summons: [
-                    ...summons.filter(s => s.type !== 'familiar'),
-                    summon,
-                  ],
-                },
-                hasUnsavedChanges: true,
-                saveStatus: 'saving' as const,
+                ...character,
+                summons: [
+                  ...summons.filter(s => s.type !== 'familiar'),
+                  summon,
+                ],
               };
             }
             return {
-              character: {
-                ...state.character,
-                summons: [...summons, summon],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              summons: [...summons, summon],
             };
           });
         },
 
         removeSummon: summonId => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).filter(
-                s => s.id !== summonId
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).filter(s => s.id !== summonId),
           }));
         },
 
         damageSummon: (summonId, amount) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s => {
-                if (s.id !== summonId) return s;
-                let remaining = amount;
-                let newTemp = s.entity.tempHp;
-                let newCurrent = s.entity.currentHp;
-                // Temp HP absorbs first
-                if (newTemp > 0) {
-                  if (remaining <= newTemp) {
-                    newTemp -= remaining;
-                    remaining = 0;
-                  } else {
-                    remaining -= newTemp;
-                    newTemp = 0;
-                  }
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).map(s => {
+              if (s.id !== summonId) return s;
+              let remaining = amount;
+              let newTemp = s.entity.tempHp;
+              let newCurrent = s.entity.currentHp;
+              // Temp HP absorbs first
+              if (newTemp > 0) {
+                if (remaining <= newTemp) {
+                  newTemp -= remaining;
+                  remaining = 0;
+                } else {
+                  remaining -= newTemp;
+                  newTemp = 0;
                 }
-                newCurrent = Math.max(0, newCurrent - remaining);
-                return {
-                  ...s,
-                  entity: {
-                    ...s.entity,
-                    currentHp: newCurrent,
-                    tempHp: newTemp,
-                  },
-                };
-              }),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+              }
+              newCurrent = Math.max(0, newCurrent - remaining);
+              return {
+                ...s,
+                entity: {
+                  ...s.entity,
+                  currentHp: newCurrent,
+                  tempHp: newTemp,
+                },
+              };
+            }),
           }));
         },
 
         healSummon: (summonId, amount) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s =>
-                s.id === summonId
-                  ? {
-                      ...s,
-                      entity: {
-                        ...s.entity,
-                        currentHp: Math.min(
-                          s.entity.maxHp,
-                          s.entity.currentHp + amount
-                        ),
-                      },
-                    }
-                  : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).map(s =>
+              s.id === summonId
+                ? {
+                    ...s,
+                    entity: {
+                      ...s.entity,
+                      currentHp: Math.min(
+                        s.entity.maxHp,
+                        s.entity.currentHp + amount
+                      ),
+                    },
+                  }
+                : s
+            ),
           }));
         },
 
         addSummonTempHp: (summonId, amount) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s =>
-                s.id === summonId
-                  ? {
-                      ...s,
-                      entity: {
-                        ...s.entity,
-                        tempHp: Math.max(s.entity.tempHp, amount),
-                      },
-                    }
-                  : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).map(s =>
+              s.id === summonId
+                ? {
+                    ...s,
+                    entity: {
+                      ...s.entity,
+                      tempHp: Math.max(s.entity.tempHp, amount),
+                    },
+                  }
+                : s
+            ),
           }));
         },
 
         addSummonCondition: (summonId, condition) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s =>
-                s.id === summonId
-                  ? {
-                      ...s,
-                      entity: {
-                        ...s.entity,
-                        conditions: [...s.entity.conditions, condition],
-                      },
-                    }
-                  : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).map(s =>
+              s.id === summonId
+                ? {
+                    ...s,
+                    entity: {
+                      ...s.entity,
+                      conditions: [...s.entity.conditions, condition],
+                    },
+                  }
+                : s
+            ),
           }));
         },
 
         removeSummonCondition: (summonId, conditionId) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              summons: (state.character.summons || []).map(s =>
-                s.id === summonId
-                  ? {
-                      ...s,
-                      entity: {
-                        ...s.entity,
-                        conditions: s.entity.conditions.filter(
-                          c => c.id !== conditionId
-                        ),
-                      },
-                    }
-                  : s
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            summons: (character.summons || []).map(s =>
+              s.id === summonId
+                ? {
+                    ...s,
+                    entity: {
+                      ...s.entity,
+                      conditions: s.entity.conditions.filter(
+                        c => c.id !== conditionId
+                      ),
+                    },
+                  }
+                : s
+            ),
           }));
         },
 
         // Saved creature templates
         addSavedCreature: creature => {
-          set(state => ({
-            character: {
-              ...state.character,
-              savedCreatures: [
-                ...(state.character.savedCreatures || []),
-                creature,
-              ],
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            savedCreatures: [...(character.savedCreatures || []), creature],
           }));
         },
 
         updateSavedCreature: (creatureId, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              savedCreatures: (state.character.savedCreatures || []).map(c =>
-                c.id === creatureId
-                  ? { ...c, ...updates, updatedAt: new Date().toISOString() }
-                  : c
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            savedCreatures: (character.savedCreatures || []).map(c =>
+              c.id === creatureId
+                ? { ...c, ...updates, updatedAt: new Date().toISOString() }
+                : c
+            ),
           }));
         },
 
         removeSavedCreature: creatureId => {
-          set(state => ({
-            character: {
-              ...state.character,
-              savedCreatures: (state.character.savedCreatures || []).filter(
-                c => c.id !== creatureId
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            savedCreatures: (character.savedCreatures || []).filter(
+              c => c.id !== creatureId
+            ),
           }));
         },
 
