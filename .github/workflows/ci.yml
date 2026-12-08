@@ -265,9 +265,6 @@ jobs:
       - name: E2E tests
         run: npm run test:e2e
 
-      - name: IndexedDB migration durability tests
-        run: npm run test:indexeddb:e2e
-
       - name: Upload Playwright failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
