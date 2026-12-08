@@ -1638,6 +1638,11 @@
       "count": 1
     }
   },
+  "src/store/character/slices/conditions.ts": {
+    "max-params": {
+      "count": 2
+    }
+  },
   "src/store/character/types.ts": {
     "max-params": {
       "count": 3
@@ -1654,7 +1659,7 @@
       "count": 1
     },
     "max-params": {
-      "count": 3
+      "count": 1
     }
   },
   "src/store/combatLogStore.ts": {
