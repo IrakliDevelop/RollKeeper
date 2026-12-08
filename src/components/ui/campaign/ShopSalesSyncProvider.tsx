@@ -23,9 +23,7 @@ const EMPTY_NPCS: CampaignNPC[] = [];
  * caught up in one drain on reconnect. A dialog-scoped mount would mean a
  * shop never reconciles unless the DM happens to reopen that exact NPC.
  *
- * Mounted here, in the campaign route-group layout (alongside
- * `NpcSyncProvider`/`EncounterSyncProvider`/`CombatLogArchiveSyncProvider`),
- * it instead runs on every `/dm/campaign/[code]/*` route the DM might
+ * Mounted here, in the campaign route-group layout, it instead runs on every `/dm/campaign/[code]/*` route the DM might
  * realistically be on — the dashboard, an encounter, a battlemap — without
  * requiring any NPC to be selected at all.
  *

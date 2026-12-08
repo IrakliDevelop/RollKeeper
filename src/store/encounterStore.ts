@@ -487,10 +487,10 @@ export function migrateEncounterPersistedState(
 /**
  * Hydration merge. The legacy custom-status → customConditions migration and
  * the old-default HP band upgrade live here and NOT in `migrate`: bumping the
- * persist version would break the durable encounter family, which pins
- * ENCOUNTER_PERSIST_VERSION = 2
- * (src/lib/durableDm/encounterFamily.ts). Everything else is the default
- * shallow merge.
+ * persist version would change the stored format that
+ * `dmPersistedFormat.test.ts` pins, and the encounter codec in
+ * src/lib/durableDm/encounterFamily.ts expects ENCOUNTER_PERSIST_VERSION = 2.
+ * Everything else is the default shallow merge.
  */
 export function mergeEncounterPersistedState<
   S extends { combatConfig: CombatConfig },

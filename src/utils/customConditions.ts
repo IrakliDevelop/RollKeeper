@@ -111,8 +111,8 @@ function isCleanLibrary(value: unknown): boolean {
  * that copied a migrated entry keeps matching it after a reload.
  *
  * Returns the SAME object when there is nothing to migrate or repair. That is
- * load-bearing: `awareStorageFixpoint.test.ts` requires hydrate → write-through
- * to leave the stored bytes untouched, so this must never add a key (not even
+ * load-bearing: hydrate → write-through must leave the stored bytes untouched
+ * (`dmPersistedFormat.test.ts` pins them), so this must never add a key (not even
  * `customConditions: []`) to a config that does not need it. Absent field →
  * readers fall back to EMPTY_CUSTOM_CONDITIONS.
  */

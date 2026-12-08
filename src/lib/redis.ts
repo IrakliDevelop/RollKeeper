@@ -189,12 +189,8 @@ const CHARACTER_SHARE_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 /**
  * Slides the TTL of the campaign-wide keys that must live as long as the
  * campaign is active. The shared calendar, settings and counters values are
- * written rarely, so they slide here too. Their projection cursors
- * (`projection:*:meta`, calendarProjection.ts and
- * campaignSettingsProjection.ts) deliberately do not: written with the same
- * TTL as their values, a cursor can only expire at or before its value, and a
- * missing cursor just makes the next projection rewrite. Every key here is
- * one billed Upstash command per call, and this runs on polled routes.
+ * written rarely, so they slide here too. Every key here is one billed
+ * Upstash command per call, and this runs on polled routes.
  */
 export async function refreshCampaignTTL(
   redis: Redis,
