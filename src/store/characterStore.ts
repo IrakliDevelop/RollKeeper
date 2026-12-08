@@ -1,15 +1,11 @@
-import { create, StateCreator } from 'zustand';
+import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { TAB_ID } from '@/lib/tabIdentity';
 import {
   armCanonicalPersistence,
   capAppliedTransferIds,
   createPerCharacterStorage,
-  mergeAppliedTransferIds,
-  mergeWatermarks,
   type IntentWatermark,
 } from '@/lib/characterCanonicalStorage';
-import { getApplyingIntent } from '@/store/characterIntentContext';
 import {
   CharacterState,
   SaveStatus,
@@ -28,8 +24,6 @@ import {
   ActiveCondition,
   ActiveDisease,
   ExhaustionVariant,
-  WeaponDamage,
-  DamageType,
   ToolProficiency,
   Language,
   AbilityName,
@@ -41,11 +35,8 @@ import {
   DEFAULT_CHARACTER_STATE,
   STORAGE_KEY,
   APP_VERSION,
-  COMMON_CLASSES,
 } from '@/utils/constants';
 import {
-  calculateSpellSlots,
-  calculatePactMagic,
   calculateCharacterSpellSlots,
   calculateCharacterPactMagic,
   getCharacterTotalLevel,
@@ -68,11 +59,11 @@ import {
   calculateMaxHP,
   getClassHitDie,
 } from '@/utils/hpCalculations';
-import { detectSpellAoe } from '@/utils/spellAoeDetection';
+import { generateId, migrateCharacterData } from '@/store/character/migrate';
 import { getActiveClassResources } from '@/utils/classResources';
 import { isConditionIconName } from '@/utils/conditionIconRegistry';
 import { resolveSheetFavorites } from '@/utils/sheetFavorites';
-import { isApplyingExternal, withExternalApply } from '@/lib/characterRevision';
+import { withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { CHARACTER_ACTION_CLASSIFICATION } from '@/store/characterActionClassification';
@@ -80,14 +71,19 @@ import {
   canPayInventoryCost,
   planDmXpAward,
 } from '@/store/characterActionResults';
-import { withIntentContext } from '@/store/characterIntentContext';
-import {
-  CharacterIntentBus,
-  type CharacterIntent,
-} from '@/lib/characterIntentBus';
 import { characterWriterLock } from '@/lib/characterWriterLock';
-import { readCharacterEnvelope } from '@/lib/characterCanonicalStorage';
-import { isStrictlyFresher } from '@/lib/characterFreshness';
+import {
+  advanceWatermark,
+  FOLLOWER_RESULTS,
+  withCanonicalMutation,
+  type CharacterStoreCreator,
+  type FollowerResult,
+  type FollowerResults,
+} from '@/store/character/middleware';
+import {
+  characterIntentBus,
+  onPromotedToLeader,
+} from '@/store/character/singleWriter';
 
 function reorderEquipmentById<T extends { id: string; updatedAt?: string }>(
   items: T[],
@@ -106,350 +102,7 @@ function reorderEquipmentById<T extends { id: string; updatedAt?: string }>(
   return reordered.map(item => ({ ...item, updatedAt }));
 }
 
-// Function to migrate weapon damage from old format to new array format
-function migrateWeaponDamage(weapon: Record<string, unknown>): Weapon {
-  // If the weapon already has the new damage array format, return as-is
-  if (Array.isArray(weapon.damage)) {
-    return weapon as unknown as Weapon;
-  }
-
-  // If the weapon has the old damage object format, convert it
-  const damage = weapon.damage as Record<string, unknown>;
-  if (
-    damage &&
-    typeof damage === 'object' &&
-    typeof damage.dice === 'string' &&
-    typeof damage.type === 'string'
-  ) {
-    const newDamage: WeaponDamage = {
-      dice: damage.dice,
-      type: damage.type as DamageType,
-      versatiledice: damage.versatiledice as string | undefined,
-      label: 'Weapon Damage', // Default label for migrated weapons
-    };
-
-    return {
-      ...weapon,
-      damage: [newDamage],
-      legacyDamage: damage, // Keep the old format for reference
-    } as unknown as Weapon;
-  }
-
-  // If no damage is defined, create a default empty array
-  return {
-    ...weapon,
-    damage: [],
-  } as unknown as Weapon;
-}
-
-// Migration function to handle old character data
-function migrateCharacterData(character: unknown): CharacterState {
-  // Type guard to check if character is an object
-  if (!character || typeof character !== 'object') {
-    return {
-      ...DEFAULT_CHARACTER_STATE,
-      id: generateId(),
-    };
-  }
-
-  const characterObj = structuredClone(character) as Record<string, unknown>;
-
-  // If it's already a new character with class object, return as-is
-  if (characterObj.class && typeof characterObj.class === 'object') {
-    const result = characterObj as unknown as CharacterState;
-    // Ensure spellSlots exist
-    if (!result.spellSlots) {
-      result.spellSlots = DEFAULT_CHARACTER_STATE.spellSlots;
-    }
-    // Ensure revision exists (pre-revision saves)
-    if (typeof result.revision !== 'number') {
-      result.revision = 0;
-    }
-    // Ensure features and traits are arrays
-    if (!Array.isArray(result.features)) {
-      result.features = DEFAULT_CHARACTER_STATE.features;
-    }
-    if (!Array.isArray(result.traits)) {
-      result.traits = DEFAULT_CHARACTER_STATE.traits;
-    }
-    if (!Array.isArray(result.notes)) {
-      result.notes = DEFAULT_CHARACTER_STATE.notes;
-    }
-    // Ensure characterBackground exists
-    if (
-      !result.characterBackground ||
-      typeof result.characterBackground !== 'object' ||
-      !('backstory' in result.characterBackground)
-    ) {
-      result.characterBackground = DEFAULT_CHARACTER_STATE.characterBackground;
-    }
-    // Ensure weapons array exists
-    if (!Array.isArray(result.weapons)) {
-      result.weapons = DEFAULT_CHARACTER_STATE.weapons;
-    }
-    // Ensure weapon proficiencies exist
-    if (
-      !result.weaponProficiencies ||
-      typeof result.weaponProficiencies !== 'object'
-    ) {
-      result.weaponProficiencies = DEFAULT_CHARACTER_STATE.weaponProficiencies;
-    }
-    // Ensure spells array exists
-    if (!Array.isArray(result.spells)) {
-      result.spells = DEFAULT_CHARACTER_STATE.spells;
-    }
-    // Back-fill AoE template metadata for spells saved before the aoe field
-    // existed. undefined = never detected → run detection once; null or a
-    // value = already decided (by detection or the user) → never touch.
-    for (const spell of result.spells) {
-      if (spell.aoe === undefined) {
-        spell.aoe = detectSpellAoe(spell.description, spell.range);
-      }
-    }
-    // Ensure spellcasting stats exist
-    if (
-      !result.spellcastingStats ||
-      typeof result.spellcastingStats !== 'object'
-    ) {
-      result.spellcastingStats = DEFAULT_CHARACTER_STATE.spellcastingStats;
-    }
-    // Ensure class has hitDie
-    if (
-      result.class &&
-      typeof result.class === 'object' &&
-      !('hitDie' in result.class)
-    ) {
-      (result.class as Record<string, unknown>).hitDie = 8; // Default to d8
-    }
-    // Ensure hitPoints has new properties
-    if (result.hitPoints && typeof result.hitPoints === 'object') {
-      if (!('calculationMode' in result.hitPoints)) {
-        (result.hitPoints as Record<string, unknown>).calculationMode = 'auto';
-      }
-    }
-    // Ensure reaction tracking exists
-    if (!result.reaction || typeof result.reaction !== 'object') {
-      result.reaction = DEFAULT_CHARACTER_STATE.reaction;
-    }
-    // Ensure heroic inspiration exists
-    if (
-      !result.heroicInspiration ||
-      typeof result.heroicInspiration !== 'object'
-    ) {
-      // Copy, so the clamp below never mutates the shared default object.
-      result.heroicInspiration = {
-        ...DEFAULT_CHARACTER_STATE.heroicInspiration,
-      };
-    }
-    // House-rule: stackable inspiration defaults to off (classic rules).
-    if (typeof result.stackableInspiration !== 'boolean') {
-      result.stackableInspiration = false;
-    }
-    // Clamping here (rather than in loadCharacterState) also covers the
-    // persist-rehydration path, which never goes through loadCharacterState.
-    if (
-      !result.stackableInspiration &&
-      typeof result.heroicInspiration?.count === 'number'
-    ) {
-      result.heroicInspiration.count = Math.min(
-        result.heroicInspiration.count,
-        1
-      );
-    }
-    // Ensure classResources exists; migrate legacy bardicInspiration into it
-    if (!result.classResources || typeof result.classResources !== 'object') {
-      result.classResources = {};
-    }
-    const legacyBardic = (
-      result as { bardicInspiration?: { usesExpended?: number } }
-    ).bardicInspiration;
-    if (
-      legacyBardic &&
-      typeof legacyBardic.usesExpended === 'number' &&
-      result.classResources['bardic-inspiration'] === undefined
-    ) {
-      result.classResources['bardic-inspiration'] = {
-        usesExpended: legacyBardic.usesExpended,
-      };
-    }
-    delete (result as { bardicInspiration?: unknown }).bardicInspiration;
-    // Ensure temporary AC field exists
-    if (typeof result.tempArmorClass !== 'number') {
-      result.tempArmorClass = DEFAULT_CHARACTER_STATE.tempArmorClass;
-    }
-    if (typeof result.isTempACActive !== 'boolean') {
-      result.isTempACActive = result.tempArmorClass > 0;
-    }
-    // Ensure shield status exists
-    if (typeof result.isWearingShield !== 'boolean') {
-      result.isWearingShield = DEFAULT_CHARACTER_STATE.isWearingShield;
-    }
-    // Ensure shield bonus exists
-    if (typeof result.shieldBonus !== 'number') {
-      result.shieldBonus = DEFAULT_CHARACTER_STATE.shieldBonus;
-    }
-    // Ensure magic items exist
-    if (!Array.isArray(result.magicItems)) {
-      result.magicItems = DEFAULT_CHARACTER_STATE.magicItems;
-    }
-    // Ensure attunement slots exist
-    if (!result.attunementSlots || typeof result.attunementSlots !== 'object') {
-      result.attunementSlots = DEFAULT_CHARACTER_STATE.attunementSlots;
-    }
-    // Ensure armor items exist
-    if (!Array.isArray(result.armorItems)) {
-      result.armorItems = DEFAULT_CHARACTER_STATE.armorItems;
-    }
-    // Ensure inventory items exist
-    if (!Array.isArray(result.inventoryItems)) {
-      result.inventoryItems = DEFAULT_CHARACTER_STATE.inventoryItems;
-    }
-    // Ensure currency exists
-    if (!result.currency || typeof result.currency !== 'object') {
-      result.currency = DEFAULT_CHARACTER_STATE.currency;
-    }
-    // Ensure spellbook exists
-    if (!result.spellbook || typeof result.spellbook !== 'object') {
-      result.spellbook = DEFAULT_CHARACTER_STATE.spellbook;
-    }
-    // Ensure concentration tracking exists
-    if (!result.concentration || typeof result.concentration !== 'object') {
-      result.concentration = DEFAULT_CHARACTER_STATE.concentration;
-    }
-    // Ensure conditions and diseases tracking exists
-    if (
-      !result.conditionsAndDiseases ||
-      typeof result.conditionsAndDiseases !== 'object'
-    ) {
-      result.conditionsAndDiseases =
-        DEFAULT_CHARACTER_STATE.conditionsAndDiseases;
-    }
-    // Ensure daysSpent tracking exists
-    if (typeof result.daysSpent !== 'number') {
-      result.daysSpent = DEFAULT_CHARACTER_STATE.daysSpent;
-    }
-    // Ensure summons array exists
-    if (!Array.isArray(result.summons)) {
-      result.summons = [];
-    }
-    if (!Array.isArray(result.favoriteFeatureIds)) {
-      result.favoriteFeatureIds = [];
-    }
-    if (
-      result.sheetFavorites !== undefined &&
-      !Array.isArray(result.sheetFavorites)
-    ) {
-      delete result.sheetFavorites;
-    }
-    // Ensure defenses arrays exist
-    if (!Array.isArray(result.damageImmunities)) {
-      result.damageImmunities = [];
-    }
-    if (!Array.isArray(result.damageResistances)) {
-      result.damageResistances = [];
-    }
-    if (!Array.isArray(result.conditionImmunities)) {
-      result.conditionImmunities = [];
-    }
-    // Ensure senses array exists
-    if (!Array.isArray(result.senses)) {
-      result.senses = [];
-    }
-    // Ensure temporary buffs array exists
-    if (!Array.isArray(result.temporaryBuffs)) {
-      result.temporaryBuffs = [];
-    }
-    return result;
-  }
-
-  // Migrate old character with string class to new format
-  const migratedCharacter: CharacterState = {
-    id: generateId(),
-    ...DEFAULT_CHARACTER_STATE,
-    ...(characterObj as Partial<CharacterState>),
-    class: {
-      name:
-        characterObj.class && typeof characterObj.class === 'string'
-          ? characterObj.class
-          : '',
-      isCustom: false,
-      spellcaster: 'none' as const,
-      hitDie: 8, // Default to d8
-    },
-    spellSlots: DEFAULT_CHARACTER_STATE.spellSlots,
-    pactMagic: undefined,
-    features: Array.isArray(characterObj.features)
-      ? characterObj.features
-      : DEFAULT_CHARACTER_STATE.features,
-    traits: Array.isArray(characterObj.traits)
-      ? characterObj.traits
-      : DEFAULT_CHARACTER_STATE.traits,
-    characterBackground:
-      characterObj.characterBackground &&
-      typeof characterObj.characterBackground === 'object' &&
-      'backstory' in characterObj.characterBackground
-        ? (characterObj.characterBackground as CharacterState['characterBackground'])
-        : DEFAULT_CHARACTER_STATE.characterBackground,
-    weapons: Array.isArray(characterObj.weapons)
-      ? (characterObj.weapons as Record<string, unknown>[]).map(
-          migrateWeaponDamage
-        )
-      : DEFAULT_CHARACTER_STATE.weapons,
-    weaponProficiencies:
-      characterObj.weaponProficiencies &&
-      typeof characterObj.weaponProficiencies === 'object'
-        ? (characterObj.weaponProficiencies as CharacterState['weaponProficiencies'])
-        : DEFAULT_CHARACTER_STATE.weaponProficiencies,
-    jackOfAllTrades:
-      characterObj.jackOfAllTrades &&
-      typeof characterObj.jackOfAllTrades === 'boolean'
-        ? characterObj.jackOfAllTrades
-        : DEFAULT_CHARACTER_STATE.jackOfAllTrades,
-  };
-
-  // Try to detect spellcaster type from class name
-  if (characterObj.class && typeof characterObj.class === 'string') {
-    const className = characterObj.class;
-    const matchingClass = COMMON_CLASSES.find(
-      c => c.name.toLowerCase() === className.toLowerCase()
-    );
-    if (matchingClass) {
-      migratedCharacter.class = {
-        name: matchingClass.name,
-        isCustom: false,
-        spellcaster: matchingClass.spellcaster,
-        hitDie: matchingClass.hitDie,
-      };
-
-      // Calculate initial spell slots
-      const level =
-        characterObj.level && typeof characterObj.level === 'number'
-          ? characterObj.level
-          : 1;
-      migratedCharacter.spellSlots = calculateSpellSlots(
-        migratedCharacter.class,
-        level
-      );
-
-      // Add pact magic for warlocks
-      if (matchingClass.spellcaster === 'warlock') {
-        migratedCharacter.pactMagic = calculatePactMagic(level);
-      }
-    } else {
-      // Unknown class, mark as custom
-      migratedCharacter.class = {
-        name: typeof characterObj.class === 'string' ? characterObj.class : '',
-        isCustom: true,
-        spellcaster: 'none',
-        hitDie: 8, // Default to d8 for custom classes
-      };
-    }
-  }
-
-  return migratedCharacter;
-}
-
-interface CharacterStore {
+export interface CharacterStore {
   // Character data
   character: CharacterState;
 
@@ -838,137 +491,6 @@ interface CharacterStore {
   setSaveStatus: (status: SaveStatus) => void;
   markSaved: () => void;
 }
-
-// Utility function to generate unique IDs
-const generateId = () =>
-  Date.now().toString(36) + Math.random().toString(36).substr(2);
-
-type CharacterStoreCreator = StateCreator<
-  CharacterStore,
-  [],
-  [],
-  CharacterStore
->;
-
-const WATERMARK_MAX_TABS = 10;
-const WATERMARK_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-
-function advanceWatermark(
-  current: Record<string, IntentWatermark>,
-  mark: { tabId: string; seq: number }
-): Record<string, IntentWatermark> {
-  const now = Date.now();
-  const next: Record<string, IntentWatermark> = {
-    ...current,
-    [mark.tabId]: { seq: mark.seq, lastSeen: now },
-  };
-  const entries = Object.entries(next).filter(
-    ([, wm]) => now - wm.lastSeen <= WATERMARK_MAX_AGE_MS
-  );
-  // The just-advanced mark must always survive GC — equal lastSeen values
-  // (same-ms inserts) would otherwise let the slice evict it.
-  entries.sort((a, b) =>
-    a[0] === mark.tabId
-      ? -1
-      : b[0] === mark.tabId
-        ? 1
-        : b[1].lastSeen - a[1].lastSeen
-  );
-  return Object.fromEntries(entries.slice(0, WATERMARK_MAX_TABS));
-}
-
-// Wraps the creator's `set` so every local mutation that changes
-// `state.character` gets, in ONE rawSet (and therefore one persist write):
-// revision bump by exactly 1, lastMutatedAt/lastMutatedBy stamps, and —
-// when executing a forwarded intent — the sender's watermark advance.
-// External applies (loadCharacterState, cross-tab) run under
-// withExternalApply and adopt the incoming values instead.
-function withCanonicalMutation(
-  creator: CharacterStoreCreator
-): CharacterStoreCreator {
-  return (rawSet, get, store) => {
-    const set = ((partial: unknown, replace?: boolean) => {
-      if (isApplyingExternal()) {
-        rawSet(
-          partial as Parameters<typeof rawSet>[0],
-          replace as Parameters<typeof rawSet>[1]
-        );
-        return;
-      }
-      rawSet(state => {
-        const patch =
-          typeof partial === 'function'
-            ? (partial as (s: CharacterStore) => Partial<CharacterStore>)(state)
-            : (partial as Partial<CharacterStore>);
-        const intentMark = getApplyingIntent();
-        const watermarkPatch = intentMark
-          ? {
-              intentWatermarks: advanceWatermark(
-                state.intentWatermarks,
-                intentMark
-              ),
-            }
-          : null;
-        const nextCharacter = patch.character;
-        const characterChanged =
-          !!nextCharacter &&
-          nextCharacter !== state.character &&
-          nextCharacter.revision === state.character.revision;
-        if (!characterChanged) {
-          return watermarkPatch ? { ...patch, ...watermarkPatch } : patch;
-        }
-        return {
-          ...patch,
-          ...(watermarkPatch ?? {}),
-          character: {
-            ...nextCharacter,
-            revision: (state.character.revision ?? 0) + 1,
-            lastMutatedAt: Date.now(),
-            lastMutatedBy: TAB_ID,
-          },
-        };
-      });
-    }) as typeof rawSet;
-    return creator(set, get, store);
-  };
-}
-
-interface FollowerResult<R> {
-  result: R;
-  /** False when the leader would change nothing: no intent is sent. */
-  forward: boolean;
-}
-type FollowerResults = {
-  [K in keyof CharacterStore]?: CharacterStore[K] extends (
-    ...args: infer A
-  ) => infer R
-    ? (character: CharacterState, ...args: A) => FollowerResult<R>
-    : never;
-};
-
-// A follower can't wait for the leader, so the CANONICAL actions whose
-// return value callers read compute it from the follower's own state, with
-// the same pure checks the leader's action runs. Every other CANONICAL
-// action returns void.
-const FOLLOWER_RESULTS: FollowerResults = {
-  consumeInventoryCost: (character, cost) => {
-    const paid = canPayInventoryCost(character, cost);
-    return { result: paid, forward: paid && !!cost };
-  },
-  useWeapon: (character, weaponId) => {
-    const weapon = character.weapons.find(w => w.id === weaponId);
-    if (!weapon) return { result: false, forward: false };
-    const paid = canPayInventoryCost(character, weapon.inventoryCost);
-    return { result: paid, forward: paid && !!weapon.inventoryCost };
-  },
-  applyDmXpAward: (character, award) => {
-    const { status, becamePending } = planDmXpAward(character, award);
-    return {
-      result: { status, becamePending },
-      forward: status === 'applied',
-    };
-  },
-};
 
 // Follower tabs forward CANONICAL actions to the leader as intents instead
 // of executing them. Leader (and the no-Web-Locks fallback, where every tab
@@ -5260,67 +4782,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
 // ——— single-writer wiring ———
 
-function applyForwardedIntent(intent: CharacterIntent): void {
-  const state = useCharacterStore.getState();
-  const action = (state as unknown as Record<string, unknown>)[
-    intent.actionName
-  ];
-  try {
-    if (typeof action === 'function') {
-      withIntentContext({ tabId: intent.tabId, seq: intent.seq }, () => {
-        (action as (...a: unknown[]) => void)(...intent.args);
-      });
-    }
-  } finally {
-    // Actions that never called set (early return before set, or a throw)
-    // still need the watermark advanced so the sender's retry is dedupable
-    // after failover and its later intents are not held back.
-    if (
-      (useCharacterStore.getState().intentWatermarks[intent.tabId]?.seq ?? 0) <
-      intent.seq
-    ) {
-      useCharacterStore.getState().noteIntentApplied(intent.tabId, intent.seq);
-    }
-  }
-}
-
-export const characterIntentBus = new CharacterIntentBus({
-  isLeader: characterId => characterWriterLock.isLeader(characterId),
-  getLoadedCharacterId: () => useCharacterStore.getState().character.id,
-  getWatermark: (_characterId, tabId) =>
-    useCharacterStore.getState().intentWatermarks[tabId]?.seq ?? 0,
-  applyIntent: applyForwardedIntent,
-});
-
-// Exported for direct unit testing: `characterWriterLock.switchTo`'s
-// `onPromoted` callback is only ever invoked when the Web Locks API is
-// available, which jsdom does not implement — so a test can't reach this
-// function through the real module-load wiring below. Not intended to be
-// called from outside characterStore.ts/tests otherwise.
-export function onPromotedToLeader(characterId: string): void {
-  // Hydration barrier (spec): adopt the canonical envelope BEFORE serving
-  // intents or announcing — lock acquisition must not race ahead of the
-  // previous leader's queued storage event.
-  const envelope = readCharacterEnvelope(characterId);
-  const state = useCharacterStore.getState();
-  if (envelope && envelope.character.id === state.character.id) {
-    if (isStrictlyFresher(envelope.character, state.character)) {
-      state.loadCharacterState(envelope.character);
-    }
-    useCharacterStore.setState(current => ({
-      intentWatermarks: mergeWatermarks(
-        envelope.intentWatermarks,
-        current.intentWatermarks
-      ),
-      appliedTransferIds: mergeAppliedTransferIds(
-        envelope.appliedTransferIds,
-        current.appliedTransferIds
-      ),
-    }));
-  }
-  characterIntentBus.reconcileOwnPending(characterId);
-  characterIntentBus.announceLeadership(characterId);
-}
+export { characterIntentBus, onPromotedToLeader };
 
 if (typeof window !== 'undefined') {
   characterIntentBus.start();
