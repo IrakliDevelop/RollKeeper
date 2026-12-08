@@ -104,22 +104,6 @@
       "count": 1
     }
   },
-  "src/app/api/calendar-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/campaign-settings/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/app/api/campaign/[code]/battlemaps/[id]/markers/route.ts": {
     "complexity": {
       "count": 1
@@ -201,38 +185,6 @@
       "count": 1
     },
     "max-depth": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/combat-log-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/encounter-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/magic-item-sync/route.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/app/api/npc-sync/route.ts": {
-    "complexity": {
       "count": 1
     },
     "max-lines-per-function": {
@@ -529,17 +481,6 @@
       "count": 1
     }
   },
-  "src/components/ui/calendar/CalendarSyncControls.tsx": {
-    "complexity": {
-      "count": 5
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/calendar/CalendarView.stories.tsx": {
     "max-params": {
       "count": 1
@@ -571,49 +512,6 @@
       "count": 1
     }
   },
-  "src/components/ui/campaign/CampaignSettingsSyncControls.test.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/CampaignSettingsSyncControls.tsx": {
-    "complexity": {
-      "count": 5
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/CombatLogArchiveSyncControls/CombatLogArchiveSyncControls.hooks.ts": {
-    "complexity": {
-      "count": 6
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 4
-    }
-  },
-  "src/components/ui/campaign/CombatLogArchiveSyncControls/CombatLogArchiveSyncControls.test.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/CombatLogArchiveSyncControls/index.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/campaign/DmCampaignMembershipControls.tsx": {
     "complexity": {
       "count": 2
@@ -633,25 +531,6 @@
       "count": 1
     }
   },
-  "src/components/ui/campaign/EncounterSyncControls/EncounterSyncControls.hooks.ts": {
-    "complexity": {
-      "count": 6
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 4
-    }
-  },
-  "src/components/ui/campaign/EncounterSyncControls/index.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/campaign/InitiativePanel.tsx": {
     "complexity": {
       "count": 2
@@ -661,60 +540,7 @@
     }
   },
   "src/components/ui/campaign/MagicItemLibrary/MagicItemLibrarySection.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MagicItemLibrary/MagicItemSyncControls.tsx": {
-    "complexity": {
-      "count": 5
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/MigrationWizard.hooks.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/MigrationWizard.test.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/index.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/steps/FamilyStep.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/steps/ReportStep.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/steps/WorkspaceStep.tsx": {
-    "complexity": {
       "count": 1
     }
   },
@@ -763,30 +589,6 @@
     }
   },
   "src/components/ui/campaign/NpcLibrary/NpcLibrarySection.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/NpcSyncControls/NpcSyncControls.hooks.ts": {
-    "complexity": {
-      "count": 5
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
-  "src/components/ui/campaign/NpcSyncControls/NpcSyncControls.test.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/NpcSyncControls/index.tsx": {
     "complexity": {
       "count": 1
     },
@@ -1828,41 +1630,6 @@
   },
   "src/lib/durableDm/__tests__/familyAuthorityNormalizer.test.ts": {
     "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/adapterConformance.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/calendar.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/campaignSettings.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/combatLogArchive.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/encounter.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/magicItem.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/durableDm/adapters/__tests__/harnesses/npc.tsx": {
-    "max-lines": {
       "count": 1
     }
   },

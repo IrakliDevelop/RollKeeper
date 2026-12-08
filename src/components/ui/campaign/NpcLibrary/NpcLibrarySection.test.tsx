@@ -21,7 +21,6 @@ import { mockFetchResponse, resetFetch } from '@/test/mocks/fetch';
 import type { CampaignInfo } from '@/types/campaign';
 import type { CampaignNPC } from '@/types/encounter';
 
-import { NpcSyncProvider } from '../NpcSyncControls';
 import { NpcLibrarySection } from './NpcLibrarySection';
 
 const NEW_NPC_DATA: Omit<
@@ -780,20 +779,17 @@ describe('NpcLibrarySection', () => {
     expect(screen.queryByRole('button', { name: 'Move up' })).toBeNull();
   });
 
-  it('keeps the sync controls and the magic item library as siblings after the monster section', () => {
-    vi.stubEnv('NEXT_PUBLIC_NPC_SYNC_VISIBLE', 'true');
+  it('keeps the magic item library as a sibling after the monster section', () => {
     seed([creature('m', 'Dire Wolf', { kind: 'monster' })], {
       monsterSectionOpen: false,
     });
     render(
-      <NpcSyncProvider campaignCode={CODE}>
-        <NpcLibrarySection
-          campaignCode={CODE}
-          kind="monster"
-          showLibraryExtras
-          onGiveMagicItemToPlayer={async () => {}}
-        />
-      </NpcSyncProvider>
+      <NpcLibrarySection
+        campaignCode={CODE}
+        kind="monster"
+        showLibraryExtras
+        onGiveMagicItemToPlayer={async () => {}}
+      />
     );
 
     const monster = screen
@@ -807,6 +803,5 @@ describe('NpcLibrarySection', () => {
     expect(
       monster.compareDocumentPosition(magic) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(monster).not.toContainElement(screen.getByText('NPC cloud sync'));
   });
 });

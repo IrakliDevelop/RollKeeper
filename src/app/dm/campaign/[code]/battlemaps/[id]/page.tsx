@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
 import { CampaignHeader } from '@/components/ui/campaign/CampaignHeader';
-import { CampaignSettingsSyncControls } from '@/components/ui/campaign/CampaignSettingsSyncControls';
 import ErrorBoundary from '@/components/ui/feedback/ErrorBoundary';
 import DmLocationEditor from '@/components/ui/campaign/location-map/DmLocationEditor';
 import { DmVttScreen } from '@/components/ui/campaign/dm-vtt/DmVttScreen';
@@ -23,9 +22,6 @@ export default function BattleMapEditorPage() {
   const hasHydrated = useHydration();
   const { getBattleMap, updateBattleMap } = useBattleMapStore();
   const { dmId } = useDmStore();
-  const campaign = useDmStore(state =>
-    state.campaigns.find(item => item.code === code)
-  );
 
   const { mode, handleModeChange } = useBattleMapMode(id, hasHydrated, () =>
     getBattleMap(code, id)
@@ -59,20 +55,15 @@ export default function BattleMapEditorPage() {
 
   if (mode === 'play') {
     return (
-      <>
-        {campaign && (
-          <CampaignSettingsSyncControls campaign={campaign} headless />
-        )}
-        <ErrorBoundary fallback={<VttErrorFallback />}>
-          <DmVttScreen
-            campaignCode={code}
-            battleMapId={id}
-            dmId={dmId}
-            mode={mode}
-            onModeChange={handleModeChange}
-          />
-        </ErrorBoundary>
-      </>
+      <ErrorBoundary fallback={<VttErrorFallback />}>
+        <DmVttScreen
+          campaignCode={code}
+          battleMapId={id}
+          dmId={dmId}
+          mode={mode}
+          onModeChange={handleModeChange}
+        />
+      </ErrorBoundary>
     );
   }
 
@@ -90,9 +81,6 @@ export default function BattleMapEditorPage() {
 
   return (
     <div className="bg-surface flex h-dvh flex-col overflow-hidden">
-      {campaign && (
-        <CampaignSettingsSyncControls campaign={campaign} headless />
-      )}
       <CampaignHeader
         crumb={{
           href: `/dm/campaign/${code}/battlemaps`,

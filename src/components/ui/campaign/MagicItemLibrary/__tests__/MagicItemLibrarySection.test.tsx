@@ -161,33 +161,6 @@ describe('MagicItemLibrarySection', () => {
     expect(container.querySelector('[data-variant="primary"]')).toBeNull();
   });
 
-  it('keeps the default-off cloud sync card and its network work out of the section', () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    renderSection();
-
-    // The campaign exists, so the missing card is attributable to the flag.
-    expect(useDmStore.getState().getCampaign(CODE)).toBeDefined();
-    expect(screen.queryByText('Magic item library cloud sync')).toBeNull();
-    expect(fetchSpy).not.toHaveBeenCalled();
-    fetchSpy.mockRestore();
-  });
-
-  it('mounts the cloud sync card while the section is collapsed', () => {
-    vi.stubEnv('NEXT_PUBLIC_MAGIC_ITEM_SYNC_VISIBLE', 'true');
-    seed([potion], { magicItemLibrarySectionOpen: false });
-    renderSection();
-
-    // Edits made from the always-visible heading must still reach the sync
-    // effect, so the controls cannot live inside the collapsible block.
-    expect(screen.queryByText('Potion of Healing')).toBeNull();
-    expect(
-      screen.getByRole('button', { name: 'Create magic item' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Magic item library cloud sync')
-    ).toBeInTheDocument();
-  });
-
   it('collapses independently while keeping creation available', async () => {
     const user = userEvent.setup();
     seed([potion]);

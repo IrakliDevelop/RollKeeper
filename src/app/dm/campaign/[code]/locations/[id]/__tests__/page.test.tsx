@@ -26,10 +26,6 @@ vi.mock('@/hooks/useHydration', () => ({
   useHydration: () => mocks.hydrated.value,
 }));
 
-vi.mock('@/components/ui/campaign/CampaignSettingsSyncControls', () => ({
-  CampaignSettingsSyncControls: () => null,
-}));
-
 vi.mock('@/components/ui/campaign/location-map/DmLocationEditor', () => ({
   default: () => <div data-testid="editor" />,
 }));

@@ -7,7 +7,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
 import { MapPlanner } from '@/components/ui/campaign/map-planner/MapPlanner';
 import { CampaignHeader } from '@/components/ui/campaign/CampaignHeader';
-import { CampaignSettingsSyncControls } from '@/components/ui/campaign/CampaignSettingsSyncControls';
 import DmLocationEditor from '@/components/ui/campaign/location-map/DmLocationEditor';
 import { useLocationStore } from '@/store/locationStore';
 import { useHydration } from '@/hooks/useHydration';
@@ -20,9 +19,6 @@ export default function LocationEditorPage() {
   const hasHydrated = useHydration();
   const { getLocation, updateLocation } = useLocationStore();
   const { dmId } = useDmStore();
-  const campaign = useDmStore(state =>
-    state.campaigns.find(item => item.code === code)
-  );
 
   if (!hasHydrated) {
     return (
@@ -62,9 +58,6 @@ export default function LocationEditorPage() {
 
   return (
     <div className="bg-surface flex h-dvh flex-col overflow-hidden">
-      {campaign && (
-        <CampaignSettingsSyncControls campaign={campaign} headless />
-      )}
       <CampaignHeader
         crumb={{ href: `/dm/campaign/${code}/locations`, label: 'Locations' }}
         actions={

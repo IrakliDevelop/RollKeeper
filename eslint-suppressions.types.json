@@ -32,29 +32,14 @@
       "count": 2
     }
   },
-  "src/components/ui/campaign/CombatLogArchiveSyncControls/index.tsx": {
-    "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    }
-  },
   "src/components/ui/campaign/CreateCampaignDialog.tsx": {
     "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "src/components/ui/campaign/EncounterSyncControls/index.tsx": {
-    "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1
     }
   },
   "src/components/ui/campaign/JoinCampaignDialog.tsx": {
     "@typescript-eslint/no-floating-promises": {
       "count": 1
-    }
-  },
-  "src/components/ui/campaign/MigrationWizard/steps/FamilyStep.tsx": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 3
     }
   },
   "src/components/ui/campaign/NPCDetailDialog/NPCDetailDialog.stories.tsx": {
