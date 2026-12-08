@@ -11,6 +11,15 @@ const ACTIVITY_EVENTS = [
   'scroll',
 ] as const;
 
+/**
+ * A 4xx refusal of the restore (wrong owner, membership or CSRF denial, bad
+ * body) will be refused again on every poll. 408 and 429 are the 4xx codes
+ * that can clear up on their own; 5xx and network failures are retried.
+ */
+function isPermanentRefusal(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
 interface UseCampaignSyncOptions {
   code: string;
   dmId: string;
@@ -51,14 +60,18 @@ export function useCampaignSync({
   const [lastFetched, setLastFetched] = useState<Date | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const restoringRef = useRef(false);
+  // `${code}:${dmId}` whose restore the server refused for good.
+  const restoreRefusedForRef = useRef<string | null>(null);
   const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isPausedRef = useRef(false);
 
   const restoreCampaign = useCallback(async () => {
-    if (restoringRef.current) return;
+    const restoreKey = `${code}:${dmId}`;
+    if (restoringRef.current || restoreRefusedForRef.current === restoreKey)
+      return;
     restoringRef.current = true;
     try {
-      await fetch(`/api/campaign/${code}`, {
+      const res = await fetch(`/api/campaign/${code}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -67,6 +80,10 @@ export function useCampaignSync({
           createdAt,
         }),
       });
+      // Stop asking until the campaign or dmId changes (or the page
+      // reloads); polling itself carries on unchanged.
+      if (isPermanentRefusal(res.status))
+        restoreRefusedForRef.current = restoreKey;
     } finally {
       restoringRef.current = false;
     }

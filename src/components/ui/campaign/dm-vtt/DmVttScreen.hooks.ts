@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useToast } from '@/components/ui/feedback/Toast';
 import { useNPCStore } from '@/store/npcStore';
@@ -53,6 +53,7 @@ export function useDmVttScreen({
     activeEntity,
     handleNextTurn,
     handlePrevTurn,
+    retryFailedInitiative,
   } = useDmVttInitiative({ campaignCode, dmId, linkedEncounterIds });
 
   const { onPlayersPoke, players } = useDmVttPlayersRefresh(
@@ -88,7 +89,20 @@ export function useDmVttScreen({
 
   const creatureDrawer = useCreatureDrawerState({ encounter, onViewPlayer });
 
-  const actions = useDmVttActions({ campaignCode, dmId, encounter, onViewNPC });
+  const { actions, retryFailedEffects } = useDmVttActions({
+    campaignCode,
+    dmId,
+    encounter,
+    onViewNPC,
+  });
+
+  // Each players refresh (mount, poke, fallback poll) also re-sends an
+  // initiative or condition push the server refused — no faster than that
+  // refresh.
+  useEffect(() => {
+    void retryFailedInitiative();
+    retryFailedEffects();
+  }, [players, retryFailedInitiative, retryFailedEffects]);
 
   const { toasts, addToast, dismissToast } = useToast();
 

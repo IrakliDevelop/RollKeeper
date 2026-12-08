@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, cleanup } from '@testing-library/react';
 
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useEncounterStore } from '@/store/encounterStore';
@@ -394,5 +394,134 @@ describe('useDmVttScreen', () => {
     act(() => result.current.actions?.onViewNPC?.('does-not-exist', 'known-1'));
 
     expect(result.current.npcDialog.npc).toBeNull();
+  });
+
+  describe('refused initiative and condition pushes', () => {
+    let serverDown = true;
+
+    function isPush(init: RequestInit | undefined, feature: string) {
+      return (
+        init?.method === 'POST' &&
+        JSON.parse(init.body as string).feature === feature
+      );
+    }
+
+    function pushCount(feature: string) {
+      return vi
+        .mocked(fetch)
+        .mock.calls.filter(([, init]) => isPush(init, feature)).length;
+    }
+
+    function initiativePushCount() {
+      return pushCount('initiative');
+    }
+
+    beforeEach(() => {
+      // Unmount hooks left by earlier tests: they would push initiative
+      // through this test's fetch mock when seed() updates the stores.
+      cleanup();
+      vi.useFakeTimers();
+      serverDown = true;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((_url: string, init?: RequestInit) => {
+          const refused = serverDown && init?.method === 'POST';
+          return Promise.resolve({
+            ok: !refused,
+            status: refused ? 403 : 200,
+            json: () => Promise.resolve({ players: [] }),
+          });
+        })
+      );
+    });
+    afterEach(() => vi.useRealTimers());
+
+    async function poke(onPoke: (feature: string) => void) {
+      // Past the players-refresh debounce window, so each poke fetches.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1100);
+        onPoke('players');
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    }
+
+    it('re-sends a refused initiative push on each players refresh, once per refresh, until delivered', async () => {
+      seed();
+      const { result } = renderHook(() =>
+        useDmVttScreen({
+          campaignCode: 'ABC',
+          battleMapId: 'bm-1',
+          dmId: 'dm-1',
+        })
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      const afterMount = initiativePushCount();
+      expect(afterMount).toBeGreaterThanOrEqual(1);
+
+      // Permanent refusal: one retry per refresh, never more.
+      for (let i = 0; i < 3; i++) await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 3);
+
+      // The server recovers: the next refresh delivers it ...
+      serverDown = false;
+      await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 4);
+
+      // ... and later refreshes send nothing more.
+      await poke(result.current.onPoke);
+      await poke(result.current.onPoke);
+      expect(initiativePushCount()).toBe(afterMount + 4);
+    });
+
+    it('re-sends a refused condition push on each players refresh until delivered', async () => {
+      seed();
+      useEncounterStore.setState({
+        encounters: [
+          createMockEncounter({
+            id: 'enc-1',
+            campaignCode: 'ABC',
+            isActive: true,
+            entities: [
+              createMockEncounterEntity({
+                id: 'known-1',
+                name: 'Aria',
+                type: 'player',
+                playerCharacterId: 'char-1',
+              }),
+            ],
+          }),
+        ],
+      });
+      const { result } = renderHook(() =>
+        useDmVttScreen({
+          campaignCode: 'ABC',
+          battleMapId: 'bm-1',
+          dmId: 'dm-1',
+        })
+      );
+      // Let the mount's players refresh land first.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      await act(async () => {
+        result.current.actions?.onAddCondition('known-1', {
+          name: 'Poisoned',
+        });
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(pushCount('effects')).toBe(1);
+
+      for (let i = 0; i < 3; i++) await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(4);
+
+      serverDown = false;
+      await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(5);
+
+      await poke(result.current.onPoke);
+      expect(pushCount('effects')).toBe(5);
+    });
   });
 });
