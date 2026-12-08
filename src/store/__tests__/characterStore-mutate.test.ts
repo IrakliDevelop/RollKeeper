@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { useCharacterStore, type CharacterStore } from '@/store/characterStore';
+import { withCanonicalMutation } from '@/store/character/middleware';
+import { createMutate } from '@/store/character/mutate';
+import { withExternalApply } from '@/lib/characterRevision';
 import { TAB_ID } from '@/lib/tabIdentity';
 import { makeCharacter } from '@/utils/__tests__/test-utils';
 import type { CharacterState, Spell } from '@/types/character';
@@ -243,5 +247,97 @@ describe('stats actions: flags and revision', () => {
     expect(after.character.revision).toBe(BASE_REVISION);
     expect(after.hasUnsavedChanges).toBe(false);
     expect(after.saveStatus).toBe('saved');
+  });
+});
+
+// A bare store built with the same withCanonicalMutation wrapper as the real
+// one, exposing `mutate` and the wrapped `set` (as `setPatch`).
+type TestStore = CharacterStore & {
+  mutate: ReturnType<typeof createMutate>;
+  setPatch: (patch: Partial<CharacterStore>) => void;
+};
+
+function makeTestStore() {
+  const creator = withCanonicalMutation(
+    set =>
+      ({
+        character: baseCharacter(),
+        hasUnsavedChanges: false,
+        saveStatus: 'saved',
+        lastSaved: null,
+        intentWatermarks: {},
+        mutate: createMutate(set),
+        setPatch: (patch: Partial<CharacterStore>) => set(patch),
+      }) as unknown as CharacterStore
+  );
+  return createStore<CharacterStore>()(
+    creator
+  ) as unknown as StoreApi<TestStore>;
+}
+
+describe('createMutate', () => {
+  it('writes the recipe result and sets both flags', () => {
+    const store = makeTestStore();
+    store.getState().mutate(c => ({ ...c, name: 'Mutated' }));
+    const state = store.getState();
+    expect(state.character.name).toBe('Mutated');
+    expect(state.hasUnsavedChanges).toBe(true);
+    expect(state.saveStatus).toBe('saving');
+    expect(state.character.revision).toBe(BASE_REVISION + 1);
+    expect(state.character.lastMutatedBy).toBe(TAB_ID);
+  });
+
+  it('passes the whole store state as the second argument', () => {
+    const store = makeTestStore();
+    store.getState().setPatch({ lastSaved: 'stamp' });
+    let seen: unknown;
+    store.getState().mutate((c, state) => {
+      seen = state.lastSaved;
+      return c;
+    });
+    expect(seen).toBe('stamp');
+  });
+
+  it('treats a same-object return as a no-op', () => {
+    const store = makeTestStore();
+    const before = store.getState();
+    let calls = 0;
+    const unsubscribe = store.subscribe(() => {
+      calls += 1;
+    });
+    store.getState().mutate(c => c);
+    unsubscribe();
+    expect(calls).toBe(0);
+    expect(store.getState()).toBe(before);
+    expect(store.getState().character.revision).toBe(BASE_REVISION);
+    expect(store.getState().hasUnsavedChanges).toBe(false);
+  });
+
+  it('matches a raw set under withExternalApply', () => {
+    const viaMutate = makeTestStore();
+    const viaSet = makeTestStore();
+    const incoming = { ...baseCharacter(), name: 'Adopted', revision: 42 };
+    withExternalApply(() => viaMutate.getState().mutate(() => incoming));
+    withExternalApply(() =>
+      viaSet.getState().setPatch({
+        character: incoming,
+        hasUnsavedChanges: true,
+        saveStatus: 'saving',
+      })
+    );
+    const a = viaMutate.getState();
+    const b = viaSet.getState();
+    expect(a.character).toBe(incoming);
+    expect(b.character).toBe(incoming);
+    expect(a.character.revision).toBe(42);
+    expect(a.hasUnsavedChanges).toBe(b.hasUnsavedChanges);
+    expect(a.saveStatus).toBe(b.saveStatus);
+  });
+
+  it('bumps revision by exactly 1 through the real store', () => {
+    useCharacterStore.getState().updateCharacter({ name: 'Once' });
+    const character = useCharacterStore.getState().character;
+    expect(character.revision).toBe(BASE_REVISION + 1);
+    expect(character.lastMutatedBy).toBe(TAB_ID);
   });
 });
