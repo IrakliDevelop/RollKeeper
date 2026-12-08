@@ -88,7 +88,7 @@ function makeActions(): EntityActions {
 function renderDrawer(entity: EncounterEntity = FULL_CREATURE) {
   const actions = makeActions();
   const onTokenIdentityChange = vi.fn();
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(
     <CreatureDrawer
       entity={entity}
@@ -220,24 +220,27 @@ describe('CreatureDrawer parity — players row', () => {
 describe('CreatureDrawer parity — vitals', () => {
   it('damages, heals, and adds temp HP with ½× / 2×', async () => {
     const { actions, user } = renderDrawer();
-    const amount = screen.getByLabelText('Amount');
+    // Scoped to the card: a role query over the whole drawer re-checks every
+    // button's styles after each re-render, about 200 ms a query in jsdom.
+    const hp = within(screen.getByRole('region', { name: 'Hit points' }));
+    const amount = hp.getByLabelText('Amount');
 
     fireEvent.change(amount, { target: { value: '10' } });
     await user.click(
-      screen.getByRole('button', { name: '½× Halve damage (resistance)' })
+      hp.getByRole('button', { name: '½× Halve damage (resistance)' })
     );
-    await user.click(screen.getByRole('button', { name: /^damage$/i }));
+    await user.click(hp.getByRole('button', { name: /^damage$/i }));
     expect(actions.onDamage).toHaveBeenCalledWith(ID, 5);
 
     fireEvent.change(amount, { target: { value: '3' } });
     await user.click(
-      screen.getByRole('button', { name: '2× Double damage (vulnerability)' })
+      hp.getByRole('button', { name: '2× Double damage (vulnerability)' })
     );
-    await user.click(screen.getByRole('button', { name: /^heal$/i }));
+    await user.click(hp.getByRole('button', { name: /^heal$/i }));
     expect(actions.onHeal).toHaveBeenCalledWith(ID, 6);
 
     fireEvent.change(amount, { target: { value: '4' } });
-    await user.click(screen.getByRole('button', { name: 'Add temp HP' }));
+    await user.click(hp.getByRole('button', { name: 'Add temp HP' }));
     expect(actions.onAddTempHp).toHaveBeenCalledWith(ID, 4);
   });
 
@@ -542,14 +545,16 @@ describe('CreatureDrawer parity — Effects tab', () => {
     );
 
     await user.click(screen.getByRole('tab', { name: 'Buffs' }));
-    await user.click(screen.getByRole('button', { name: 'Haste' }));
+    // Scoped to the Buffs panel for the same reason as the Hit points card.
+    const buffs = within(screen.getByRole('tabpanel', { name: 'Buffs' }));
+    await user.click(buffs.getByRole('button', { name: 'Haste' }));
     expect(actions.onAddCondition).toHaveBeenCalledWith(
       ID,
       expect.objectContaining({ name: 'Haste', kind: 'buff' })
     );
 
-    await user.type(screen.getByPlaceholderText('Custom effect…'), 'Marked');
-    await user.click(screen.getByRole('button', { name: 'Add effect' }));
+    await user.type(buffs.getByPlaceholderText('Custom effect…'), 'Marked');
+    await user.click(buffs.getByRole('button', { name: 'Add effect' }));
     expect(actions.onAddCondition).toHaveBeenCalledWith(ID, {
       name: 'Marked',
       kind: 'neutral',
