@@ -2008,9 +2008,6 @@
   "src/store/combatLogStore.ts": {
     "complexity": {
       "count": 3
-    },
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "src/store/dmStore.ts": {

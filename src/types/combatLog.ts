@@ -131,14 +131,3 @@ export interface CombatLogTombstone {
   beforeImage: CombatLogState;
   deletedAt: string;
 }
-
-export type CombatLogAdmissionReason =
-  | 'record-bytes'
-  | 'item-count'
-  | 'total-bytes';
-
-export interface CombatLogAdmissionError {
-  archiveId: string;
-  reason: CombatLogAdmissionReason;
-  at: string;
-}

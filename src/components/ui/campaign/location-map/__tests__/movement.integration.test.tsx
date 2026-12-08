@@ -203,7 +203,6 @@ function resetStores(): void {
     encounters: {},
     combatLogTombstones: {},
     activeArchiveId: null,
-    lastAdmissionError: null,
   });
   useBattleMapStore.setState({ battleMaps: {} });
 }
