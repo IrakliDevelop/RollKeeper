@@ -46,7 +46,6 @@ export default defineConfig({
     {
       name: 'chromium-indexeddb',
       use: { browserName: 'chromium' },
-      testIgnore: /player-backup-current-character-recovery/,
     },
   ],
 });

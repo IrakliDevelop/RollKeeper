@@ -27,11 +27,7 @@ import {
 import { DataSafetyBanner } from '@/components/ui/feedback/DataSafetyBanner';
 import { DeviceRecoveryControls } from '@/components/ui/feedback/DeviceRecoveryControls';
 import { CharacterStorageMigrationControls } from '@/components/ui/feedback/CharacterStorageMigrationControls';
-import { CharacterCloudBackupControls } from '@/components/ui/character/CharacterCloudBackupControls';
-import { CharacterAutomaticSyncControls } from '@/components/ui/character/CharacterAutomaticSyncControls';
-import { PlayerBackupDashboardSurface } from '@/components/ui/character/PlayerBackupDashboardSurface';
 import { awaitCharacterPersistenceResult } from '@/lib/indexeddb/characterPersistenceRuntime';
-import { isPlayerBackupWizardVisible } from '@/lib/playerBackup/playerBackupFlags';
 import { recordAutomaticCharacterDelete } from '@/lib/supabase/automaticCharacterSyncRuntime';
 import { useStorageQuotaListener } from '@/hooks/useStorageQuotaListener';
 import {
@@ -49,7 +45,6 @@ export default function PlayerDashboardPage() {
     restoreCharacter,
     deleteCharacter,
     duplicateCharacter,
-    addCloudRecoveredCharacter,
     migrateFromOldStorage,
     importCharacter,
     updateCharacter,
@@ -71,7 +66,6 @@ export default function PlayerDashboardPage() {
   const activeCharacters = getActiveCharacters();
   const archivedCharacters = getArchivedCharacters();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const wizardOwnsBackup = isPlayerBackupWizardVisible();
 
   useEffect(() => {
     if (!focusSection) return;
@@ -410,7 +404,7 @@ export default function PlayerDashboardPage() {
           >
             Import character
           </Button>
-          {characters.length > 0 && !wizardOwnsBackup && (
+          {characters.length > 0 && (
             <Button
               onClick={handleExportAll}
               leftIcon={<Download size={18} aria-hidden />}
@@ -427,8 +421,7 @@ export default function PlayerDashboardPage() {
           />
         </div>
 
-        {wizardOwnsBackup ? <PlayerBackupDashboardSurface /> : null}
-        {!wizardOwnsBackup && characters.length > 0 && (
+        {characters.length > 0 && (
           <DataSafetyBanner onExport={handleExportAll} />
         )}
 
@@ -481,25 +474,14 @@ export default function PlayerDashboardPage() {
           </div>
         )}
 
-        {!wizardOwnsBackup && (
-          <>
-            <Section heading="Full browser recovery" level={2}>
-              <p className="type-body text-muted mb-3">
-                Back up all RollKeeper browser data or stage a recovery file for
-                review without replacing active values.
-              </p>
-              <DeviceRecoveryControls />
-              <CharacterStorageMigrationControls />
-            </Section>
-            <CharacterCloudBackupControls
-              characters={characters}
-              onAddCharacter={character =>
-                addCloudRecoveredCharacter(character as PlayerCharacter)
-              }
-            />
-            <CharacterAutomaticSyncControls characters={characters} />
-          </>
-        )}
+        <Section heading="Full browser recovery" level={2}>
+          <p className="type-body text-muted mb-3">
+            Back up all RollKeeper browser data or stage a recovery file for
+            review without replacing active values.
+          </p>
+          <DeviceRecoveryControls />
+          <CharacterStorageMigrationControls />
+        </Section>
 
         <Section heading="Animations" level={2}>
           <Button

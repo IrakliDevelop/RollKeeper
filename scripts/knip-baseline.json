@@ -3,7 +3,6 @@
     "scripts/start-guest-manual-server.mjs",
     "src/components/shared/conditions/index.ts",
     "src/components/shared/index.ts",
-    "src/components/ui/character/PlayerBackupWizard/steps/ManagementPanel.tsx",
     "src/components/ui/character/equipment/index.ts",
     "src/components/ui/feedback/index.ts",
     "src/components/ui/game/index.ts",

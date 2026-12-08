@@ -1,22 +1,6 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-
-import { PLAYER_BACKUP_COPY as COPY } from '@/lib/playerBackup/playerBackupCopy';
-import { expectPlayerBackupVocabulary } from '@/test/helpers';
-
-const flags = vi.hoisted(() => ({ wizardVisible: false }));
-
-vi.mock('@/lib/playerBackup/playerBackupFlags', async importOriginal => {
-  const actual =
-    await importOriginal<
-      typeof import('@/lib/playerBackup/playerBackupFlags')
-    >();
-  return {
-    ...actual,
-    isPlayerBackupWizardVisible: () => flags.wizardVisible,
-  };
-});
 
 vi.mock('@/lib/indexeddb/characterCutoverSelection', async importOriginal => {
   const actual =
@@ -68,11 +52,9 @@ import { PersistenceBootstrap } from '@/components/PersistenceBootstrap';
 describe('PersistenceBootstrap recovery shell', () => {
   afterEach(() => {
     cleanup();
-    flags.wizardVisible = false;
   });
 
   it('keeps the technical flag-off recovery screen', async () => {
-    flags.wizardVisible = false;
     render(
       <PersistenceBootstrap>
         <p>children</p>
@@ -87,23 +69,5 @@ describe('PersistenceBootstrap recovery shell', () => {
     expect(
       screen.getByRole('button', { name: 'Download current character data' })
     ).toBeInTheDocument();
-  });
-
-  it('renders the friendly wizard recovery shell when the umbrella flag is on', async () => {
-    flags.wizardVisible = true;
-    const { container } = render(
-      <PersistenceBootstrap>
-        <p>children</p>
-      </PersistenceBootstrap>
-    );
-    expect(
-      await screen.findByRole('heading', { name: COPY.recovery.title })
-    ).toBeInTheDocument();
-    expect(screen.getByText(COPY.recovery.description)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(COPY.recovery.restoreFrom)
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/localStorage/i)).not.toBeInTheDocument();
-    await waitFor(() => expectPlayerBackupVocabulary(container));
   });
 });

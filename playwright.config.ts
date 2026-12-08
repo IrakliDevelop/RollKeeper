@@ -6,7 +6,6 @@ export default defineConfig({
   // webServer does not start (the relay, Redis) run only under that config.
   testIgnore: [
     '**/auth/**',
-    '**/auth-wizard/**',
     '**/fog-of-war.spec.ts',
     '**/marker-loot-locked-claim.spec.ts',
     '**/shop-purchase-reconciliation.spec.ts',

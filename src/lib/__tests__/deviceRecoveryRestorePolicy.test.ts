@@ -10,9 +10,7 @@ import { CHARACTER_CLOUD_LINKS_STORAGE_KEY } from '@/lib/supabase/characterCloud
 import {
   decideGenericRestoreWrite,
   GENERIC_RESTORE_DENIED_CONTROL_PREFIXES,
-  genericRestorePreselectedKeys,
-  shouldUseLegacyGenericCharacterRestore,
-} from '../playerBackupRecoveryPolicy';
+} from '@/lib/deviceRecoveryRestorePolicy';
 
 const VALID_STORE = '{"state":{"items":[]},"version":1}';
 const VALID_V0 = '{"state":{"items":[]},"version":0}';
@@ -21,7 +19,7 @@ const VALID_ENVELOPE =
   '{"state":{"character":{"id":"hero-1","name":"Hero"}},"version":0}';
 const VALID_CANVAS = '{"shapes":[],"unknown":null}';
 
-describe('playerBackupRecoveryPolicy', () => {
+describe('deviceRecoveryRestorePolicy', () => {
   it.each([...LEGACY_EXACT_KEYS])(
     'permits missing registered managed key %s under legacy authority',
     key => {
@@ -165,33 +163,6 @@ describe('playerBackupRecoveryPolicy', () => {
     ).toBe('collision');
   });
 
-  it('does not preselect denied, identical, colliding, or quarantined keys', () => {
-    const current = new Map<string, string>([
-      ['rollkeeper-player-data', VALID_PLAYER],
-      ['rollkeeper-dm-data', '{"state":{"dmId":"kept"},"version":1}'],
-    ]);
-    expect(
-      genericRestorePreselectedKeys(
-        [
-          { key: 'rollkeeper-player-data', rawValue: VALID_PLAYER },
-          {
-            key: 'rollkeeper-dm-data',
-            rawValue: '{"state":{"dmId":"file"},"version":1}',
-          },
-          { key: 'rollkeeper-npc-data', rawValue: VALID_STORE },
-          { key: 'rollkeeper-future-feature', rawValue: 'opaque' },
-          { key: 'rollkeeper-calendar-data', rawValue: '{broken' },
-          {
-            key: CHARACTER_CLOUD_LINKS_STORAGE_KEY,
-            rawValue: '{"links":{}}',
-          },
-        ],
-        key => current.get(key) ?? null,
-        'legacy'
-      )
-    ).toEqual(['rollkeeper-npc-data']);
-  });
-
   it('excludes every character-family key from generic restore under active authority', () => {
     for (const key of [
       'rollkeeper-character',
@@ -228,44 +199,6 @@ describe('playerBackupRecoveryPolicy', () => {
         authority: 'legacy',
       })
     ).toBe('unavailable');
-  });
-
-  it('preview and restore share the policy so forged managed control keys never write', async () => {
-    const bundle = await captureDeviceBackup(
-      new Map([['rollkeeper-player-data', VALID_PLAYER]]),
-      {
-        appVersion: 'test',
-        runId: 'policy-parity',
-        timestamp: 'now',
-      }
-    );
-    bundle.entries.push({
-      key: CHARACTER_CLOUD_LINKS_STORAGE_KEY,
-      rawValue: '{"links":{"forged":true}}',
-      byteCount: 24,
-      sha256: '0'.repeat(64),
-      classification: 'managed',
-    });
-    const values = new Map<string, string>();
-    const target = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        values.set(key, value);
-      },
-    };
-    const preselected = genericRestorePreselectedKeys(
-      bundle.entries,
-      key => target.getItem(key),
-      'legacy'
-    );
-    expect(preselected).toEqual(['rollkeeper-player-data']);
-    const result = restoreRecoveryEntries(bundle, target, [
-      ...preselected,
-      CHARACTER_CLOUD_LINKS_STORAGE_KEY,
-    ]);
-    expect(result.restored).toEqual(['rollkeeper-player-data']);
-    expect(values.has(CHARACTER_CLOUD_LINKS_STORAGE_KEY)).toBe(false);
-    expect(values.get('rollkeeper-player-data')).toBe(VALID_PLAYER);
   });
 
   it('cannot install a selection marker or character family values from a post-cutover broad file', async () => {
@@ -336,26 +269,5 @@ describe('playerBackupRecoveryPolicy', () => {
     });
     expect(values.get('rollkeeper-player-data')).toBe(player);
     expect(values.get('rollkeeper-character:hero-1')).toBe(envelope);
-  });
-
-  it('uses generic legacy restore for any localStorage profile when local authority mutation is unavailable', () => {
-    expect(
-      shouldUseLegacyGenericCharacterRestore({
-        authority: 'localStorage',
-        localAuthorityMutation: false,
-      })
-    ).toBe(true);
-    expect(
-      shouldUseLegacyGenericCharacterRestore({
-        authority: 'localStorage',
-        localAuthorityMutation: true,
-      })
-    ).toBe(false);
-    expect(
-      shouldUseLegacyGenericCharacterRestore({
-        authority: 'indexedDB',
-        localAuthorityMutation: false,
-      })
-    ).toBe(false);
   });
 });

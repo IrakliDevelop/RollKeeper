@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "e2e-rollback-drill/rollback-drill.spec.ts": {
-    "no-console": {
-      "count": 1
-    }
-  },
   "e2e/map-sheet-drawer.spec.ts": {
     "complexity": {
       "count": 1
@@ -265,11 +260,6 @@
       "count": 2
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "src/components/PersistenceBootstrap.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -1058,60 +1048,6 @@
       "count": 1
     }
   },
-  "src/components/ui/character/PlayerBackupRecovery.hooks.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/PlayerBackupRecovery.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.fixtures.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.hooks.test.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.hooks.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 3
-    }
-  },
-  "src/components/ui/character/PlayerBackupWizard/PlayerBackupWizard.presentation.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/character/ToolProficienciesSection.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1206,19 +1142,6 @@
   },
   "src/components/ui/character/useCharacterAutomaticSync.ts": {
     "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/useCharacterCloudBackup.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/ui/character/usePlayerBackupDashboard.ts": {
-    "complexity": {
       "count": 1
     },
     "max-lines-per-function": {

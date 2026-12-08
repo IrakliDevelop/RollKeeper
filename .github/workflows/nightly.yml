@@ -196,52 +196,11 @@ jobs:
       - name: Backup and restore integration
         run: npm run test:db:backup-restore
 
-      - name: Player backup recovery with repeat
-        run: npx playwright test --config config/playwright/player-backup-recovery.config.ts --repeat-each=2
-
       - name: Upload backup-restore failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: nightly-backup-restore-failure-artifacts
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Stop local Supabase stack
-        if: always()
-        run: npx supabase stop --no-backup
-
-  rollback-drill:
-    name: Rollback drill
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Install Playwright Chromium
-        uses: ./.github/actions/install-playwright-chromium
-
-      - name: Start local Supabase stack
-        run: npm run db:start >/dev/null
-
-      - name: Rollback drill
-        run: npm run test:rollback:drill
-
-      - name: Upload rollback failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nightly-rollback-failure-artifacts
           path: |
             playwright-report/
             test-results/

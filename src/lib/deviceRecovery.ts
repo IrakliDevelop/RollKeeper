@@ -1,7 +1,7 @@
 import {
   decideGenericRestoreWrite,
   type CharacterRecoveryAuthority,
-} from '@/lib/playerBackup/playerBackupRecoveryPolicy';
+} from '@/lib/deviceRecoveryRestorePolicy';
 
 const DEVICE_BACKUP_FORMAT = 'rollkeeper-device-backup' as const;
 const DEVICE_BACKUP_FORMAT_VERSION = 1 as const;
