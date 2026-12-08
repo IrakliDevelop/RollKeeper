@@ -44,7 +44,6 @@ import { withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { CHARACTER_ACTION_CLASSIFICATION } from '@/store/characterActionClassification';
-import { planDmXpAward } from '@/store/characterActionResults';
 import { characterWriterLock } from '@/lib/characterWriterLock';
 import {
   advanceWatermark,
@@ -65,6 +64,7 @@ import { createSpellbookSlice } from '@/store/character/slices/spellbook';
 import { createExtendedFeaturesSlice } from '@/store/character/slices/extendedFeatures';
 import { createTrackableTraitsSlice } from '@/store/character/slices/trackableTraits';
 import { createRichTextSlice } from '@/store/character/slices/richText';
+import { createExperienceSlice } from '@/store/character/slices/experience';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -1191,37 +1191,7 @@ export const useCharacterStore = create<CharacterStore>()(
         ...createConditionsSlice(set, get, mutate),
 
         // XP management
-        addExperience: xpToAdd => {
-          mutate(character => ({
-            ...character,
-            experience: Math.max(0, character.experience + xpToAdd),
-          }));
-        },
-
-        setExperience: newXP => {
-          mutate(character => ({
-            ...character,
-            experience: Math.max(0, newXP),
-          }));
-        },
-
-        applyDmXpAward: award => {
-          const { character } = get();
-          const plan = planDmXpAward(character, award);
-          if (plan.status === 'duplicate') {
-            return { status: 'duplicate' as const, becamePending: false };
-          }
-          const applied = character.appliedDmXpAwardIds ?? [];
-          mutate(current => ({
-            ...current,
-            experience: plan.newXP,
-            appliedDmXpAwardIds: [...applied, award.id].slice(-150),
-          }));
-          return {
-            status: 'applied' as const,
-            becamePending: plan.becamePending,
-          };
-        },
+        ...createExperienceSlice(set, get, mutate),
 
         // Rich text content management
         ...createRichTextSlice(set, get, mutate),
