@@ -1,10 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useCharacterStore } from '@/store/characterStore';
 import { AUTOSAVE_DELAY } from '@/utils/constants';
-import { isBrowserCharacterCutoverParticipant } from '@/lib/indexeddb/characterCutoverSelection';
-import { awaitCharacterPersistenceResult } from '@/lib/indexeddb/characterPersistenceRuntime';
-import { recordAutomaticCharacterEdit } from '@/lib/supabase/automaticCharacterSyncRuntime';
-import { usePlayerStore } from '@/store/playerStore';
 
 interface UseAutoSaveOptions {
   delay?: number;
@@ -29,52 +25,6 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
     markSaved,
   } = useCharacterStore();
 
-  const finalizeIndexedDbSave = useCallback(
-    async (
-      result: Awaited<ReturnType<typeof awaitCharacterPersistenceResult>>
-    ) => {
-      if (!result.saved) {
-        localPersistenceFailureRef.current = true;
-        useCharacterStore.setState({ hasUnsavedChanges: true });
-        setSaveStatus('error');
-        return;
-      }
-      const playerStore = usePlayerStore.getState();
-      const liveCharacter = structuredClone(
-        useCharacterStore.getState().character
-      );
-      const activeBeforeRosterCommit = playerStore.getActiveCharacter();
-      let rosterResult = result;
-      if (
-        activeBeforeRosterCommit &&
-        activeBeforeRosterCommit.id === liveCharacter.id
-      ) {
-        playerStore.updateCharacterData(
-          activeBeforeRosterCommit.id,
-          liveCharacter
-        );
-        rosterResult = await awaitCharacterPersistenceResult();
-        if (!rosterResult.saved) {
-          localPersistenceFailureRef.current = true;
-          useCharacterStore.setState({ hasUnsavedChanges: true });
-          setSaveStatus('error');
-          return;
-        }
-      }
-      const activeCharacter = usePlayerStore.getState().getActiveCharacter();
-      if (activeCharacter) await recordAutomaticCharacterEdit(activeCharacter);
-      localPersistenceFailureRef.current = false;
-      markSaved();
-      setSaveStatus(
-        result.mirrorPending || rosterResult.mirrorPending
-          ? 'saved-local-mirror-pending'
-          : 'saved-local'
-      );
-      onAfterSaveRef.current?.();
-    },
-    [markSaved, setSaveStatus]
-  );
-
   const debouncedSave = useCallback(() => {
     if (localPersistenceFailureRef.current) return;
     if (saveTimeoutRef.current) {
@@ -90,16 +40,6 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
     saveTimeoutRef.current = setTimeout(() => {
       try {
         saveCharacter();
-        if (isBrowserCharacterCutoverParticipant()) {
-          void awaitCharacterPersistenceResult()
-            .then(finalizeIndexedDbSave)
-            .catch(() => {
-              localPersistenceFailureRef.current = true;
-              useCharacterStore.setState({ hasUnsavedChanges: true });
-              setSaveStatus('error');
-            });
-          return;
-        }
         setSaveStatus('saved');
         markSaved();
         onAfterSaveRef.current?.();
@@ -116,7 +56,6 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
     saveCharacter,
     setSaveStatus,
     markSaved,
-    finalizeIndexedDbSave,
   ]);
 
   const manualSave = useCallback(() => {
@@ -133,16 +72,6 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
 
     try {
       saveCharacter();
-      if (isBrowserCharacterCutoverParticipant()) {
-        void awaitCharacterPersistenceResult()
-          .then(finalizeIndexedDbSave)
-          .catch(() => {
-            localPersistenceFailureRef.current = true;
-            useCharacterStore.setState({ hasUnsavedChanges: true });
-            setSaveStatus('error');
-          });
-        return;
-      }
       setSaveStatus('saved');
       markSaved();
       onAfterSaveRef.current?.();
@@ -151,13 +80,7 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
       localPersistenceFailureRef.current = true;
       setSaveStatus('error');
     }
-  }, [
-    hasUnsavedChanges,
-    saveCharacter,
-    setSaveStatus,
-    markSaved,
-    finalizeIndexedDbSave,
-  ]);
+  }, [hasUnsavedChanges, saveCharacter, setSaveStatus, markSaved]);
 
   // Effect to trigger auto-save when data changes
   useEffect(() => {
@@ -239,17 +162,7 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
 
         try {
           saveCharacter();
-          if (isBrowserCharacterCutoverParticipant()) {
-            void awaitCharacterPersistenceResult()
-              .then(finalizeIndexedDbSave)
-              .catch(() => {
-                localPersistenceFailureRef.current = true;
-                useCharacterStore.setState({ hasUnsavedChanges: true });
-                useCharacterStore.getState().setSaveStatus('error');
-              });
-          } else {
-            markSaved();
-          }
+          markSaved();
         } catch (error) {
           console.error('Failed to save on visibility change:', error);
           localPersistenceFailureRef.current = true;
@@ -262,7 +175,7 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [hasUnsavedChanges, saveCharacter, markSaved, finalizeIndexedDbSave]);
+  }, [hasUnsavedChanges, saveCharacter, markSaved]);
 
   return {
     saveStatus,

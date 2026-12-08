@@ -26,9 +26,6 @@ import {
 } from '@/components/ui/feedback/confirm-dialog';
 import { DataSafetyBanner } from '@/components/ui/feedback/DataSafetyBanner';
 import { DeviceRecoveryControls } from '@/components/ui/feedback/DeviceRecoveryControls';
-import { CharacterStorageMigrationControls } from '@/components/ui/feedback/CharacterStorageMigrationControls';
-import { awaitCharacterPersistenceResult } from '@/lib/indexeddb/characterPersistenceRuntime';
-import { recordAutomaticCharacterDelete } from '@/lib/supabase/automaticCharacterSyncRuntime';
 import { useStorageQuotaListener } from '@/hooks/useStorageQuotaListener';
 import {
   exportAllCharactersToFile,
@@ -135,18 +132,8 @@ export default function PlayerDashboardPage() {
       tone: 'danger',
     });
     if (!confirmed) return;
-    // Read the roster after the dialog: it may have changed while it was open.
-    const beforeImage = usePlayerStore
-      .getState()
-      .characters.find(character => character.id === characterId);
     deleteCharacter(characterId);
     setFocusSection('archived');
-    if (beforeImage) {
-      void awaitCharacterPersistenceResult().then(result => {
-        if (result.saved) return recordAutomaticCharacterDelete(beforeImage);
-        return undefined;
-      });
-    }
   };
 
   const handleDuplicateCharacter = async (character: PlayerCharacter) => {
@@ -480,7 +467,6 @@ export default function PlayerDashboardPage() {
             review without replacing active values.
           </p>
           <DeviceRecoveryControls />
-          <CharacterStorageMigrationControls />
         </Section>
 
         <Section heading="Animations" level={2}>

@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { initCrossTabNpcSync } from '@/lib/crossTabNpcSync';
-import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
 import { capAppliedSaleIds, capShopSalesLog } from '@/lib/shopSaleLedgerCaps';
 import { CampaignNPC } from '@/types/encounter';
@@ -858,7 +857,6 @@ export const useNPCStore = create<NPCStoreState>()(
     }),
     {
       name: NPC_STORAGE_KEY,
-      skipHydration: isIndexedDbMigrationEnabled(),
       storage: createJSONStorage(() =>
         typeof localStorage === 'undefined'
           ? createSafeStorage()

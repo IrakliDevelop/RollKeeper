@@ -3,7 +3,7 @@ import './globals.css';
 import ErrorBoundary from '@/components/ui/feedback/ErrorBoundary';
 import { ThemeProviderWrapper } from './ThemeProviderWrapper';
 import { MotionProvider } from './MotionProvider';
-import { PersistenceBootstrap } from '@/components/PersistenceBootstrap';
+import { PersistedStores } from '@/components/PersistedStores';
 import { StorageBlockedBanner } from '@/components/ui/feedback/StorageBlockedBanner';
 import { ConfirmDialogHost } from '@/components/ui/feedback/confirm-dialog';
 import { storageFallbackScript } from '@/lib/browserStorage';
@@ -20,22 +20,6 @@ export const metadata: Metadata = {
   },
 };
 
-const characterPersistenceScript =
-  process.env.NEXT_PUBLIC_CHARACTER_INDEXEDDB_CUTOVER_ENABLED === 'true'
-    ? `
-(function() {
-  try {
-    var raw = localStorage.getItem('rollkeeper:indexeddb-selection:guest:character');
-    var selection = raw ? JSON.parse(raw) : null;
-    if (selection && typeof selection.activatedEpoch === 'number' && typeof selection.activatedGeneration === 'string') {
-      document.documentElement.setAttribute('data-character-persistence-pending', 'true');
-      document.documentElement.style.visibility = 'hidden';
-    }
-  } catch (e) {}
-})();
-`
-    : '';
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -47,19 +31,13 @@ export default function RootLayout({
         {/* First, so no later script reads storage the browser refuses. */}
         <script dangerouslySetInnerHTML={{ __html: storageFallbackScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script
-          dangerouslySetInnerHTML={{ __html: characterPersistenceScript }}
-        />
       </head>
       <body className="antialiased" suppressHydrationWarning={true}>
         <ThemeProviderWrapper>
           <MotionProvider>
             <StorageBlockedBanner />
-            <PersistenceBootstrap>
-              <ErrorBoundary>{children}</ErrorBoundary>
-            </PersistenceBootstrap>
-            {/* Outside PersistenceBootstrap, which renders nothing until
-                storage is ready, because its providers open dialogs too. */}
+            <PersistedStores />
+            <ErrorBoundary>{children}</ErrorBoundary>
             <ConfirmDialogHost />
           </MotionProvider>
         </ThemeProviderWrapper>

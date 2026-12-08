@@ -1140,14 +1140,6 @@
       "count": 2
     }
   },
-  "src/components/ui/character/useCharacterAutomaticSync.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/components/ui/encounter/CombatConfigDialog.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -1222,11 +1214,6 @@
   },
   "src/components/ui/encounter/combat-screen/detail/StatBlockTraits.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/ui/feedback/CharacterStorageMigrationControls.tsx": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -1541,11 +1528,6 @@
       "count": 3
     }
   },
-  "src/lib/durableDm/__tests__/familyAuthorityNormalizer.test.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "src/lib/durableDm/calendarFamily.ts": {
     "complexity": {
       "count": 1
@@ -1606,151 +1588,8 @@
       "count": 1
     }
   },
-  "src/lib/indexeddb/__tests__/characterCandidateArbitration.test.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/__tests__/combatLogArchiveAuthority.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/lib/indexeddb/__tests__/shadowJournal.test.ts": {
     "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/automaticCharacterConflictService.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/automaticCharacterSyncRepository.ts": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 5
-    }
-  },
-  "src/lib/indexeddb/calendarAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/calendarRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/campaignSettingsAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/campaignSettingsRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/characterAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/characterCandidatePreview.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/characterCutoverSelection.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/characterPersistenceBootstrap.ts": {
-    "max-depth": {
-      "count": 2
-    }
-  },
-  "src/lib/indexeddb/characterRecovery.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/combatLogArchiveAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/combatLogArchiveRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/encounterAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/encounterRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/magicItemAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/magicItemRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
       "count": 1
     }
   },
@@ -1759,139 +1598,12 @@
       "count": 1
     }
   },
-  "src/lib/indexeddb/migrationEngine.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/migrationRecovery.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/indexeddb/migrationValidation.ts": {
     "complexity": {
       "count": 1
     }
   },
-  "src/lib/indexeddb/npcAuthority.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/npcRepository.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/lib/markerLootClaims.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/__tests__/playerBackupConflictCoordinator.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/__tests__/playerBackupCoordinator.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/__tests__/playerBackupManagement.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/__tests__/playerBackupOnlineExecution.test.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupConflictCoordinator.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
-  "src/lib/playerBackup/playerBackupConflictResolution.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupCoordinator.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 5
-    }
-  },
-  "src/lib/playerBackup/playerBackupCopy.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupDashboard.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupOngoingExecution.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupOnlineExecution.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupRunRepository.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/playerBackup/playerBackupSafety.ts": {
     "complexity": {
       "count": 1
     }
@@ -1914,43 +1626,6 @@
   "src/lib/shopPurchases.ts": {
     "complexity": {
       "count": 2
-    }
-  },
-  "src/lib/supabase/automaticCharacterSyncService.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/supabase/automaticCharacterSyncValidation.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/supabase/automaticCharacterSyncWorker.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/supabase/browserAutomaticCharacterSync.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/supabase/manualCharacterCloudService.ts": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
     }
   },
   "src/lib/xpAwardQueue.ts": {

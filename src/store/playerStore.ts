@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
-import { isBrowserCharacterCutoverParticipant } from '@/lib/indexeddb/characterCutoverSelection';
-import { createCharacterFamilyStateStorage } from '@/lib/indexeddb/characterPersistenceRuntime';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { initCrossTabRosterSync } from '@/lib/crossTabRosterSync';
 import { CharacterState, CharacterExport } from '@/types/character';
@@ -70,9 +68,6 @@ interface PlayerStoreState {
   archiveCharacter: (characterId: string) => void;
   restoreCharacter: (characterId: string) => void;
   duplicateCharacter: (characterId: string, newName: string) => string;
-  addCloudRecoveredCharacter: (character: PlayerCharacter) => boolean;
-  replaceCloudRecoveredCharacter: (character: PlayerCharacter) => boolean;
-  discardCloudRecoveredCharacter: (characterId: string) => void;
 
   // Character selection
   setActiveCharacter: (characterId: string | null) => void;
@@ -168,27 +163,6 @@ function nextCharacterMarkerTime(
     (marker?.deletedAt ?? 0) + 1,
     (marker?.resolvedAt ?? 0) + 1
   );
-}
-
-function resolvedCharacterMarker(
-  state: {
-    characters: PlayerCharacter[];
-    characterTombstones: Record<string, CharacterDeletionTombstone>;
-  },
-  character: PlayerCharacter
-): CharacterDeletionTombstone {
-  const existingMarker = state.characterTombstones[character.id];
-  const existingCharacter = state.characters.find(
-    candidate => candidate.id === character.id
-  );
-  return {
-    id: character.id,
-    deletedAt: existingMarker?.deletedAt ?? 0,
-    resolvedAt: nextCharacterMarkerTime(existingMarker),
-    beforeImage: structuredClone(
-      existingMarker?.beforeImage ?? existingCharacter ?? character
-    ),
-  };
 }
 
 // Migration function
@@ -430,44 +404,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
         return newPlayerCharacter.id;
       },
 
-      addCloudRecoveredCharacter: character => {
-        if (get().characters.some(candidate => candidate.id === character.id)) {
-          return false;
-        }
-        const recovered = structuredClone(character);
-        set(state => ({
-          characters: [...state.characters, recovered],
-          characterTombstones: {
-            ...state.characterTombstones,
-            [recovered.id]: resolvedCharacterMarker(state, recovered),
-          },
-        }));
-        return true;
-      },
-
-      replaceCloudRecoveredCharacter: character => {
-        if (
-          !get().characters.some(candidate => candidate.id === character.id)
-        ) {
-          return false;
-        }
-        const recovered = structuredClone(character);
-        set(state => ({
-          characters: state.characters.map(candidate =>
-            candidate.id === recovered.id ? recovered : candidate
-          ),
-          characterTombstones: {
-            ...state.characterTombstones,
-            [recovered.id]: resolvedCharacterMarker(state, recovered),
-          },
-        }));
-        return true;
-      },
-
-      discardCloudRecoveredCharacter: characterId => {
-        set(state => tombstoneCharacterFromRoster(state, characterId));
-      },
-
       // Character selection
       setActiveCharacter: characterId => {
         // Update last played time when setting active
@@ -572,14 +508,10 @@ export const usePlayerStore = create<PlayerStoreState>()(
     }),
     {
       name: PLAYER_STORAGE_KEY,
-      skipHydration: isBrowserCharacterCutoverParticipant(),
       storage: createJSONStorage(() =>
-        typeof localStorage !== 'undefined'
-          ? createCharacterFamilyStateStorage({
-              backing: localStorage,
-              participant: isBrowserCharacterCutoverParticipant(),
-            })
-          : createSafeStorage()
+        createSafeStorage(
+          typeof localStorage !== 'undefined' ? localStorage : undefined
+        )
       ),
       version: 1,
       merge: (persistedState, currentState) => ({

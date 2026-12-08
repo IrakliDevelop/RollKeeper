@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CalendarAuthority } from '@/lib/indexeddb/calendarAuthority';
-import type { CampaignSettingsAuthority } from '@/lib/indexeddb/campaignSettingsAuthority';
-import type { CombatLogArchiveAuthority } from '@/lib/indexeddb/combatLogArchiveAuthority';
-import type { EncounterAuthority } from '@/lib/indexeddb/encounterAuthority';
-import type { MagicItemAuthority } from '@/lib/indexeddb/magicItemAuthority';
-import type { NpcAuthority } from '@/lib/indexeddb/npcAuthority';
-
 import {
   normalizeFamilyAuthority,
   toAuthorityPointerView,
   type AuthorityPointerView,
   type NormalizedAuthorityInconsistent,
-  type RawAuthorityPointerRecord,
 } from '../familyAuthorityNormalizer';
 
 const scope = { accountId: 'account-1', campaignId: 'campaign-1' };
@@ -342,59 +334,3 @@ describe('toAuthorityPointerView', () => {
     ).toEqual(pointerView('localStorage', 2));
   });
 });
-
-/**
- * Type-level only — never called at runtime. `npm run type-check` (and
- * `npx tsc --noEmit`) fail if either function stops compiling the way its
- * name promises, which is the whole point: neither claim can be verified by
- * running the suite, only by the compiler.
- */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
-// Fix round 2, review finding 1: the brand on `AuthorityPointerView` must
-// make it a compile error to pass a raw reader's return (non-nullable,
-// structurally `{ authority, epoch, ... }`) straight through as `pointer`
-// without going through `toAuthorityPointerView` first. If this function
-// ever compiles without the `@ts-expect-error`, the brand has been weakened
-// and the bug fix round 1 closed — a synthesized default misread as a real
-// record — is reachable again.
-function typeLevelProof_rawReaderCannotBypassTheBrand(raw: NpcAuthority) {
-  normalizeFamilyAuthority({
-    marker: null,
-    // @ts-expect-error -- NpcAuthority (and its five siblings) must not be
-    // assignable to the branded AuthorityPointerView; only
-    // toAuthorityPointerView can produce one.
-    pointer: raw,
-    accountId: 'account-1',
-    campaignId: 'campaign-1',
-  });
-}
-
-// Fix round 2, review finding 2: bridges RawAuthorityPointerRecord to the six
-// real reader authority unions so a future write path that drops a field
-// toAuthorityPointerView relies on (namespace) fails to compile here, rather
-// than silently misclassifying a real record as "no record" with no test
-// catching it. Verified by inspection that all six unions
-// (campaignSettingsAuthority.ts, calendarAuthority.ts, magicItemAuthority.ts,
-// npcAuthority.ts, encounterAuthority.ts, combatLogArchiveAuthority.ts) are
-// structurally identical except for the `family` literal — this bridges all
-// six anyway, since doing so costs nothing and is stronger evidence than
-// bridging one and asserting the rest match by inspection alone.
-function typeLevelProof_realReaderUnionsBridgeToRawRecord(
-  campaignSettings: CampaignSettingsAuthority,
-  calendar: CalendarAuthority,
-  magicItem: MagicItemAuthority,
-  npc: NpcAuthority,
-  encounter: EncounterAuthority,
-  combatLogArchive: CombatLogArchiveAuthority
-): RawAuthorityPointerRecord[] {
-  return [
-    campaignSettings,
-    calendar,
-    magicItem,
-    npc,
-    encounter,
-    combatLogArchive,
-  ];
-}
-/* eslint-enable @typescript-eslint/no-unused-vars */

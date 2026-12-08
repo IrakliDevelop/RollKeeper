@@ -93,37 +93,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  checkpoint-matrix:
-    name: Checkpoint matrix durability
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - name: Install Playwright Chromium
-        uses: ./.github/actions/install-playwright-chromium
-
-      - name: Checkpoint matrix nightly
-        run: npm run test:checkpoint-matrix:nightly
-
-      - name: Upload checkpoint failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nightly-checkpoint-failure-artifacts
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: warn
-          retention-days: 14
-
   sheet-drawer-e2e:
     name: Map sheet drawer e2e
     runs-on: ubuntu-latest

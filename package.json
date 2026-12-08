@@ -39,7 +39,6 @@
     "test:fog:e2e": "playwright test --config config/playwright/fog.config.ts",
     "test:indexeddb:e2e": "playwright test --config config/playwright/indexeddb.config.ts",
     "test:reconnect:nightly": "playwright test e2e/single-writer-sync.spec.ts e2e/cross-tab-character.spec.ts e2e/cross-tab-encounter.spec.ts e2e/roster-clobber.spec.ts --repeat-each=3 && playwright test --config config/playwright/reconnect.nightly.config.ts",
-    "test:checkpoint-matrix:nightly": "playwright test --config config/playwright/checkpoint-matrix.nightly.config.ts",
     "test:auth:e2e": "playwright test --config config/playwright/auth.config.ts",
     "test:loot:e2e": "playwright test --config config/playwright/loot.config.ts",
     "test:shop:e2e": "playwright test --config config/playwright/shop.config.ts",

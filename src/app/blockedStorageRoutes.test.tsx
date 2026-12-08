@@ -58,21 +58,6 @@ const ROUTES = [
   { path: '/dm', page: () => import('@/app/dm/page') },
 ] as const;
 
-const FLAG_SETS = [
-  ['default flags', {}],
-  [
-    'character cutover enabled',
-    {
-      NEXT_PUBLIC_CHARACTER_INDEXEDDB_CUTOVER_ENABLED: 'true',
-      NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE: 'true',
-    },
-  ],
-  [
-    'IndexedDB migration enabled',
-    { NEXT_PUBLIC_INDEXEDDB_MIGRATION_ENABLED: 'true' },
-  ],
-] as const;
-
 const originals = {
   localStorage: Object.getOwnPropertyDescriptor(window, 'localStorage')!,
   sessionStorage: Object.getOwnPropertyDescriptor(window, 'sessionStorage')!,
@@ -100,7 +85,7 @@ async function renderRoot(route: (typeof ROUTES)[number]) {
     await Promise.all([
       import('@/app/ThemeProviderWrapper'),
       import('@/components/ui/feedback/StorageBlockedBanner'),
-      import('@/components/PersistenceBootstrap'),
+      import('@/components/PersistedStores'),
       import('@/components/ui/feedback/ErrorBoundary'),
       route.page(),
     ]);
@@ -109,11 +94,10 @@ async function renderRoot(route: (typeof ROUTES)[number]) {
   render(
     <ThemeProviderWrapper>
       <StorageBlockedBanner />
-      <boot.PersistenceBootstrap>
-        <ErrorBoundary>
-          <Page />
-        </ErrorBoundary>
-      </boot.PersistenceBootstrap>
+      <boot.PersistedStores />
+      <ErrorBoundary>
+        <Page />
+      </ErrorBoundary>
     </ThemeProviderWrapper>
   );
   await act(async () => {
@@ -163,11 +147,7 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-storage-blocked');
 });
 
-describe.each(FLAG_SETS)('blocked browser storage (%s)', (_label, env) => {
-  beforeEach(() => {
-    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
-  });
-
+describe('blocked browser storage (default flags)', () => {
   it.each(ROUTES)('renders $path on memory storage', async route => {
     blockStorage();
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
