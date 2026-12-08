@@ -841,7 +841,7 @@ describe('encounterStore', () => {
 
   // ── Lair Actions ──
 
-  describe('useLairAction / resetLairActions', () => {
+  describe('useLairAction', () => {
     it('marks a lair action as used', () => {
       const encId = useEncounterStore.getState().createEncounter('Battle');
       const entityId = useEncounterStore.getState().addEntity(
@@ -871,36 +871,6 @@ describe('encounterStore', () => {
         .entities[0];
       expect(entity.lairActions![0].usedThisRound).toBe(true);
       expect(entity.lairActions![1].usedThisRound).toBe(false);
-    });
-
-    it('resetLairActions resets all to unused', () => {
-      const encId = useEncounterStore.getState().createEncounter('Battle');
-      const entityId = useEncounterStore.getState().addEntity(
-        encId,
-        createMockEncounterEntity({
-          type: 'lair',
-          lairActions: [
-            {
-              id: 'la-1',
-              name: 'Quake',
-              description: 'Shake',
-              usedThisRound: true,
-            },
-            {
-              id: 'la-2',
-              name: 'Flood',
-              description: 'Water',
-              usedThisRound: true,
-            },
-          ],
-        })
-      );
-
-      useEncounterStore.getState().resetLairActions(encId, entityId);
-
-      const entity = useEncounterStore.getState().getEncounter(encId)!
-        .entities[0];
-      expect(entity.lairActions!.every(la => !la.usedThisRound)).toBe(true);
     });
   });
 
@@ -932,54 +902,6 @@ describe('encounterStore', () => {
         .getEncountersByCampaign('CAMP-MISSING');
 
       expect(results).toHaveLength(0);
-    });
-  });
-
-  // ── Active encounter ──
-
-  describe('setActiveEncounter', () => {
-    it('sets the active encounter id', () => {
-      const id = useEncounterStore.getState().createEncounter('Fight');
-      useEncounterStore.getState().setActiveEncounter(null);
-      expect(useEncounterStore.getState().activeEncounterId).toBeNull();
-
-      useEncounterStore.getState().setActiveEncounter(id);
-      expect(useEncounterStore.getState().activeEncounterId).toBe(id);
-    });
-  });
-
-  // ── setTurn ──
-
-  describe('setTurn', () => {
-    it('jumps to the specified entity index', () => {
-      const encId = setupEncounterWithEntities([
-        { name: 'A', initiative: 20, initiativeModifier: 0 },
-        { name: 'B', initiative: 15, initiativeModifier: 0 },
-        { name: 'C', initiative: 10, initiativeModifier: 0 },
-      ]);
-      useEncounterStore.getState().startCombat(encId);
-
-      const enc = useEncounterStore.getState().getEncounter(encId)!;
-      const targetEntityId = enc.entities[2].id; // 'C'
-
-      useEncounterStore.getState().setTurn(encId, targetEntityId);
-
-      expect(
-        useEncounterStore.getState().getEncounter(encId)!.currentTurn
-      ).toBe(2);
-    });
-
-    it('does nothing when entity id is not found', () => {
-      const encId = setupEncounterWithEntities([
-        { name: 'A', initiative: 20, initiativeModifier: 0 },
-      ]);
-      useEncounterStore.getState().startCombat(encId);
-
-      useEncounterStore.getState().setTurn(encId, 'nonexistent-id');
-
-      expect(
-        useEncounterStore.getState().getEncounter(encId)!.currentTurn
-      ).toBe(0);
     });
   });
 
@@ -1161,63 +1083,6 @@ describe('encounterStore', () => {
       expect(
         updated.find(c => c.name === 'Deafened')!.duration
       ).toBeUndefined();
-    });
-  });
-
-  // ── reorderEntities ──
-
-  describe('reorderEntities', () => {
-    it('reorders entities to match the supplied id order', () => {
-      const encId = useEncounterStore.getState().createEncounter('Battle');
-      const idA = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'A' }));
-      const idB = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'B' }));
-      const idC = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'C' }));
-
-      useEncounterStore.getState().reorderEntities(encId, [idC, idA, idB]);
-
-      const entities = useEncounterStore
-        .getState()
-        .getEncounter(encId)!.entities;
-      expect(entities.map(e => e.name)).toEqual(['C', 'A', 'B']);
-    });
-
-    it('sets sortOrder to manual', () => {
-      const encId = useEncounterStore.getState().createEncounter('Battle');
-      const idA = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'A' }));
-
-      useEncounterStore.getState().reorderEntities(encId, [idA]);
-
-      expect(useEncounterStore.getState().getEncounter(encId)!.sortOrder).toBe(
-        'manual'
-      );
-    });
-
-    it('ignores unknown entity ids', () => {
-      const encId = useEncounterStore.getState().createEncounter('Battle');
-      const idA = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'A' }));
-      const idB = useEncounterStore
-        .getState()
-        .addEntity(encId, createMockEncounterEntity({ name: 'B' }));
-
-      // Provide one valid and one bogus id
-      useEncounterStore
-        .getState()
-        .reorderEntities(encId, [idB, 'ghost-id', idA]);
-
-      const entities = useEncounterStore
-        .getState()
-        .getEncounter(encId)!.entities;
-      expect(entities.map(e => e.name)).toEqual(['B', 'A']);
     });
   });
 

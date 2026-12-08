@@ -159,7 +159,6 @@ interface EncounterStoreState {
   deleteEncounter: (id: string) => void;
   updateEncounter: (id: string, updates: Partial<Encounter>) => void;
   getEncounter: (id: string) => Encounter | undefined;
-  setActiveEncounter: (id: string | null) => void;
 
   // Entity management
   addEntity: (
@@ -178,13 +177,11 @@ interface EncounterStoreState {
   endCombat: (encounterId: string) => void;
   nextTurn: (encounterId: string) => void;
   prevTurn: (encounterId: string) => void;
-  setTurn: (encounterId: string, entityId: string) => void;
 
   // Initiative
   setInitiative: (encounterId: string, entityId: string, value: number) => void;
   rollInitiative: (encounterId: string, entityId: string) => number;
   rollAllInitiatives: (encounterId: string) => void;
-  reorderEntities: (encounterId: string, entityIds: string[]) => void;
   setPendingInitiativeRequest: (
     encounterId: string,
     req: { requestId: string; requestedAt: number } | null
@@ -276,7 +273,6 @@ interface EncounterStoreState {
     entityId: string,
     actionId: string
   ) => void;
-  resetLairActions: (encounterId: string, entityId: string) => void;
 
   // Long rest
   longRestEntity: (encounterId: string, entityId: string) => void;
@@ -574,10 +570,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
         return get().encounters.find(e => e.id === id);
       },
 
-      setActiveEncounter: id => {
-        set({ activeEncounterId: id });
-      },
-
       // Entity management
 
       addEntity: (encounterId, entityData) => {
@@ -766,24 +758,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
         }));
       },
 
-      setTurn: (encounterId, entityId) => {
-        set(state => ({
-          encounters: updateEncounterById(
-            state.encounters,
-            encounterId,
-            enc => {
-              const idx = enc.entities.findIndex(e => e.id === entityId);
-              if (idx === -1) return enc;
-              return {
-                ...enc,
-                currentTurn: idx,
-                updatedAt: new Date().toISOString(),
-              };
-            }
-          ),
-        }));
-      },
-
       // Initiative
 
       setInitiative: (encounterId, entityId, value) => {
@@ -863,27 +837,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
               }),
               updatedAt: new Date().toISOString(),
             })
-          ),
-        }));
-      },
-
-      reorderEntities: (encounterId, entityIds) => {
-        set(state => ({
-          encounters: updateEncounterById(
-            state.encounters,
-            encounterId,
-            enc => {
-              const entityMap = new Map(enc.entities.map(e => [e.id, e]));
-              const reordered = entityIds
-                .map(id => entityMap.get(id))
-                .filter((e): e is EncounterEntity => e !== undefined);
-              return {
-                ...enc,
-                entities: reordered,
-                sortOrder: 'manual' as const,
-                updatedAt: new Date().toISOString(),
-              };
-            }
           ),
         }));
       },
@@ -1522,23 +1475,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
               lairActions: e.lairActions?.map(la =>
                 la.id === actionId ? { ...la, usedThisRound: true } : la
               ),
-            })
-          ),
-        }));
-      },
-
-      resetLairActions: (encounterId, entityId) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              lairActions: e.lairActions?.map(la => ({
-                ...la,
-                usedThisRound: false,
-              })),
             })
           ),
         }));
