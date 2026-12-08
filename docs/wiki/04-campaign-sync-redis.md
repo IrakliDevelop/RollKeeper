@@ -3,10 +3,10 @@
 This is the real-time DM ↔ player sync used during an active session — rosters,
 initiative, effects, battle map state, calendar. It is **ephemeral** (Upstash
 Redis, no long-term durability guarantee) and entirely separate from the
-Supabase-backed durable storage covered in [05](05-cloud-backend-supabase.md)
-and [06](06-player-backup-wizard.md). Don't conflate the two: this system
-answers "what is happening in the session right now"; Supabase answers "what
-survives across devices/sessions/backups."
+Supabase features in [05](05-cloud-backend-supabase.md) (sign-in, DM cloud
+workspaces, guest sessions, membership). Character and campaign data is
+stored in the browser ([03](03-persistence-and-local-storage.md)); this
+system answers "what is happening in the session right now."
 
 ## Core hook: `useCampaignSync`
 

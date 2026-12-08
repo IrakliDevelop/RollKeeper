@@ -1,8 +1,7 @@
 # State Management
 
-All client state is Zustand (`persist` middleware → localStorage, except where
-a store has since been wired into the IndexedDB cutover — see
-[03](03-persistence-and-storage-migration.md)). This is a bigger set of stores
+All client state is Zustand (`persist` middleware → localStorage, see
+[03](03-persistence-and-local-storage.md)). This is a bigger set of stores
 than "the character store" — 11 persisted stores plus 2 non-persisted
 coordination helpers, all in `src/store/`.
 
@@ -10,8 +9,8 @@ coordination helpers, all in `src/store/`.
 
 | Store | Scope | Persist key | Notes |
 |---|---|---|---|
-| `characterStore.ts` | Active character (one at a time), all game mechanics | `rollkeeper-character` | ~5,500 lines. Wired into IndexedDB cutover (`isBrowserCharacterCutoverParticipant`, `createPerCharacterStorage`, `armCanonicalPersistence`, watermarks) and cross-tab sync. Read [03](03-persistence-and-storage-migration.md) before editing persistence-adjacent code here. |
-| `playerStore.ts` | Multi-character roster, player settings, avatar, campaign link per character | `rollkeeper-player-data` | Holds `characters: PlayerCharacter[]`, `activeCharacterId`, and `characterTombstones` (soft-delete with a `beforeImage` for undo). Wired to `createCharacterFamilyStateStorage` and `initCrossTabRosterSync`. |
+| `characterStore.ts` | Active character (one at a time), all game mechanics | `rollkeeper-character:<id>` (one envelope per character) | ~5,800 lines. Persists through `createPerCharacterStorage` (armed by `armCanonicalPersistence`, written only by the tab holding the writer lock) and takes part in cross-tab sync. Read [03](03-persistence-and-local-storage.md) before editing persistence-adjacent code here. |
+| `playerStore.ts` | Multi-character roster, player settings, avatar, campaign link per character | `rollkeeper-player-data` | Holds `characters: PlayerCharacter[]`, `activeCharacterId`, and `characterTombstones` (soft-delete with a `beforeImage` for undo). Persists through `createSafeStorage`; `initCrossTabRosterSync` keeps tabs in step. |
 | `dmStore.ts` | DM identity (auto-generated ID) and campaign list | DM storage key | |
 | `encounterStore.ts` | Encounter entities (combat participants, initiative order, HP/conditions) | `rollkeeper-encounter-data` | Campaign-scoped. See encounter architecture notes below. |
 | `npcStore.ts` | NPC library | NPC storage key | **Global, not campaign-scoped** — a saved NPC is available across all campaigns. |

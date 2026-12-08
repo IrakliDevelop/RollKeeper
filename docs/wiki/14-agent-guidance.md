@@ -22,23 +22,21 @@ this repo.
   common (see [12](12-conventions-and-workflow.md)).
 
 This wiki (`docs/wiki/`) exists to cover what those files don't: the
-sync/storage architecture (files 03–06), the fog-of-war/VTT subsystem (07),
+storage and sync architecture (03–05), the fog-of-war/VTT subsystem (07),
 and a map of the wider directory structure (01, 02, 08–11).
 
 ## Before touching sync or storage code
 
-1. Identify which system you're actually in — Redis live-session sync
-   ([04](04-campaign-sync-redis.md)), Supabase durable-DM family
-   ([05](05-cloud-backend-supabase.md)), player backup wizard
-   ([06](06-player-backup-wizard.md)), or the IndexedDB cutover machinery
-   ([03](03-persistence-and-storage-migration.md)). These four are easy to
-   conflate but have different consistency/durability guarantees.
+1. Identify which system you're actually in — browser persistence and
+   cross-tab sync ([03](03-persistence-and-local-storage.md)), Redis
+   live-session sync ([04](04-campaign-sync-redis.md)), or the flag-gated
+   Supabase features ([05](05-cloud-backend-supabase.md)). They have
+   different consistency and durability guarantees.
 2. Check the relevant feature flag before asserting current behavior
    ([13](13-feature-flags-and-gated-work.md)).
-3. Follow the existing per-domain pattern (authority/repository/migration
-   trio, or family/awareStorage/httpGateway/syncService trio) rather than
-   inventing a new shape — six domains already share these patterns
-   consistently.
+3. A new `characterStore` action that changes character state needs a
+   classification in `src/store/characterActionClassification.ts` for the
+   cross-tab single-writer protocol.
 
 ## Manual browser acceptance gate
 

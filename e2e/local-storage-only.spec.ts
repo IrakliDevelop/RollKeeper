@@ -24,7 +24,10 @@ async function databaseNames(page: Page): Promise<string[]> {
   );
 }
 
-test('untouched profile keeps byte-compatible localStorage behavior and makes zero IndexedDB calls', async ({
+// The player roster and DM data live in localStorage. Opening /player must
+// leave both entries byte-identical and must not create the rollkeeper-local
+// IndexedDB database (only the DM cloud workspace controls open it).
+test('player page keeps localStorage byte-identical and opens no rollkeeper-local database', async ({
   browser,
 }) => {
   const context = await browser.newContext();

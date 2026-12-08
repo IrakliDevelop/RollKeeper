@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  integration-families:
-    name: Durable family integration suites
+  integration-suites:
+    name: Guest, loot and shop integration suites
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -29,24 +29,6 @@ jobs:
 
       - name: Start local Supabase stack
         run: npm run db:start >/dev/null
-
-      - name: Calendar documents integration
-        run: npm run test:calendar:integration
-
-      - name: Campaign settings integration
-        run: npm run test:campaign-settings:integration
-
-      - name: NPC documents integration
-        run: npm run test:npc:integration
-
-      - name: Magic item documents integration
-        run: npm run test:magic-item:integration
-
-      - name: Encounter documents integration
-        run: npm run test:encounter:integration
-
-      - name: Combat log archive documents integration
-        run: npm run test:combat-log-archive:integration
 
       - name: Guest HTTP
         run: npm run test:guest:http

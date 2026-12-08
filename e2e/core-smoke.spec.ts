@@ -17,12 +17,11 @@ const CHARACTER = 'Smoke Wizard';
 const WEAPON = 'Smoke Dagger';
 
 /** The banner's save indicator once the debounced auto-save has written the
- * sheet back: "All changes saved" on the localStorage path, "Saved on this
- * device" on the IndexedDB cutover path. */
+ * sheet back. */
 function savedIndicator(page: Page) {
-  return page
-    .getByRole('banner')
-    .getByText(/^(All changes saved|Saved on this device)$/);
+  return page.getByRole('banner').getByText('All changes saved', {
+    exact: true,
+  });
 }
 
 async function openTab(page: Page, name: string) {

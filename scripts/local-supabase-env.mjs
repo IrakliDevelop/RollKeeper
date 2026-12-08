@@ -66,33 +66,6 @@ export function expireLocalEmailOtp(email) {
   );
 }
 
-export function setLocalCharacterTombstone(characterId, deletedAt) {
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(characterId)) {
-    throw new Error('Invalid local fixture character ID');
-  }
-
-  const timestamp = new Date(deletedAt);
-  if (Number.isNaN(timestamp.valueOf())) {
-    throw new Error('Invalid local fixture tombstone timestamp');
-  }
-
-  execFileSync(
-    'docker',
-    [
-      'exec',
-      DATABASE_CONTAINER,
-      'psql',
-      '--username=postgres',
-      '--dbname=postgres',
-      '--command',
-      `update public.characters
-       set deleted_at = '${timestamp.toISOString()}'::timestamptz
-       where id = '${characterId}'::uuid;`,
-    ],
-    { stdio: 'pipe' }
-  );
-}
-
 export function provisionLocalWorkspaceClaim({
   authorizationId,
   claimantId,
@@ -125,29 +98,6 @@ export function provisionLocalWorkspaceClaim({
          extensions.digest('${token.replaceAll("'", "''")}', 'sha256'),
          statement_timestamp() + interval '1 hour'
        );`,
-    ],
-    { stdio: 'pipe' }
-  );
-}
-
-export function corruptLocalCampaignSettingsCurrentForTest(campaignId) {
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(campaignId)) {
-    throw new Error('Invalid local campaign fixture ID');
-  }
-  execFileSync(
-    'docker',
-    [
-      'exec',
-      DATABASE_CONTAINER,
-      'psql',
-      '--username=postgres',
-      '--dbname=postgres',
-      '--command',
-      `update public.campaign_documents
-       set payload = jsonb_build_object('stackableInspiration', false),
-           updated_at = statement_timestamp()
-       where campaign_id = '${campaignId}'::uuid
-         and family = 'campaign_settings';`,
     ],
     { stdio: 'pipe' }
   );
