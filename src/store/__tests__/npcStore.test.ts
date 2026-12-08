@@ -398,54 +398,6 @@ describe('npcStore — reorderNPCsSubset', () => {
   });
 });
 
-describe('npcStore — updateDeathSaves', () => {
-  beforeEach(() => {
-    useNPCStore.setState({
-      npcsByCampaign: {},
-      appliedShopSaleIds: {},
-      shopSalesLogByNpc: {},
-    });
-  });
-
-  it('sets death saves on the target NPC', () => {
-    const id = useNPCStore.getState().createNPC(CAMPAIGN, {
-      name: 'Dying Hero',
-      armorClass: '10',
-      maxHp: 10,
-      speed: '30 ft.',
-    });
-
-    useNPCStore
-      .getState()
-      .updateDeathSaves(CAMPAIGN, id, { successes: 2, failures: 1 });
-
-    const npc = useNPCStore.getState().getNPC(CAMPAIGN, id);
-    expect(npc?.deathSaves).toEqual({ successes: 2, failures: 1 });
-  });
-
-  it('does not affect other NPCs', () => {
-    const id1 = useNPCStore.getState().createNPC(CAMPAIGN, {
-      name: 'NPC 1',
-      armorClass: '10',
-      maxHp: 10,
-      speed: '30 ft.',
-    });
-    const id2 = useNPCStore.getState().createNPC(CAMPAIGN, {
-      name: 'NPC 2',
-      armorClass: '10',
-      maxHp: 10,
-      speed: '30 ft.',
-    });
-
-    useNPCStore
-      .getState()
-      .updateDeathSaves(CAMPAIGN, id1, { successes: 3, failures: 0 });
-
-    const npc2 = useNPCStore.getState().getNPC(CAMPAIGN, id2);
-    expect(npc2?.deathSaves).toBeUndefined();
-  });
-});
-
 describe('npcStore — spell management', () => {
   beforeEach(() => {
     useNPCStore.setState({
@@ -534,45 +486,6 @@ describe('npcStore — spell management', () => {
   });
 });
 
-describe('npcStore — setNPCSpellSlotUsed', () => {
-  beforeEach(() => {
-    useNPCStore.setState({
-      npcsByCampaign: {},
-      appliedShopSaleIds: {},
-      shopSalesLogByNpc: {},
-    });
-  });
-
-  it('sets used slots for the given level', () => {
-    const id = createNPCWithSpellcasting(CAMPAIGN);
-
-    // casterLevel 5 has { 1: 4, 2: 3, 3: 2 }
-    useNPCStore.getState().setNPCSpellSlotUsed(CAMPAIGN, id, 3, 2);
-
-    const npc = useNPCStore.getState().getNPC(CAMPAIGN, id);
-    expect(npc?.spellcasting?.slotsUsed[3]).toBe(2);
-  });
-
-  it('clamps used slots to the maximum available', () => {
-    const id = createNPCWithSpellcasting(CAMPAIGN);
-
-    // Level 3 max is 2 for casterLevel 5; request 99
-    useNPCStore.getState().setNPCSpellSlotUsed(CAMPAIGN, id, 3, 99);
-
-    const npc = useNPCStore.getState().getNPC(CAMPAIGN, id);
-    expect(npc?.spellcasting?.slotsUsed[3]).toBe(2);
-  });
-
-  it('clamps negative values to 0', () => {
-    const id = createNPCWithSpellcasting(CAMPAIGN);
-
-    useNPCStore.getState().setNPCSpellSlotUsed(CAMPAIGN, id, 1, -5);
-
-    const npc = useNPCStore.getState().getNPC(CAMPAIGN, id);
-    expect(npc?.spellcasting?.slotsUsed[1]).toBe(0);
-  });
-});
-
 describe('npcStore — spendNPCSpellSlot', () => {
   beforeEach(() => {
     useNPCStore.setState({
@@ -629,7 +542,7 @@ describe('npcStore — spendNPCSpellSlot', () => {
 
   it('clamps and reports no change', () => {
     const id = createNPCWithSpellcasting(CAMPAIGN);
-    useNPCStore.getState().setNPCSpellSlotUsed(CAMPAIGN, id, 1, 4);
+    useNPCStore.getState().spendNPCSpellSlot(CAMPAIGN, id, 1, 4);
     const before = useNPCStore.getState().getNPC(CAMPAIGN, id);
 
     const spentAtMax = useNPCStore
@@ -746,9 +659,9 @@ describe('npcStore — longRestNPC', () => {
       tempHp: 3,
       speed: '30 ft.',
     });
-    useNPCStore
-      .getState()
-      .updateDeathSaves(CAMPAIGN, id, { successes: 1, failures: 2 });
+    useNPCStore.getState().updateNPC(CAMPAIGN, id, {
+      deathSaves: { successes: 1, failures: 2 },
+    });
 
     useNPCStore.getState().longRestNPC(CAMPAIGN, id);
 
@@ -777,7 +690,7 @@ describe('npcStore — longRestNPC', () => {
     const id = createNPCWithSpellcasting(CAMPAIGN);
     const spell = { ...SPELL_BASE, freeCastMax: 2, freeCastsUsed: 2 };
     useNPCStore.getState().addSpellToNPC(CAMPAIGN, id, spell);
-    useNPCStore.getState().setNPCSpellSlotUsed(CAMPAIGN, id, 1, 4);
+    useNPCStore.getState().spendNPCSpellSlot(CAMPAIGN, id, 1, 4);
 
     useNPCStore.getState().longRestNPC(CAMPAIGN, id);
 

@@ -109,11 +109,6 @@ interface NPCStoreState {
     fromIndex: number,
     toIndex: number
   ) => void;
-  updateDeathSaves: (
-    campaignCode: string,
-    id: string,
-    deathSaves: { successes: number; failures: number }
-  ) => void;
   addSpellToNPC: (campaignCode: string, npcId: string, spell: Spell) => void;
   updateSpellOnNPC: (
     campaignCode: string,
@@ -125,12 +120,6 @@ interface NPCStoreState {
     campaignCode: string,
     npcId: string,
     spellId: string
-  ) => void;
-  setNPCSpellSlotUsed: (
-    campaignCode: string,
-    npcId: string,
-    level: number,
-    used: number
   ) => void;
   /**
    * Atomic slot spend from current store state: delta +1 spends, -1 restores.
@@ -390,22 +379,6 @@ export const useNPCStore = create<NPCStoreState>()(
         });
       },
 
-      updateDeathSaves: (campaignCode, id, deathSaves) => {
-        set(state => {
-          const existing = state.npcsByCampaign[campaignCode] ?? [];
-          return {
-            npcsByCampaign: {
-              ...state.npcsByCampaign,
-              [campaignCode]: existing.map(npc =>
-                npc.id === id
-                  ? { ...npc, deathSaves, updatedAt: new Date().toISOString() }
-                  : npc
-              ),
-            },
-          };
-        });
-      },
-
       addSpellToNPC: (campaignCode, npcId, spell) => {
         set(state => {
           const existing = state.npcsByCampaign[campaignCode] ?? [];
@@ -473,37 +446,6 @@ export const useNPCStore = create<NPCStoreState>()(
                     spells: npc.spellcasting.spells.filter(
                       s => s.id !== spellId
                     ),
-                  },
-                  updatedAt: new Date().toISOString(),
-                };
-              }),
-            },
-          };
-        });
-      },
-
-      setNPCSpellSlotUsed: (campaignCode, npcId, level, used) => {
-        set(state => {
-          const existing = state.npcsByCampaign[campaignCode] ?? [];
-          return {
-            npcsByCampaign: {
-              ...state.npcsByCampaign,
-              [campaignCode]: existing.map(npc => {
-                if (npc.id !== npcId || !npc.spellcasting) return npc;
-                const maxSlots = getNPCSpellSlots(
-                  npc.spellcasting.casterLevel,
-                  npc.spellcasting.slotOverrides
-                );
-                const max = maxSlots[level] ?? 0;
-                const clamped = Math.max(0, Math.min(used, max));
-                return {
-                  ...npc,
-                  spellcasting: {
-                    ...npc.spellcasting,
-                    slotsUsed: {
-                      ...npc.spellcasting.slotsUsed,
-                      [level]: clamped,
-                    },
                   },
                   updatedAt: new Date().toISOString(),
                 };
