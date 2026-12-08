@@ -12,7 +12,6 @@ function resetCombatLogStore() {
     encounters: {},
     combatLogTombstones: {},
     activeArchiveId: null,
-    lastAdmissionError: null,
   });
 }
 

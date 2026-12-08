@@ -127,18 +127,7 @@ export interface CombatLogState {
 
 export interface CombatLogTombstone {
   legacyId: string;
-  /** Campaign is carried here only, matching encounterAwareStorage.ts:32-36. */
+  /** The campaign is carried here only, on the before-image. */
   beforeImage: CombatLogState;
   deletedAt: string;
-}
-
-export type CombatLogAdmissionReason =
-  | 'record-bytes'
-  | 'item-count'
-  | 'total-bytes';
-
-export interface CombatLogAdmissionError {
-  archiveId: string;
-  reason: CombatLogAdmissionReason;
-  at: string;
 }

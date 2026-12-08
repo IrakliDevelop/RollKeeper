@@ -62,8 +62,8 @@ biggest, least-obvious subsystems are all under `src/lib/`:
 
 - `lib/indexeddb/` — localStorage→IndexedDB migration engine, per-domain
   authorities/repositories, cutover control ([03](03-persistence-and-storage-migration.md))
-- `lib/playerBackup/` — character cloud backup/restore wizard
-  ([06](06-player-backup-wizard.md))
+- `lib/playerBackup/` — character cloud backup/restore logic; its wizard UI
+  has been removed ([06](06-player-backup-wizard.md))
 - `lib/supabase/` — server-side Supabase gateways/services
 - Fog of war / battle-map sync/auth files directly under `lib/`
   ([07](07-battlemap-fog-fieldnotes.md))

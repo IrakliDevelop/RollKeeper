@@ -56,13 +56,11 @@ the report names the stage that broke. It runs in CI with the rest of
 | Script | Covers |
 |---|---|
 | `test:fog:e2e` | Fog of war ([07](07-battlemap-fog-fieldnotes.md)) |
-| `test:indexeddb:e2e` | IndexedDB migration + player-backup recovery together ([03](03-persistence-and-storage-migration.md), [06](06-player-backup-wizard.md)) |
-| `test:automatic-sync:e2e` | Automatic character cloud sync |
-| `test:auth:e2e` | Auth + auth wizard flows |
+| `test:indexeddb:e2e` | IndexedDB migration ([03](03-persistence-and-storage-migration.md)) |
+| `test:auth:e2e` | Auth flows |
 | `test:reconnect:nightly` | Cross-tab/single-writer sync repeated 3x, plus a dedicated reconnect drill — nightly, not part of normal CI |
 | `test:checkpoint-matrix:nightly` | Storage checkpoint matrix — nightly |
 | `test:sheet-drawer:e2e` | Player battle-map character-sheet drawer ([relay](07-battlemap-fog-fieldnotes.md)-backed) and the DM battle-map creature drawer — nightly only, not part of normal CI |
-| `test:rollback:drill` | `scripts/run-rollback-drill.mjs` — storage rollback verification |
 
 Nightly/drill suites are **not** expected to run on every PR — they exist for
 scheduled verification of the storage-migration and sync subsystems
@@ -74,12 +72,12 @@ manually rather than relying on default CI.
 
 `node --test scripts/*.integration.test.mjs`, run against a real local
 Supabase instance. Covers: DB integration, guest-session HTTP, membership
-(integration + HTTP), campaign-settings (integration + HTTP),
+(integration + HTTP), campaign-settings,
 calendar, magic-item, npc, encounter,
 combat-log-archive, auth, backup-restore drill, and a Supabase reset/replay
 check. Scripts: `test:db:integration`, `test:guest:http`,
-`test:membership:integration`/`:http`, `test:campaign-settings:integration`/
-`:http`, `test:calendar:integration`,
+`test:membership:integration`/`:http`, `test:campaign-settings:integration`,
+`test:calendar:integration`,
 `test:magic-item:integration`, `test:npc:integration`,
 `test:encounter:integration`, `test:combat-log-archive:integration`,
 `test:auth:integration`, `test:db:backup-restore`, `test:db:replay`. Requires

@@ -11,8 +11,9 @@ own reasoning about what a change will do), check the relevant flag.
 - The DM family `src/lib/indexeddb/*Selection.ts` files read the
   `NEXT_PUBLIC_*_SYNC_VISIBLE` flags; nothing in the app calls them since the
   durable DM sync layer was removed. See [05](05-cloud-backend-supabase.md).
-- `src/lib/playerBackup/playerBackupFlags.ts` — gates the backup/restore
-  wizard. See [06](06-player-backup-wizard.md).
+- `src/lib/playerBackup/playerBackupFlags.ts` — backup capability flags,
+  still read by `browserAutomaticCharacterSync.ts`. The wizard UI they gated
+  has been removed. See [06](06-player-backup-wizard.md).
 - Fog-of-war preset **campaign persistence** was merged explicitly "(gate
   off)" per its commit message — confirm current state before assuming it's
   live. See [07](07-battlemap-fog-fieldnotes.md).

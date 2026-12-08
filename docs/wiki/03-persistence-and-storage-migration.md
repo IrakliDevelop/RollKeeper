@@ -83,6 +83,5 @@ feedback primitives, despite living in `ui/feedback/`.
    across `calendar`/`campaignSettings`/`character`/`combatLogArchive`/
    `encounter`/`magicItem`.
 3. There is a dedicated nightly Playwright drill for this
-   (`test:reconnect:nightly`, `test:checkpoint-matrix:nightly`,
-   `test:rollback:drill`) — see [10-testing.md](10-testing.md). Don't consider
+   (`test:reconnect:nightly`, `test:checkpoint-matrix:nightly`) — see [10-testing.md](10-testing.md). Don't consider
    a storage-layer change verified without running the relevant one.

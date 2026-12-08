@@ -30,7 +30,6 @@ function resetStore() {
     encounters: {},
     combatLogTombstones: {},
     activeArchiveId: null,
-    lastAdmissionError: null,
   });
 }
 
@@ -762,56 +761,6 @@ describe('combatLogStore', () => {
       useCombatLogStore.getState().clearArchive(id);
       expect(useCombatLogStore.getState().combatLogTombstones).toEqual({});
     });
-
-    // Ruling 5: `lastAdmissionError` is cleared on the next accepted mutation.
-    // A deletion is what the item-count and total-bytes guidance asks the DM to
-    // do, so leaving the red banner up after it succeeds tells them the fix
-    // they just applied did not take.
-    it('clears a recorded admission error once the deletion is accepted', () => {
-      const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
-      useCombatLogStore.setState({
-        lastAdmissionError: {
-          archiveId: 'archive-other',
-          reason: 'item-count',
-          at: '2026-01-01T00:00:00.000Z',
-        },
-      });
-
-      useCombatLogStore.getState().clearArchive(id);
-
-      expect(useCombatLogStore.getState().lastAdmissionError).toBeNull();
-    });
-
-    // The other half of the ruling: only an *accepted* mutation clears it. A
-    // no-op deletion changed nothing, so the guidance still applies.
-    it('keeps a recorded admission error when it deletes nothing', () => {
-      const recorded = {
-        archiveId: 'archive-other',
-        reason: 'item-count' as const,
-        at: '2026-01-01T00:00:00.000Z',
-      };
-      useCombatLogStore.setState({ lastAdmissionError: recorded });
-
-      useCombatLogStore.getState().clearArchive('ghost-archive');
-
-      expect(useCombatLogStore.getState().lastAdmissionError).toEqual(recorded);
-    });
-  });
-
-  // ── dismissAdmissionError ─────────────────────────────────────────────────
-
-  describe('dismissAdmissionError', () => {
-    it('clears a recorded admission error', () => {
-      useCombatLogStore.setState({
-        lastAdmissionError: {
-          archiveId: 'archive-1',
-          reason: 'record-bytes',
-          at: '2026-01-01T00:00:00.000Z',
-        },
-      });
-      useCombatLogStore.getState().dismissAdmissionError();
-      expect(useCombatLogStore.getState().lastAdmissionError).toBeNull();
-    });
   });
 });
 
@@ -904,7 +853,9 @@ describe('combatLogStore admission', () => {
     // no authority marker written
     const id = useCombatLogStore.getState().startArchive(ENC_A, 'SYNTH1')!;
     fillArchiveToBytes(id, COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES + 4_096);
-    expect(useCombatLogStore.getState().lastAdmissionError).toBeNull();
+    expect(
+      recordBytes(useCombatLogStore.getState().encounters[id])
+    ).toBeGreaterThan(COMBAT_LOG_ARCHIVE_MAX_RECORD_BYTES);
   });
 
   it('closes an oversized unrouted archive, because gates apply only to routed ones', () => {
@@ -914,7 +865,6 @@ describe('combatLogStore admission', () => {
 
     const after = useCombatLogStore.getState();
     expect(after.encounters[id].endedAt).toBeTruthy();
-    expect(after.lastAdmissionError).toBeNull();
   });
 });
 

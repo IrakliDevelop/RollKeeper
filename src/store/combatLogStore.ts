@@ -5,7 +5,6 @@ import { createSafeStorage } from '@/lib/safeStorage';
 import { COMBAT_LOG_ARCHIVE_PERSIST_VERSION } from '@/lib/durableDm/combatLogArchiveFamily';
 import { COMBAT_LOG_STORAGE_KEY } from '@/utils/constants';
 import {
-  CombatLogAdmissionError,
   CombatLogEvent,
   CombatLogFilters,
   CombatLogState,
@@ -47,8 +46,6 @@ interface CombatLogStoreState {
   combatLogTombstones: Record<string, CombatLogTombstone>;
   /** Device-local (ruling 9) — persisted, never synced. */
   activeArchiveId: string | null;
-  /** Session state. Excluded from `partialize`. */
-  lastAdmissionError: CombatLogAdmissionError | null;
 
   // Lifecycle
   startArchive: (encounterId: string, campaignCode?: string) => string | null;
@@ -76,7 +73,6 @@ interface CombatLogStoreState {
   // Cleanup
   pruneOldArchives: () => void;
   clearArchive: (archiveId: string) => void;
-  dismissAdmissionError: () => void;
 }
 
 function matchesFilters(
@@ -226,7 +222,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       encounters: {},
       combatLogTombstones: {},
       activeArchiveId: null,
-      lastAdmissionError: null,
 
       startArchive: (encounterId, campaignCode) => {
         const archiveId = generateArchiveId();
@@ -240,7 +235,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: archive },
           activeArchiveId: archiveId,
-          lastAdmissionError: null,
         }));
         get().pruneOldArchives();
         return archiveId;
@@ -257,7 +251,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
 
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: nextArchive },
-          lastAdmissionError: null,
         }));
       },
 
@@ -282,7 +275,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
 
         set(state => ({
           encounters: { ...state.encounters, [archiveId]: nextArchive },
-          lastAdmissionError: null,
         }));
       },
 
@@ -347,14 +339,8 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
 
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { [archiveId]: _removed, ...rest } = state.encounters;
-          // Ruling 5: an accepted mutation clears the recorded rejection. A
-          // deletion is exactly what the item-count and total-bytes guidance
-          // asks for, so leaving the banner up after it succeeds would tell the
-          // DM the fix they just applied did not take. The `!archive` return
-          // above keeps a no-op deletion from clearing it.
           const next: Partial<CombatLogStoreState> = {
             encounters: rest,
-            lastAdmissionError: null,
           };
 
           // Only a campaign-scoped archive needs a tombstone to propagate.
@@ -372,17 +358,12 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
           return next;
         });
       },
-
-      dismissAdmissionError: () => {
-        set({ lastAdmissionError: null });
-      },
     }),
     {
       name: COMBAT_LOG_STORAGE_KEY,
       skipHydration: isIndexedDbMigrationEnabled(),
       storage: createJSONStorage(() => createSafeStorage()),
       version: COMBAT_LOG_ARCHIVE_PERSIST_VERSION,
-      // `lastAdmissionError` is session state and is never persisted.
       partialize: state => ({
         encounters: state.encounters,
         combatLogTombstones: state.combatLogTombstones,
