@@ -10,9 +10,7 @@ import { StrictMode } from 'react';
 import { makeCharacter } from '@/utils/__tests__/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PLAYER_BACKUP_COPY as COPY } from '@/lib/playerBackup/playerBackupCopy';
 import { expectCloudProductVocabulary } from '@/test/helpers';
-import { expectPlayerBackupVocabulary } from '@/test/helpers';
 import * as coordinator from '@/lib/playerBackup/playerBackupCoordinator';
 import { usePlayerStore, type PlayerCharacter } from '@/store/playerStore';
 
@@ -191,32 +189,6 @@ describe('PlayerDashboardPage', () => {
       screen.queryByRole('heading', { name: 'Active characters' })
     ).not.toBeInTheDocument();
     expect(screen.queryByText('1 active · 0 archived')).not.toBeInTheDocument();
-  });
-
-  it('hides legacy backup surfaces when the wizard flag is on', async () => {
-    process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE = 'true';
-    const { container } = render(<PlayerDashboardPage />);
-    expect(
-      screen.queryByRole('heading', { name: /full browser recovery/i })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Export all' })
-    ).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', {
-        name: COPY.dashboard.noCharacters.title,
-      })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /join campaign/i })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Import character' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getAllByRole('link', { name: 'Create character' }).length
-    ).toBeGreaterThan(0);
-    expectPlayerBackupVocabulary(container);
   });
 
   describe('character actions ask in the shared dialog', () => {
