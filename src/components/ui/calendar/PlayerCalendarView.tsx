@@ -437,6 +437,7 @@ export function PlayerCalendarView({
         <div className="bg-surface-secondary inline-flex rounded-lg p-1">
           {TABS.map(tab => (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all ${

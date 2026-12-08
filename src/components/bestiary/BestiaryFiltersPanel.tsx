@@ -129,6 +129,7 @@ export default function BestiaryFiltersPanel({
                   filters.crRange.max === option.max;
                 return (
                   <button
+                    type="button"
                     key={option.label}
                     onClick={() => handleCRQuickSelect(option.min, option.max)}
                     className={`min-h-[44px] rounded-lg p-2 text-xs font-medium transition-all ${
@@ -169,6 +170,7 @@ export default function BestiaryFiltersPanel({
             <div className="grid grid-cols-3 gap-2">
               {SIZES.map(size => (
                 <button
+                  type="button"
                   key={size}
                   onClick={() => handleSizeToggle(size)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
@@ -192,6 +194,7 @@ export default function BestiaryFiltersPanel({
             <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto">
               {CREATURE_TYPES.map(type => (
                 <button
+                  type="button"
                   key={type}
                   onClick={() => handleTypeToggle(type)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
@@ -213,6 +216,7 @@ export default function BestiaryFiltersPanel({
             <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto">
               {ALIGNMENTS.map(alignment => (
                 <button
+                  type="button"
                   key={alignment}
                   onClick={() => handleAlignmentToggle(alignment)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
@@ -313,6 +317,7 @@ export default function BestiaryFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleSizeToggle(size)}
                       aria-label={`Remove ${size} filter`}
                     >
@@ -330,6 +335,7 @@ export default function BestiaryFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleTypeToggle(type)}
                       aria-label={`Remove ${type} filter`}
                     >
@@ -347,6 +353,7 @@ export default function BestiaryFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleAlignmentToggle(alignment)}
                       aria-label={`Remove ${alignment} filter`}
                     >
@@ -364,6 +371,7 @@ export default function BestiaryFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => onFilterChange({ crRange: {} })}
                       aria-label="Remove CR range filter"
                     >

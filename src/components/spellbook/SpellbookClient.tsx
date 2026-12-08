@@ -173,6 +173,7 @@ export default function SpellbookClient({
           },
         ].map(({ key, label, icon: Icon }) => (
           <button
+            type="button"
             key={key}
             onClick={() => setViewMode(key)}
             className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium transition-all sm:text-base ${
@@ -234,6 +235,7 @@ export default function SpellbookClient({
               <div className="flex items-center gap-2">
                 <div className="border-divider bg-surface flex gap-0.5 rounded-lg border p-0.5">
                   <button
+                    type="button"
                     onClick={() => setDisplayMode('grid')}
                     className={`min-h-[36px] min-w-[36px] rounded-md p-2 transition-all ${
                       displayMode === 'grid'
@@ -246,6 +248,7 @@ export default function SpellbookClient({
                     <Grid size={18} />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setDisplayMode('list')}
                     className={`min-h-[36px] min-w-[36px] rounded-md p-2 transition-all ${
                       displayMode === 'list'

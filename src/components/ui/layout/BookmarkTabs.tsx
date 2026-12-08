@@ -221,6 +221,7 @@ const BookmarkTabs = forwardRef<BookmarkTabsRef, BookmarkTabsProps>(
           {/* Left scroll indicator */}
           {canScrollLeft && (
             <button
+              type="button"
               onClick={() => scrollNav('left')}
               className={cn(SCROLL_BUTTON, 'left-0')}
               aria-label="Scroll tabs left"
@@ -240,6 +241,7 @@ const BookmarkTabs = forwardRef<BookmarkTabsRef, BookmarkTabsProps>(
               const isActive = activeTab === tab.id;
               return (
                 <button
+                  type="button"
                   key={tab.id}
                   ref={node => {
                     if (node) tabRefs.current.set(tab.id, node);
@@ -279,6 +281,7 @@ const BookmarkTabs = forwardRef<BookmarkTabsRef, BookmarkTabsProps>(
           {/* Right scroll indicator */}
           {canScrollRight && (
             <button
+              type="button"
               onClick={() => scrollNav('right')}
               className={cn(SCROLL_BUTTON, 'right-0')}
               aria-label="Scroll tabs right"

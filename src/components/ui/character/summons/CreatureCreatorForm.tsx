@@ -157,6 +157,7 @@ export function CreatureCreatorForm({
   return (
     <div className="space-y-4">
       <button
+        type="button"
         onClick={onCancel}
         className="text-muted hover:text-body flex items-center gap-1 text-sm transition-colors"
       >
@@ -415,6 +416,7 @@ function AbilityListEditor({
       <div className="mb-1.5 flex items-center justify-between">
         <label className="text-heading text-sm font-medium">{label}</label>
         <button
+          type="button"
           onClick={handleAdd}
           className="text-body hover:text-heading flex items-center gap-1 text-xs font-medium"
         >
@@ -448,6 +450,7 @@ function AbilityListEditor({
                   allowEmpty
                 />
                 <button
+                  type="button"
                   onClick={() => handleRemove(index)}
                   className="text-muted hover:text-body p-1 transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                 >

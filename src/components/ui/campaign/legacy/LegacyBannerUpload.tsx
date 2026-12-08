@@ -123,6 +123,7 @@ export function LegacyBannerUpload({
           )}
           {editable && !isLoading && !isEditing && (
             <button
+              type="button"
               onClick={() => setIsEditing(true)}
               className="bg-surface/60 text-body hover:bg-surface/80 absolute top-3 right-3 rounded-full p-2 shadow-md backdrop-blur-sm transition-colors"
               title="Edit banner"
@@ -166,6 +167,7 @@ export function LegacyBannerUpload({
         </div>
       ) : editable ? (
         <button
+          type="button"
           onClick={handleUploadClick}
           className="bg-surface-secondary hover:bg-surface-elevated border-divider flex h-full min-h-28 w-full items-center justify-center gap-3 rounded-lg border-2 border-dashed transition-colors"
           disabled={isLoading}

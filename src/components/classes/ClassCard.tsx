@@ -107,6 +107,7 @@ export default function ClassCard({ classData, displayMode }: ClassCardProps) {
 
               {classData.subclasses.length > 0 && (
                 <button
+                  type="button"
                   onClick={e => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -241,6 +242,7 @@ export default function ClassCard({ classData, displayMode }: ClassCardProps) {
                   Subclasses ({classData.subclasses.length})
                 </span>
                 <button
+                  type="button"
                   onClick={e => {
                     e.preventDefault();
                     e.stopPropagation();

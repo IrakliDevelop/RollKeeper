@@ -207,6 +207,7 @@ export function PlayerSummaryCard({
                 </div>
                 {onRemove && (
                   <button
+                    type="button"
                     onClick={e => {
                       e.stopPropagation();
                       onRemove();
@@ -392,6 +393,7 @@ export function PlayerSummaryCard({
             </div>
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 aria-label={`Remove 1 ${customCounterLabel} from ${characterName}`}
                 onClick={e => {
                   e.stopPropagation();
@@ -403,6 +405,7 @@ export function PlayerSummaryCard({
                 <Minus size={12} />
               </button>
               <button
+                type="button"
                 aria-label={`Add 1 ${customCounterLabel} to ${characterName}`}
                 onClick={e => {
                   e.stopPropagation();

@@ -43,6 +43,7 @@ export function DmCounterNotification({
             </div>
           </div>
           <button
+            type="button"
             onClick={handleDismiss}
             className="text-muted hover:text-heading shrink-0 rounded-sm p-1 transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             title="Dismiss"

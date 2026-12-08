@@ -270,6 +270,7 @@ export function SummonCard({
               c => !entity.conditions.some(ec => ec.name === c)
             ).map(c => (
               <button
+                type="button"
                 key={c}
                 onClick={() => handleAddCondition(c)}
                 className="bg-surface text-body hover:bg-surface-hover border-divider rounded-sm border px-2 py-0.5 text-xs transition-colors pointer-coarse:min-h-11"

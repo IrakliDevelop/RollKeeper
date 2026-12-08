@@ -385,6 +385,7 @@ export const EquippedWeapons: React.FC<EquippedWeaponsProps> = ({
                         >
                           {/* Clickable name to open details */}
                           <button
+                            type="button"
                             onClick={() =>
                               setSelectedCharge({
                                 weaponId: weapon.id,

@@ -244,6 +244,7 @@ export default function ClassDetailClient({
                     {isFlavorFeature ? (
                       <div>
                         <button
+                          type="button"
                           onClick={() => toggleTenetCollapse(featureId)}
                           className="hover:bg-accent-amber-bg mb-3 flex min-h-[44px] w-full items-center gap-2 rounded p-2 text-left transition-colors"
                         >
@@ -542,6 +543,7 @@ export default function ClassDetailClient({
           { key: 'progression' as const, label: 'Progression', icon: Book },
         ].map(({ key, label, icon: Icon }) => (
           <button
+            type="button"
             key={key}
             onClick={() => setActiveTab(key)}
             className={`flex min-h-[44px] items-center gap-3 rounded-md px-6 py-4 font-medium transition-all ${
@@ -960,6 +962,7 @@ export default function ClassDetailClient({
                 </h3>
                 {selectedSubclasses.length > 0 && (
                   <button
+                    type="button"
                     onClick={() => setSelectedSubclasses([])}
                     className="text-muted hover:text-heading min-h-[44px] text-sm transition-colors"
                   >

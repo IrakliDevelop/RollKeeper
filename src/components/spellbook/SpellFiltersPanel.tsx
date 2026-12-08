@@ -145,6 +145,7 @@ export default function SpellFiltersPanel({
                 Character Class
               </h4>
               <button
+                type="button"
                 onClick={handleCharacterClassFilter}
                 className={`flex min-h-[44px] w-full items-center justify-between rounded-lg border p-3 transition-all ${
                   isCharacterClassFiltered
@@ -177,6 +178,7 @@ export default function SpellFiltersPanel({
             <div className="grid grid-cols-5 gap-2">
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => (
                 <button
+                  type="button"
                   key={level}
                   onClick={() => handleLevelToggle(level)}
                   className={`min-h-[44px] rounded-lg p-2 text-sm font-medium transition-all ${
@@ -216,6 +218,7 @@ export default function SpellFiltersPanel({
             <div className="grid max-h-48 grid-cols-2 gap-2 overflow-y-auto">
               {availableClasses.map(className => (
                 <button
+                  type="button"
                   key={className}
                   onClick={() => handleClassToggle(className)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
@@ -306,6 +309,7 @@ export default function SpellFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleLevelToggle(level)}
                       aria-label={`Remove level ${level} filter`}
                     >
@@ -323,6 +327,7 @@ export default function SpellFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleSchoolToggle(school)}
                       aria-label={`Remove ${school} filter`}
                     >
@@ -340,6 +345,7 @@ export default function SpellFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleClassToggle(cls)}
                       aria-label={`Remove ${cls} filter`}
                     >
@@ -356,6 +362,7 @@ export default function SpellFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => onFilterChange({ ritual: undefined })}
                       aria-label="Remove ritual filter"
                     >
@@ -372,6 +379,7 @@ export default function SpellFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         onFilterChange({ concentration: undefined })
                       }
