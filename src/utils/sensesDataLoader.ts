@@ -1,3 +1,5 @@
+import 'server-only';
+
 import sensesData from '../../json/senses.json';
 
 interface RawSenseEntry {

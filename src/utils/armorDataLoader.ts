@@ -1,8 +1,9 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import 'server-only';
+
 import { ProcessedArmor } from '@/types/items';
 import type { ArmorCategory } from '@/types/character';
 import { parseEntriesToHtml } from '@/utils/parseEntriesToHtml';
+import { readItemsBaseJson, readItemsJson } from '@/utils/gameDataServer';
 
 let cachedArmors: ProcessedArmor[] | null = null;
 
@@ -126,10 +127,8 @@ export async function loadAllArmors(): Promise<ProcessedArmor[]> {
     const results: ProcessedArmor[] = [];
 
     // Load base/mundane armor from items-base.json first
-    const baseFilePath = path.join(process.cwd(), 'json', 'items-base.json');
     try {
-      const baseRaw = await fs.readFile(baseFilePath, 'utf-8');
-      const baseData = JSON.parse(baseRaw);
+      const baseData = await readItemsBaseJson();
       if (baseData.baseitem && Array.isArray(baseData.baseitem)) {
         for (const rawItem of baseData.baseitem as RawArmorItem[]) {
           if (!rawItem.armor) continue;
@@ -141,9 +140,7 @@ export async function loadAllArmors(): Promise<ProcessedArmor[]> {
     }
 
     // Load magic/special armor from items.json (overrides base items)
-    const filePath = path.join(process.cwd(), 'json', 'items.json');
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = await readItemsJson();
 
     if (data.item && Array.isArray(data.item)) {
       for (const rawItem of data.item as RawArmorItem[]) {

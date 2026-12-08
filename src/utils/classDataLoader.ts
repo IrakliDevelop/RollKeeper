@@ -1,6 +1,9 @@
+import 'server-only';
+
 import { promises as fs } from 'fs';
 import path from 'path';
 import { parseReferences } from './referenceParser';
+import { singleFlight } from '@/utils/gameDataServer';
 import { formatSourceForDisplay, compareSourcePriority } from './sourceUtils';
 import {
   ClassDataFile,
@@ -881,7 +884,9 @@ function processSubclass(
 /**
  * Load and process all classes from JSON files
  */
-export async function loadAllClasses(): Promise<ProcessedClass[]> {
+export const loadAllClasses = singleFlight(buildAllClasses);
+
+async function buildAllClasses(): Promise<ProcessedClass[]> {
   // Return cached classes if available
   if (cachedClasses) {
     return cachedClasses;
