@@ -1643,6 +1643,11 @@
       "count": 2
     }
   },
+  "src/store/character/slices/multiclass.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
   "src/store/character/types.ts": {
     "max-params": {
       "count": 3
@@ -1656,9 +1661,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
       "count": 1
     }
   },
