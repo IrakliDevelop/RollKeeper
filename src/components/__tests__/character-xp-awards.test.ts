@@ -13,8 +13,13 @@ function makeAward(overrides: Partial<DmXpAward> = {}): DmXpAward {
   };
 }
 
+// resetCharacter keeps the award ledger (an applied but unacknowledged award
+// must not apply again after a reset), so clear it for a fresh slate.
 function resetCharacter() {
   useCharacterStore.getState().resetCharacter();
+  useCharacterStore.setState(state => ({
+    character: { ...state.character, appliedDmXpAwardIds: undefined },
+  }));
 }
 
 describe('XP without auto-level', () => {

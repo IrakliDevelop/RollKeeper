@@ -49,7 +49,7 @@ export const characterEnvelopeKey = (characterId: string): string =>
 /** The boot-default character carries a random generated id; without a
  * guard, every UI-flag set would persist junk envelopes under that id.
  * Persistence is armed by the explicit load paths (loadCharacterState /
- * loadCharacter / importCharacter / resetCharacter) with the id they load. */
+ * loadCharacter / importCharacter) with the id they load. */
 let armedCharacterId = '';
 export function armCanonicalPersistence(characterId: string): void {
   armedCharacterId = characterId;

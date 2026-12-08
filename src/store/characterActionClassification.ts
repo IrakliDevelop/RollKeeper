@@ -212,7 +212,10 @@ export const CHARACTER_ACTION_CLASSIFICATION: Record<string, ActionClass> = {
   loadCharacterState: 'EXTERNAL_APPLY',
   loadCharacter: 'EXTERNAL_APPLY',
   importCharacter: 'EXTERNAL_APPLY',
-  resetCharacter: 'EXTERNAL_APPLY',
+  // Not an adoption: reset clears the loaded character in place (same id,
+  // revision bumped), so a follower tab must forward it to the leader like
+  // any other edit, or the leader's next envelope reverts it.
+  resetCharacter: 'CANONICAL',
   // — tab-local UI —
   saveCharacter: 'LOCAL_UI',
   setSaveStatus: 'LOCAL_UI',
