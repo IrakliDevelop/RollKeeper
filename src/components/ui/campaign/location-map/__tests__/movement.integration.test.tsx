@@ -321,7 +321,8 @@ describe('movement feature integration (real Viewport + real PathTool + real sto
       expect(vp.store.getById(token.id)?.position).toEqual({ x: 320, y: 80 });
 
       // One movement event, feet/cells echoed from the real path measurement.
-      const events = useCombatLogStore.getState().getEvents(archiveId);
+      const events =
+        useCombatLogStore.getState().encounters[archiveId]?.events ?? [];
       expect(events).toHaveLength(1);
       expect(events[0]).toMatchObject({
         type: 'movement',
@@ -680,7 +681,9 @@ describe('movement feature integration (real Viewport + real PathTool + real sto
       expect(commits).toHaveLength(1);
       expect(commits[0]?.waypoints).toEqual([origin, corner, origin]);
       expect(vp.store.getById(token.id)?.position).toEqual({ x: 80, y: 80 });
-      expect(useCombatLogStore.getState().getEvents(archiveId)).toHaveLength(0);
+      expect(
+        useCombatLogStore.getState().encounters[archiveId]?.events ?? []
+      ).toHaveLength(0);
 
       vp.destroy();
       container.remove();
@@ -727,7 +730,9 @@ describe('movement feature integration (real Viewport + real PathTool + real sto
 
       expect(commitResults).toEqual([false]);
       expect(vp.store.getById(token.id)).toBeUndefined();
-      expect(useCombatLogStore.getState().getEvents(archiveId)).toHaveLength(0);
+      expect(
+        useCombatLogStore.getState().encounters[archiveId]?.events ?? []
+      ).toHaveLength(0);
 
       vp.destroy();
       container.remove();

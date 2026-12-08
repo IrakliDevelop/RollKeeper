@@ -1646,7 +1646,7 @@
   },
   "src/store/combatLogStore.ts": {
     "complexity": {
-      "count": 3
+      "count": 1
     }
   },
   "src/store/encounterStore.ts": {

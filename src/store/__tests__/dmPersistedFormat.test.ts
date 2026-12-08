@@ -176,9 +176,9 @@ const CASES: PersistedFormatCase[] = [
         checkHydrated: () => {
           const state = useCombatLogStore.getState();
           expect(Object.keys(state.encounters)).toHaveLength(6);
-          expect(state.getEvents('combat-log-archive-seed-001')).toHaveLength(
-            5
-          );
+          expect(
+            state.encounters['combat-log-archive-seed-001'].events
+          ).toHaveLength(5);
         },
         edit: () => {
           const damage: Omit<DamageEvent, 'id' | 'timestamp'> = {
