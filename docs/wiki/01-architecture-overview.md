@@ -62,8 +62,6 @@ biggest, least-obvious subsystems are all under `src/lib/`:
 
 - `lib/indexeddb/` — localStorage→IndexedDB migration engine, per-domain
   authorities/repositories, cutover control ([03](03-persistence-and-storage-migration.md))
-- `lib/durableDm/` — per-entity-type "family" sync to Supabase, flag-gated
-  slice by slice ([05](05-cloud-backend-supabase.md))
 - `lib/playerBackup/` — character cloud backup/restore wizard
   ([06](06-player-backup-wizard.md))
 - `lib/supabase/` — server-side Supabase gateways/services

@@ -8,10 +8,9 @@ own reasoning about what a change will do), check the relevant flag.
 
 ## Where the flags live
 
-- `src/lib/durableDm/slice11aFlags.ts` … `slice11gFlags.ts` (and equivalents
-  for earlier slices 8/9/10) — gate the per-domain Redis→Supabase
-  authoritative-storage migration, one domain/slice at a time. See
-  [05](05-cloud-backend-supabase.md).
+- The DM family `src/lib/indexeddb/*Selection.ts` files read the
+  `NEXT_PUBLIC_*_SYNC_VISIBLE` flags; nothing in the app calls them since the
+  durable DM sync layer was removed. See [05](05-cloud-backend-supabase.md).
 - `src/lib/playerBackup/playerBackupFlags.ts` — gates the backup/restore
   wizard. See [06](06-player-backup-wizard.md).
 - Fog-of-war preset **campaign persistence** was merged explicitly "(gate
@@ -25,8 +24,7 @@ own reasoning about what a change will do), check the relevant flag.
 - Don't remove a flag as "dead code cleanup" without confirming the rollout
   is actually complete — a flag file with all domains still gated is a sign
   of active, in-progress migration work, not leftover cruft.
-- When adding a new domain to an existing migration family (durableDm,
-  player backup), follow the existing flag pattern rather than hardcoding a
+- When adding a new domain to an existing migration family (player backup), follow the existing flag pattern rather than hardcoding a
   new on/off switch — consistency matters here because multiple slices are
   being coordinated together.
 - If unsure whether something is shipped, grep for the flag/constant by name
