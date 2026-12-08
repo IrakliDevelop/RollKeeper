@@ -12,7 +12,6 @@ import {
   RichTextContent,
   TrackableTrait,
   ExtendedFeature,
-  MagicItem,
   ArmorItem,
   InventoryItem,
   ToolProficiency,
@@ -33,7 +32,6 @@ import {
   calculateModifier,
   getXPForLevel,
   calculateTraitMaxUses,
-  calculateMagicItemChargeMax,
 } from '@/utils/calculations';
 import { migrateToMulticlass, calculateHitDicePools } from '@/utils/multiclass';
 import {
@@ -69,6 +67,7 @@ import { withCanonicalMutate } from '@/store/character/mutate';
 import { createHitDiceSlice } from '@/store/character/slices/hitDice';
 import { createConditionsSlice } from '@/store/character/slices/conditions';
 import { createWeaponsSlice } from '@/store/character/slices/weapons';
+import { createMagicItemsSlice } from '@/store/character/slices/magicItems';
 import { reorderEquipmentById } from '@/store/character/equipment';
 import {
   characterIntentBus,
@@ -2309,224 +2308,7 @@ export const useCharacterStore = create<CharacterStore>()(
         ...createWeaponsSlice(set, get, mutate),
 
         // Magic item management actions
-        addMagicItem: item => {
-          mutate(character => {
-            const newItem: MagicItem = {
-              ...item,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            return {
-              ...character,
-              magicItems: [...(character.magicItems || []), newItem],
-            };
-          });
-        },
-
-        updateMagicItem: (id, updates) => {
-          mutate(character => ({
-            ...character,
-            magicItems: (character.magicItems || []).map(item =>
-              item.id === id
-                ? { ...item, ...updates, updatedAt: new Date().toISOString() }
-                : item
-            ),
-          }));
-        },
-
-        deleteMagicItem: id => {
-          mutate(character => ({
-            ...character,
-            magicItems: (character.magicItems || []).filter(
-              item => item.id !== id
-            ),
-          }));
-        },
-
-        attuneMagicItem: (id, attuned) => {
-          mutate(character => ({
-            ...character,
-            magicItems: (character.magicItems || []).map(item =>
-              item.id === id
-                ? {
-                    ...item,
-                    isAttuned: attuned,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : item
-            ),
-          }));
-        },
-
-        reorderMagicItems: (sourceId: string, destinationId: string) => {
-          mutate(character => {
-            const updatedMagicItems = reorderEquipmentById(
-              character.magicItems || [],
-              sourceId,
-              destinationId
-            );
-            if (!updatedMagicItems) return character;
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
-
-        expendMagicItemCharge: (itemId, chargeId) => {
-          mutate(character => {
-            const updatedMagicItems = character.magicItems.map(item => {
-              if (item.id !== itemId || !item.charges) return item;
-
-              const updatedCharges = item.charges.map(charge => {
-                if (charge.id !== chargeId) return charge;
-
-                const maxCharges = calculateMagicItemChargeMax(
-                  charge,
-                  character.level
-                );
-                const currentUsed = charge.usedCharges || 0;
-
-                // Don't exceed max charges
-                if (currentUsed >= maxCharges) return charge;
-
-                return {
-                  ...charge,
-                  usedCharges: currentUsed + 1,
-                };
-              });
-
-              return {
-                ...item,
-                charges: updatedCharges,
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
-
-        restoreMagicItemCharge: (itemId, chargeId) => {
-          mutate(character => {
-            const updatedMagicItems = character.magicItems.map(item => {
-              if (item.id !== itemId || !item.charges) return item;
-
-              const updatedCharges = item.charges.map(charge => {
-                if (charge.id !== chargeId) return charge;
-
-                const currentUsed = charge.usedCharges || 0;
-
-                // Don't go below 0
-                if (currentUsed <= 0) return charge;
-
-                return {
-                  ...charge,
-                  usedCharges: currentUsed - 1,
-                };
-              });
-
-              return {
-                ...item,
-                charges: updatedCharges,
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
-
-        expendChargePoolAbility: (itemId, abilityId) => {
-          mutate(character => {
-            const updatedMagicItems = character.magicItems.map(item => {
-              if (item.id !== itemId || !item.chargePool) return item;
-
-              const ability = item.chargePool.abilities.find(
-                a => a.id === abilityId
-              );
-              if (!ability) return item;
-
-              const remaining =
-                item.chargePool.maxCharges - item.chargePool.usedCharges;
-              if (ability.cost > remaining) return item;
-
-              return {
-                ...item,
-                chargePool: {
-                  ...item.chargePool,
-                  usedCharges: item.chargePool.usedCharges + ability.cost,
-                },
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
-
-        restoreChargePool: (itemId, amount) => {
-          mutate(character => {
-            const updatedMagicItems = character.magicItems.map(item => {
-              if (item.id !== itemId || !item.chargePool) return item;
-
-              const newUsed = Math.max(0, item.chargePool.usedCharges - amount);
-
-              return {
-                ...item,
-                chargePool: {
-                  ...item.chargePool,
-                  usedCharges: newUsed,
-                },
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
-
-        setChargePoolUsed: (itemId, usedCount) => {
-          mutate(character => {
-            const updatedMagicItems = character.magicItems.map(item => {
-              if (item.id !== itemId || !item.chargePool) return item;
-
-              const clamped = Math.max(
-                0,
-                Math.min(usedCount, item.chargePool.maxCharges)
-              );
-
-              return {
-                ...item,
-                chargePool: {
-                  ...item.chargePool,
-                  usedCharges: clamped,
-                },
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            return {
-              ...character,
-              magicItems: updatedMagicItems,
-            };
-          });
-        },
+        ...createMagicItemsSlice(set, get, mutate),
 
         // Armor management
         addArmorItem: item => {
