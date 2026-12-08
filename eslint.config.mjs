@@ -289,6 +289,8 @@ const eslintConfig = [
   globalIgnores([
     "storybook-static/**",
     "claude_design/**",
+    // relay's `npm run build` output (gitignored)
+    "relay/dist/**",
   ]),
 ];
 
