@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Plus, Trash2, Download, CloudCog } from 'lucide-react';
+import { Plus, Trash2, Download } from 'lucide-react';
 import { useDmStore } from '@/store/dmStore';
 import { Button } from '@/components/ui/forms/button';
 import { Badge } from '@/components/ui/layout/badge';
@@ -15,10 +15,8 @@ import { DmCloudWorkspaceControls } from '@/components/ui/campaign/DmCloudWorksp
 import { useHydration } from '@/hooks/useHydration';
 import {
   campaignSettingsProjectionAuthorityKey,
-  campaignSettingsUsesIndexedDbAuthority,
   parseProjectionAuthorityMarker,
 } from '@/lib/durableDm/campaignSettingsLegacyProjection';
-import { isMigrationWizardVisible } from '@/lib/durableDm/slice11gFlags';
 import { CampaignInfo } from '@/types/campaign';
 import {
   alertDialog,
@@ -256,31 +254,6 @@ function CampaignCard({
   onDelete: (campaign: CampaignInfo) => void;
   onExport: (campaign: CampaignInfo) => void;
 }) {
-  // Spec R2a: the launcher is flag-gated on the client, but the route it
-  // links to (`/dm/migrate/[code]`) independently re-checks the SAME flag,
-  // so direct navigation is covered even if this render is ever bypassed.
-  const migrationWizardVisible = isMigrationWizardVisible();
-  // Once `campaign_settings` is routed off legacy, this campaign has already
-  // been through the wizard at least once -- the launcher's copy reflects
-  // that instead of inviting the DM to start a migration that already ran.
-  //
-  // Fix round 1, Minor 5 (coordinator review): `campaignSettingsUsesIndexedDbAuthority`
-  // early-returns `false` when the `campaign_settings` family's OWN client
-  // flag (`NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE`) is off
-  // (`campaignSettingsLegacyProjection.ts`). Harmless here -- this read only
-  // picks which LAUNCHER copy to show, and the launcher itself is already
-  // gated on the migration wizard's OWN flag above. This is intentionally a
-  // DIFFERENT local than the module-level `campaignSettingsRouted` function
-  // below: R2b's delete hardening must be independent of the family flag
-  // (R8.3), while this launcher-copy read may legitimately fall back to
-  // "not yet migrated" copy while the flag is off.
-  const campaignSettingsRoutedForLauncherCopy =
-    campaignSettingsUsesIndexedDbAuthority(
-      typeof window === 'undefined'
-        ? { getItem: () => null }
-        : window.localStorage,
-      campaign.code
-    );
   // Spec R2b: flag-independent -- see the `campaignSettingsRouted` doc
   // comment above for why this must not reuse
   // `campaignSettingsUsesIndexedDbAuthority`.
@@ -352,28 +325,6 @@ function CampaignCard({
             </Button>
           )}
         </div>
-
-        {migrationWizardVisible && (
-          <div className="border-divider mt-3 border-t pt-3">
-            <Link href={`/dm/migrate/${campaign.code}`}>
-              <Button
-                variant="outline"
-                size="sm"
-                fullWidth
-                leftIcon={<CloudCog size={15} />}
-              >
-                {campaignSettingsRoutedForLauncherCopy
-                  ? 'Review online backup'
-                  : 'Back up campaign online'}
-              </Button>
-            </Link>
-            <p className="text-faint mt-1.5 text-xs">
-              {campaignSettingsRoutedForLauncherCopy
-                ? 'See what is backed up and finish anything you paused.'
-                : 'Save one safety copy, then back up the whole campaign in one guided setup.'}
-            </p>
-          </div>
-        )}
       </div>
     </Card>
   );
