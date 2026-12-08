@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Link from 'next/link';
 
 import { Button } from '@/components/ui/forms/button';
 
@@ -60,9 +59,6 @@ export function AccountControls({
         <p className="text-heading font-medium break-all">{email}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" asChild>
-          <Link href="/player/backup">Character backups</Link>
-        </Button>
         <Button
           type="button"
           variant="outline"

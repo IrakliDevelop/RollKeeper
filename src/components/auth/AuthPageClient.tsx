@@ -10,13 +10,11 @@ import { AuthForm } from './AuthForm';
 import { TurnstileWidget } from './TurnstileWidget';
 
 interface AuthPageClientProps {
-  returnTo?: string | null;
   embedded?: boolean;
   onFinished?: () => void;
 }
 
 export function AuthPageClient({
-  returnTo,
   embedded = false,
   onFinished,
 }: AuthPageClientProps) {
@@ -68,7 +66,7 @@ export function AuthPageClient({
             router.refresh();
             return;
           }
-          router.push(returnTo ?? '/account');
+          router.push('/account');
           router.refresh();
         }}
       />
