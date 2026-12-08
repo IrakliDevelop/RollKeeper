@@ -8,8 +8,8 @@ Claude Code imports it via `@AGENTS.md` from `CLAUDE.md`, which adds a small
 set of Claude-specific instructions below that import — if you're Claude
 Code, read `CLAUDE.md`, not this file directly, so you get both.
 
-For deep architecture detail beyond what fits here (state management, the
-storage migration, live sync, cloud backend, fog of war/VTT, testing, etc.),
+For deep architecture detail beyond what fits here (state management,
+persistence, live sync, cloud backend, fog of war/VTT, testing, etc.),
 see the [project wiki](docs/wiki/README.md) — this file stays a concise
 orientation; the wiki has the depth.
 
@@ -58,7 +58,7 @@ npm run storybook    # Storybook dev server on port 6006
 ```
 
 There are also large Playwright e2e and Node integration test families for
-specific subsystems (fog of war, IndexedDB migration, auth, cloud sync) — see
+specific subsystems (fog of war, shop, loot, auth, Supabase) — see
 [docs/wiki/10-testing.md](docs/wiki/10-testing.md) before assuming `npm run test`
 covers them; it doesn't.
 
@@ -87,9 +87,9 @@ for local Redis and the Supabase CLI for local Supabase.
 - `src/components/` — Reusable components
   - `shared/` — Domain components grouped by feature (character, combat, spells, conditions, stats)
   - `ui/` — Design system primitives (campaign, forms, game, layout, feedback, primitives)
-- `src/store/` — Zustand stores (persisted, most now migrating from localStorage to IndexedDB — see [docs/wiki/02-state-management.md](docs/wiki/02-state-management.md) and [docs/wiki/03-persistence-and-storage-migration.md](docs/wiki/03-persistence-and-storage-migration.md))
+- `src/store/` — Zustand stores persisted to localStorage — see [docs/wiki/02-state-management.md](docs/wiki/02-state-management.md) and [docs/wiki/03-persistence-and-local-storage.md](docs/wiki/03-persistence-and-local-storage.md)
 - `src/hooks/` — Custom hooks; data-fetching hooks (`useSpellsData`, `useWeaponsDbData`, etc.) call the `/api` routes; `use*Sync` hooks handle live campaign sync
-- `src/lib/` — Non-React logic: sync engines, IndexedDB migration, Supabase gateways, fog of war/battle-map auth — the largest and least obvious part of the codebase, see the wiki before editing here
+- `src/lib/` — Non-React logic: sync engines, cross-tab sync, device backup, Supabase gateways, fog of war/battle-map auth — the largest and least obvious part of the codebase, see the wiki before editing here
 - `src/types/` — TypeScript interfaces; `character.ts` is the central type file
 - `src/utils/` — Pure helpers: `calculations.ts` (D&D math), `hpCalculations.ts`, `constants.ts`, `*DataLoader.ts` (parse raw JSON game data), `*Conversion.ts` (map raw data to internal types)
 - `json/` — Static game data (monsters, spells, items, classes, etc.) loaded via API routes
@@ -98,7 +98,7 @@ for local Redis and the Supabase CLI for local Supabase.
 
 Character editing flows through `characterStore`, which is loaded when a player opens a character. `playerStore` holds the roster and writes the updated `characterData` blob back when `saveCharacter()` is called. Auto-save is handled by `useAutoSave` with a debounce.
 
-Campaign sync (DM ↔ players) uses Upstash Redis via Next.js API routes for live session state, and Supabase for durable cross-device storage — these are two distinct systems with different guarantees; see [docs/wiki/04-campaign-sync-redis.md](docs/wiki/04-campaign-sync-redis.md) and [docs/wiki/05-cloud-backend-supabase.md](docs/wiki/05-cloud-backend-supabase.md) before assuming which one a change touches.
+Campaign sync (DM ↔ players) uses Upstash Redis via Next.js API routes for live session state. Supabase, behind flags, handles sign-in, DM cloud workspaces, guest sessions and campaign membership — these are two distinct systems with different guarantees; see [docs/wiki/04-campaign-sync-redis.md](docs/wiki/04-campaign-sync-redis.md) and [docs/wiki/05-cloud-backend-supabase.md](docs/wiki/05-cloud-backend-supabase.md) before assuming which one a change touches.
 
 Game reference data (spells, monsters, items, etc.) lives in `/json` as large JSON files. API routes in `src/app/api/` serve and filter this data; client hooks (`src/hooks/use*Data.ts`) fetch from those routes and return typed results.
 
@@ -114,7 +114,7 @@ Game reference data (spells, monsters, items, etc.) lives in `/json` as large JS
 | `UPSTASH_REDIS_REST_TOKEN` | Auth token (`local_dev_token` locally) |
 | Supabase env vars | See `.env.example`; local dev uses the Supabase CLI (`npm run db:start`) |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | S3 avatar uploads (optional) |
-| `AWS_REGION` / `S3_BUCKET_NAME` | S3 config (optional) |
+| `AWS_S3_REGION` / `AWS_S3_BUCKET_NAME` | S3 config (optional) |
 
 ### Testing
 

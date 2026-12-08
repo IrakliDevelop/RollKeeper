@@ -1,34 +1,29 @@
 # Feature Flags & Gated Work
 
-Several major subsystems in this repo are mid-rollout, controlled by explicit
-flag files rather than being fully on or off. **A feature existing in code, or
-reading as "done" in a commit message, does not mean it's active for all
-users.** Before describing current behavior (to a user, in a PR, or in your
-own reasoning about what a change will do), check the relevant flag.
+The Supabase features ([05](05-cloud-backend-supabase.md)) are off unless
+their environment flags are set. A feature existing in code does not mean it
+is on in a deployment; check the flag before describing current behaviour.
+Each flag is read only when it equals the string `'true'`. `.env.example`
+lists them all with their defaults.
 
-## Where the flags live
+| Flag | Reader | Turns on |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_AUTH_ENABLED` (+ `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) | `isAuthEnabled()` in `src/lib/supabase/authConfig.ts` | Email sign-in and the `/account` page. Off means no Supabase calls. |
+| `NEXT_PUBLIC_SUPABASE_DM_WORKSPACE_ENABLED` | `isDmWorkspaceCloudEnabled()` in `src/lib/supabase/dmWorkspaceService.ts` | `DmCloudWorkspaceControls` on `/dm`. Also needs auth on. |
+| `SUPABASE_HYBRID_GUEST_ENABLED` | `isHybridGuestServerEnabled()` in `src/lib/guestSessionSecurity.ts` | Guest session routes and guest access to campaign routes |
+| `NEXT_PUBLIC_SUPABASE_HYBRID_GUEST_UI_ENABLED` | `isHybridGuestUiEnabled()` in the same file | `DmGuestInvitationControls` and `/guest` |
+| `SUPABASE_CAMPAIGN_MEMBERSHIP_ENABLED` | `isCampaignMembershipServerEnabled()` in `src/lib/campaignMembershipSecurity.ts` | Membership routes |
+| `NEXT_PUBLIC_SUPABASE_CAMPAIGN_MEMBERSHIP_UI_ENABLED` | `isCampaignMembershipUiEnabled()` in the same file | `DmCampaignMembershipControls` and `/membership` |
+| `BATTLEMAP_FOG_PROTOCOL_REQUIRED` | `src/app/api/campaign/[code]/battlemap-token/route.ts` | Rejects battle map clients that do not declare fog protocol 1 |
 
-- The DM family `src/lib/indexeddb/*Selection.ts` files read the
-  `NEXT_PUBLIC_*_SYNC_VISIBLE` flags; nothing in the app calls them since the
-  durable DM sync layer was removed. See [05](05-cloud-backend-supabase.md).
-- `src/lib/playerBackup/playerBackupFlags.ts` — backup capability flags,
-  still read by `browserAutomaticCharacterSync.ts`. The wizard UI they gated
-  has been removed. See [06](06-player-backup-wizard.md).
-- Fog-of-war preset **campaign persistence** was merged explicitly "(gate
-  off)" per its commit message — confirm current state before assuming it's
-  live. See [07](07-battlemap-fog-fieldnotes.md).
+The guest and membership controls render inside `DmCloudWorkspaceControls`,
+so on `/dm` they also need the DM workspace flag.
 
-## Why this matters for an agent
+## For agents
 
-- Don't write a PR description or user-facing explanation asserting a gated
-  feature is "live" without checking its flag's default value.
-- Don't remove a flag as "dead code cleanup" without confirming the rollout
-  is actually complete — a flag file with all domains still gated is a sign
-  of active, in-progress migration work, not leftover cruft.
-- When adding a new domain to an existing migration family (player backup), follow the existing flag pattern rather than hardcoding a
-  new on/off switch — consistency matters here because multiple slices are
-  being coordinated together.
-- If unsure whether something is shipped, grep for the flag/constant by name
-  rather than trusting a summary, a commit message, or this wiki — this
-  changes weekly (there was an open PR touching fog material previews the
-  same day this wiki was written).
+- Don't call a gated feature live in a PR description or user-facing text
+  without checking its flag's default.
+- Don't remove a flag as dead code without the owner's say: the Supabase
+  features are kept off on purpose.
+- Add a new gate the same way: a small `is…Enabled()` function next to the
+  feature that reads one `process.env` value, and a line in `.env.example`.

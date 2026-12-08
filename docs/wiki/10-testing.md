@@ -32,13 +32,12 @@ A new push to a pull request cancels that PR's in-flight CI run; runs on
 Actions cache (keyed on the Playwright version) via
 `.github/actions/install-playwright-chromium`.
 
-The per-slice coverage contracts for the cloud migration work were removed;
-their tests still run in the `unit` project.
-
 ## 2. Playwright — end-to-end
 
-`npm run test:e2e` is the general suite. Purpose-specific configs, each with
-its own npm script:
+`npm run test:e2e` runs `playwright.config.ts`: every spec in `e2e/` except
+the ones listed in its `testIgnore`, against a dev server it starts on port
+3000 with auth off. It needs no Redis, relay or Supabase, and CI runs it in
+the "Chromium integration tests" job.
 
 **Core smoke — run it first after a refactor.**
 `npx playwright test e2e/core-smoke.spec.ts` (about 20 seconds on a warm dev
@@ -49,39 +48,44 @@ heals, spends a level 1 slot, long rests, adds a weapon, then reloads and
 checks the name, score and weapon are still there. The DM test creates an
 encounter, adds a goblin from the bestiary and a one-off combatant, starts
 combat and checks the turn moves. Each numbered stage is a `test.step`, so
-the report names the stage that broke. It runs in CI with the rest of
-`test:e2e`.
+the report names the stage that broke.
 
+Specs that need other services have their own config in `config/playwright/`
+and their own npm script:
 
-| Script | Covers |
-|---|---|
-| `test:fog:e2e` | Fog of war ([07](07-battlemap-fog-fieldnotes.md)) |
-| `test:indexeddb:e2e` | IndexedDB migration ([03](03-persistence-and-storage-migration.md)) |
-| `test:auth:e2e` | Auth flows |
-| `test:reconnect:nightly` | Cross-tab/single-writer sync repeated 3x, plus a dedicated reconnect drill — nightly, not part of normal CI |
-| `test:checkpoint-matrix:nightly` | Storage checkpoint matrix — nightly |
-| `test:sheet-drawer:e2e` | Player battle-map character-sheet drawer ([relay](07-battlemap-fog-fieldnotes.md)-backed) and the DM battle-map creature drawer — nightly only, not part of normal CI |
+| Script | Config | Specs | Needs | Runs in |
+|---|---|---|---|---|
+| `test:fog:e2e` | `fog.config.ts` | `fog-of-war`, `fog-preset-library` ([07](07-battlemap-fog-fieldnotes.md)), desktop and iPad projects | nothing extra | manual only |
+| `test:loot:e2e` | `loot.config.ts` | `marker-loot-locked-claim` | Redis (`docker-compose up -d`); the config starts the relay | manual only |
+| `test:shop:e2e` | `shop.config.ts` | `shop-purchase-reconciliation` | same as loot | manual only |
+| `test:sheet-drawer:e2e` | `sheet-drawer.config.ts` | `map-sheet-drawer`, `dm-creature-drawer` | same as loot | nightly |
+| `test:auth:e2e` | `auth.config.ts` | `e2e/auth/` | local Supabase (`npm run db:start`) | CI, "Local OTP and Chromium auth tests" |
+| `test:reconnect:nightly` | default, then `reconnect.nightly.config.ts` | the four cross-tab specs repeated 3x, then `e2e-nightly/reconnect-stress.nightly.spec.ts` | nothing extra | nightly |
 
-Nightly/drill suites are **not** expected to run on every PR — they exist for
-scheduled verification of the storage-migration and sync subsystems
-specifically. If you're changing code in [03](03-persistence-and-storage-migration.md)
-or [05](05-cloud-backend-supabase.md), consider running the relevant one
-manually rather than relying on default CI.
+The cross-tab specs and the reconnect stress run cover the single-writer
+protocol described in [03](03-persistence-and-local-storage.md).
 
 ## 3. Node's built-in test runner — backend integration tests
 
-`node --test scripts/*.integration.test.mjs`, run against a real local
-Supabase instance. Covers: DB integration, guest-session HTTP, membership
-(integration + HTTP), campaign-settings,
-calendar, magic-item, npc, encounter,
-combat-log-archive, auth, backup-restore drill, and a Supabase reset/replay
-check. Scripts: `test:db:integration`, `test:guest:http`,
-`test:membership:integration`/`:http`, `test:campaign-settings:integration`,
-`test:calendar:integration`,
-`test:magic-item:integration`, `test:npc:integration`,
-`test:encounter:integration`, `test:combat-log-archive:integration`,
-`test:auth:integration`, `test:db:backup-restore`, `test:db:replay`. Requires
-`npm run db:start` first.
+`node --test`, run against a real local Supabase stack (`npm run db:start`
+first; `db:reset` and these suites change its data):
+
+| Script | Covers | Runs in |
+|---|---|---|
+| `test:db:integration` | DM workspace RPCs, hybrid guest redemption and rotation | CI, "Local Supabase database suite" |
+| `test:membership:integration` | Membership acceptance, readiness, cutover, removal and rollback | CI, same job |
+| `test:membership:http` | Membership routes: session cookie and CSRF | CI, same job |
+| `test:db:replay` | Deterministic reset and migration replay | CI, same job |
+| `test:auth:integration` | Local OTP lifecycle through Mailpit | CI, auth job |
+| `test:guest:http` | Guest session routes | nightly |
+| `test:db:backup-restore` | Database dump and restore drill | nightly |
+
+Two more run against Redis instead of Supabase, nightly: `test:loot:redis`
+(`scripts/marker-loot-redis.integration.test.mjs`) and `test:shop:redis`
+(`scripts/shop-redis.integration.test.mjs`).
+
+`npm run test:ci-tools` runs the unit tests of the CI scripts themselves
+(ratchets, knip gate, design checks) in the "Quality checks" job.
 
 ## Quality gates (not tests, but adjacent)
 

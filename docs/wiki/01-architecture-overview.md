@@ -12,8 +12,8 @@
 - **Zustand 5** for all client state (see [02](02-state-management.md)).
 - **Upstash Redis** (`@upstash/redis`) for ephemeral live-session sync (see
   [04](04-campaign-sync-redis.md)).
-- **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`) for durable storage,
-  auth, and the campaign-membership backend (see
+- **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`) for sign-in, DM
+  cloud workspaces, guest sessions and campaign membership (see
   [05](05-cloud-backend-supabase.md)).
 - **`@fieldnotes/core` / `@fieldnotes/react` / `@fieldnotes/sync`** — the
   battle-map canvas SDK. Authored by this project's maintainer, not a
@@ -35,7 +35,7 @@
 | `components/` | `shared/` (domain components) and `ui/` (design system) — see [09](09-design-system-ui.md) |
 | `store/` | Zustand stores — see [02](02-state-management.md) |
 | `hooks/` | Custom hooks: data-fetching (`use*Data`) and live-sync (`use*Sync`) |
-| `lib/` | Non-React logic: sync engines, IndexedDB migration, Supabase gateways, fog of war, guest sessions, battle-map auth |
+| `lib/` | Non-React logic: sync engines, cross-tab sync, device backup, Supabase gateways, fog of war, guest sessions, battle-map auth |
 | `utils/` | Pure helpers: D&D math, data loaders, JSON→type conversion |
 | `types/` | TypeScript interfaces; `character.ts` is the central type file |
 | `contexts/` | React context providers |
@@ -60,26 +60,27 @@ without stores). See
 Reading only the page/component tree under-represents this codebase. The
 biggest, least-obvious subsystems are all under `src/lib/`:
 
-- `lib/indexeddb/` — localStorage→IndexedDB migration engine, per-domain
-  authorities/repositories, cutover control ([03](03-persistence-and-storage-migration.md))
-- `lib/playerBackup/` — character cloud backup/restore logic; its wizard UI
-  has been removed ([06](06-player-backup-wizard.md))
-- `lib/supabase/` — server-side Supabase gateways/services
+- Cross-tab single-writer sync (`characterWriterLock`, `characterIntentBus`,
+  `crossTab*Sync`) and device backup (`deviceRecovery`) directly under
+  `lib/` ([03](03-persistence-and-local-storage.md))
+- `lib/supabase/` — Supabase clients, gateways and services
+  ([05](05-cloud-backend-supabase.md))
+- `lib/indexeddb/` — the `rollkeeper-local` database and the DM workspace
+  repository ([03](03-persistence-and-local-storage.md))
 - Fog of war / battle-map sync/auth files directly under `lib/`
   ([07](07-battlemap-fog-fieldnotes.md))
 
-`characterStore.ts` alone is ~5,500 lines because it's wired into nearly all of
-the above simultaneously (game mechanics + IndexedDB cutover + cross-tab sync +
-cloud backup hooks). Don't expect a single, small "the character store" — read
-[02](02-state-management.md) and [03](03-persistence-and-storage-migration.md)
-before making changes there.
+`characterStore.ts` alone is ~5,800 lines: game mechanics plus per-character
+persistence and cross-tab sync. Don't expect a single, small "the character
+store" — read [02](02-state-management.md) and
+[03](03-persistence-and-local-storage.md) before making changes there.
 
 ## Environment variables
 
 | Variable | Purpose |
 |---|---|
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Redis HTTP proxy (local: `http://localhost:8079` / `local_dev_token` via `docker-compose up -d`) |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` / `S3_BUCKET_NAME` | S3 avatar uploads (optional) |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_S3_REGION` / `AWS_S3_BUCKET_NAME` | S3 image uploads (optional) |
 | Supabase env vars | See `.env.example`; local dev uses the Supabase CLI (`npm run db:start`) |
 
 Copy `.env.example` to `.env.local`.
