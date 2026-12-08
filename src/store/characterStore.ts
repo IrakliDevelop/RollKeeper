@@ -3558,7 +3558,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Inventory management
         addInventoryItem: item => {
-          set(state => {
+          mutate(character => {
             const newItem: InventoryItem = {
               ...item,
               id: generateId(),
@@ -3567,52 +3567,37 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                inventoryItems: [
-                  ...(state.character.inventoryItems || []),
-                  newItem,
-                ],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              inventoryItems: [...(character.inventoryItems || []), newItem],
             };
           });
         },
 
         updateInventoryItem: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              inventoryItems: state.character.inventoryItems.map(item =>
-                item.id === id
-                  ? { ...item, ...updates, updatedAt: new Date().toISOString() }
-                  : item
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            inventoryItems: character.inventoryItems.map(item =>
+              item.id === id
+                ? { ...item, ...updates, updatedAt: new Date().toISOString() }
+                : item
+            ),
           }));
         },
 
         consumeInventoryCost: cost => {
           if (!cost) return true;
           if (!canPayInventoryCost(get().character, cost)) return false;
-          set(state => ({
-            character: {
-              ...state.character,
-              inventoryItems: state.character.inventoryItems.map(candidate =>
-                candidate.id === cost.inventoryItemId
-                  ? {
-                      ...candidate,
-                      quantity: candidate.quantity - cost.quantity,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : candidate
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            inventoryItems: character.inventoryItems.map(candidate =>
+              candidate.id === cost.inventoryItemId
+                ? {
+                    ...candidate,
+                    quantity: candidate.quantity - cost.quantity,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : candidate
+            ),
           }));
           return true;
         },
@@ -3624,55 +3609,43 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         deleteInventoryItem: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              inventoryItems: state.character.inventoryItems.filter(
-                item => item.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            inventoryItems: character.inventoryItems.filter(
+              item => item.id !== id
+            ),
           }));
         },
 
         updateItemQuantity: (id, quantity) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              inventoryItems: state.character.inventoryItems.map(item =>
-                item.id === id ? { ...item, quantity } : item
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            inventoryItems: character.inventoryItems.map(item =>
+              item.id === id ? { ...item, quantity } : item
+            ),
           }));
         },
 
         adjustItemQuantity: (id, delta) => {
-          set(state => {
-            if (!Number.isFinite(delta) || delta === 0) return state;
-            const item = state.character.inventoryItems.find(
+          mutate(character => {
+            if (!Number.isFinite(delta) || delta === 0) return character;
+            const item = character.inventoryItems.find(
               candidate => candidate.id === id
             );
-            if (!item) return state;
+            if (!item) return character;
             const quantity = Math.max(0, item.quantity + Math.trunc(delta));
-            if (quantity === item.quantity) return state;
+            if (quantity === item.quantity) return character;
             return {
-              character: {
-                ...state.character,
-                inventoryItems: state.character.inventoryItems.map(candidate =>
-                  candidate.id === id
-                    ? {
-                        ...candidate,
-                        quantity,
-                        updatedAt: new Date().toISOString(),
-                      }
-                    : candidate
-                ),
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              inventoryItems: character.inventoryItems.map(candidate =>
+                candidate.id === id
+                  ? {
+                      ...candidate,
+                      quantity,
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : candidate
+              ),
             };
           });
         },
@@ -3681,8 +3654,8 @@ export const useCharacterStore = create<CharacterStore>()(
           sourceIndex: number,
           destinationIndex: number
         ) => {
-          set(state => {
-            const inventoryItems = [...state.character.inventoryItems];
+          mutate(character => {
+            const inventoryItems = [...character.inventoryItems];
             const [removed] = inventoryItems.splice(sourceIndex, 1);
             inventoryItems.splice(destinationIndex, 0, removed);
 
@@ -3693,59 +3666,40 @@ export const useCharacterStore = create<CharacterStore>()(
             }));
 
             return {
-              character: {
-                ...state.character,
-                inventoryItems: updatedInventoryItems,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              inventoryItems: updatedInventoryItems,
             };
           });
         },
 
         // Currency management
         updateCurrency: updates => {
-          set(state => ({
-            character: {
-              ...state.character,
-              currency: {
-                ...state.character.currency,
-                ...updates,
-              },
+          mutate(character => ({
+            ...character,
+            currency: {
+              ...character.currency,
+              ...updates,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         addCurrency: (type, amount) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              currency: {
-                ...state.character.currency,
-                [type]: (state.character.currency[type] || 0) + amount,
-              },
+          mutate(character => ({
+            ...character,
+            currency: {
+              ...character.currency,
+              [type]: (character.currency[type] || 0) + amount,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
         subtractCurrency: (type, amount) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              currency: {
-                ...state.character.currency,
-                [type]: Math.max(
-                  0,
-                  (state.character.currency[type] || 0) - amount
-                ),
-              },
+          mutate(character => ({
+            ...character,
+            currency: {
+              ...character.currency,
+              [type]: Math.max(0, (character.currency[type] || 0) - amount),
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
           }));
         },
 
