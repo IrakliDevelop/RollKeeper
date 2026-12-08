@@ -24,6 +24,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error('Banner deletion error:', error);
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json(
+      { error: 'Failed to delete banner' },
+      { status: 500 }
+    );
   }
 }
