@@ -960,24 +960,16 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         applyHealingToCharacter: healing => {
-          set(state => ({
-            character: {
-              ...state.character,
-              hitPoints: applyHealing(state.character.hitPoints, healing),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            hitPoints: applyHealing(character.hitPoints, healing),
           }));
         },
 
         addTemporaryHPToCharacter: tempHP => {
-          set(state => ({
-            character: {
-              ...state.character,
-              hitPoints: addTemporaryHP(state.character.hitPoints, tempHP),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            hitPoints: addTemporaryHP(character.hitPoints, tempHP),
           }));
         },
 
@@ -1000,13 +992,9 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         resetDeathSavingThrows: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              hitPoints: resetDeathSaves(state.character.hitPoints),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            hitPoints: resetDeathSaves(character.hitPoints),
           }));
         },
 
@@ -1033,82 +1021,72 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         toggleHPCalculationMode: () => {
-          set(state => {
+          mutate(character => {
             const newMode =
-              state.character.hitPoints.calculationMode === 'auto'
+              character.hitPoints.calculationMode === 'auto'
                 ? 'manual'
                 : 'auto';
-            let newMaxHP = state.character.hitPoints.max;
+            let newMaxHP = character.hitPoints.max;
 
             // If switching to auto mode, recalculate max HP
             if (newMode === 'auto') {
               const hitDie = getClassHitDie(
-                state.character.class.name,
-                state.character.class.hitDie
+                character.class.name,
+                character.class.hitDie
               );
               newMaxHP = calculateMaxHP(
-                { ...state.character.class, hitDie },
-                state.character.level,
-                state.character.abilities.constitution
+                { ...character.class, hitDie },
+                character.level,
+                character.abilities.constitution
               );
             }
 
             return {
-              character: {
-                ...state.character,
-                hitPoints: {
-                  ...state.character.hitPoints,
-                  calculationMode: newMode,
-                  max: newMaxHP,
-                  manualMaxOverride:
-                    newMode === 'manual'
-                      ? state.character.hitPoints.max
-                      : undefined,
-                },
+              ...character,
+              hitPoints: {
+                ...character.hitPoints,
+                calculationMode: newMode,
+                max: newMaxHP,
+                manualMaxOverride:
+                  newMode === 'manual' ? character.hitPoints.max : undefined,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
 
         recalculateMaxHP: () => {
-          set(state => {
-            if (state.character.hitPoints.calculationMode === 'manual') {
-              return state; // Don't recalculate in manual mode
+          mutate(character => {
+            if (character.hitPoints.calculationMode === 'manual') {
+              return character; // Don't recalculate in manual mode
             }
 
             const hitDie = getClassHitDie(
-              state.character.class.name,
-              state.character.class.hitDie
+              character.class.name,
+              character.class.hitDie
             );
             const newMaxHP = calculateMaxHP(
-              { ...state.character.class, hitDie },
-              state.character.level,
-              state.character.abilities.constitution
+              { ...character.class, hitDie },
+              character.level,
+              character.abilities.constitution
             );
 
             // No-op guard: recalculation runs unconditionally on every
             // sheet mount, so when the recalculated max matches the current
-            // max, return the untouched state. Otherwise `withCanonicalMutation`
-            // sees a fresh (but content-identical) character object on every
-            // mount and mints a revision bump with zero real change, which
-            // degrades every revision-comparison site (roster merge,
-            // cross-tab apply, server 409 gate).
-            if (newMaxHP === state.character.hitPoints.max) {
-              return state;
+            // max, return the untouched character. Otherwise
+            // `withCanonicalMutation` sees a fresh (but content-identical)
+            // character object on every mount and mints a revision bump with
+            // zero real change, which degrades every revision-comparison site
+            // (roster merge, cross-tab apply, server 409 gate).
+            if (newMaxHP === character.hitPoints.max) {
+              return character;
             }
 
             return {
-              character: {
-                ...state.character,
-                hitPoints: {
-                  ...state.character.hitPoints,
-                  max: newMaxHP,
-                },
+              ...character,
+              hitPoints: {
+                ...character.hitPoints,
+                max: newMaxHP,
               },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
             };
           });
         },
