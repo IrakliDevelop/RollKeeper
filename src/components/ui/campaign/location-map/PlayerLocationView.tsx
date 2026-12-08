@@ -376,6 +376,7 @@ function PlayerMaps({ characterId, campaignCode }: PlayerLocationViewProps) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {locations.map(location => (
             <button
+              type="button"
               key={location.id}
               onClick={() => setSelectedId(location.id)}
               className="bg-surface-raised border-divider group overflow-hidden rounded-lg border shadow-sm transition-shadow hover:shadow-md"

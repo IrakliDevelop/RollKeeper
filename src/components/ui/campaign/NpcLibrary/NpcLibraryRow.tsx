@@ -107,6 +107,7 @@ function NPCCard({
               </div>
               <div className="relative z-20 flex shrink-0 items-center gap-0.5">
                 <button
+                  type="button"
                   onClick={e => {
                     e.stopPropagation();
                     onDuplicate();
@@ -117,6 +118,7 @@ function NPCCard({
                   <Copy size={13} />
                 </button>
                 <button
+                  type="button"
                   onClick={e => {
                     e.stopPropagation();
                     onMove();
@@ -127,6 +129,7 @@ function NPCCard({
                   <ArrowLeftRight size={13} />
                 </button>
                 <button
+                  type="button"
                   onClick={e => {
                     e.stopPropagation();
                     onEdit();
@@ -137,6 +140,7 @@ function NPCCard({
                   <Edit3 size={13} />
                 </button>
                 <button
+                  type="button"
                   onClick={e => {
                     e.stopPropagation();
                     onDelete();
@@ -313,6 +317,7 @@ function NPCCard({
             </div>
             <div className="relative z-20 flex shrink-0 items-center gap-1">
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation();
                   onDuplicate();
@@ -323,6 +328,7 @@ function NPCCard({
                 <Copy size={14} />
               </button>
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation();
                   onMove();
@@ -333,6 +339,7 @@ function NPCCard({
                 <ArrowLeftRight size={14} />
               </button>
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation();
                   onEdit();
@@ -343,6 +350,7 @@ function NPCCard({
                 <Edit3 size={14} />
               </button>
               <button
+                type="button"
                 onClick={e => {
                   e.stopPropagation();
                   onDelete();

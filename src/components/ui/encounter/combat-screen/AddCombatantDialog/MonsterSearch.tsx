@@ -88,6 +88,7 @@ export function MonsterSearch({
           const mType = typeof m.type === 'string' ? m.type : m.type.type;
           return (
             <button
+              type="button"
               key={m.id}
               onClick={() => onSelect(m)}
               className="hover:bg-surface-hover border-divider w-full border-b py-3 text-left pointer-coarse:min-h-11"
