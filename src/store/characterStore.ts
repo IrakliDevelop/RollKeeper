@@ -2716,9 +2716,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Rest management (centralized)
         takeShortRest: () => {
-          set(state => {
-            const { character } = state;
-
+          mutate(character => {
             // Reset short rest abilities (trackableTraits and extendedFeatures)
             const resetTrackableTraits = character.trackableTraits.map(trait =>
               trait.restType === 'short' ? { ...trait, usedUses: 0 } : trait
@@ -2812,26 +2810,20 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...character,
-                trackableTraits: resetTrackableTraits,
-                extendedFeatures: resetExtendedFeatures,
-                weapons: resetWeapons,
-                magicItems: resetMagicItems,
-                pactMagic: resetPactMagic,
-                reaction: resetReaction,
-                classResources: resetClassResources,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: resetTrackableTraits,
+              extendedFeatures: resetExtendedFeatures,
+              weapons: resetWeapons,
+              magicItems: resetMagicItems,
+              pactMagic: resetPactMagic,
+              reaction: resetReaction,
+              classResources: resetClassResources,
             };
           });
         },
 
         takeLongRest: () => {
-          set(state => {
-            const { character } = state;
-
+          mutate(character => {
             // Reset ALL abilities (both short and long rest)
             const resetTrackableTraits = character.trackableTraits.map(
               trait => ({
@@ -2960,26 +2952,22 @@ export const useCharacterStore = create<CharacterStore>()(
             }));
 
             return {
-              character: {
-                ...character,
-                trackableTraits: resetTrackableTraits,
-                extendedFeatures: resetExtendedFeatures,
-                weapons: resetWeapons,
-                magicItems: resetMagicItems,
-                spells: resetSpells,
-                spellSlots: resetSpellSlots,
-                pactMagic: resetPactMagic,
-                hitDicePools: resetHitDicePools,
-                hitPoints: resetHitPoints,
-                reaction: resetReaction,
-                isTempACActive: resetIsTempACActive,
-                classResources: resetClassResources,
-                temporaryBuffs: deactivatedBuffs,
-                summons: resetSummons,
-                daysSpent: (character.daysSpent || 0) + 1,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: resetTrackableTraits,
+              extendedFeatures: resetExtendedFeatures,
+              weapons: resetWeapons,
+              magicItems: resetMagicItems,
+              spells: resetSpells,
+              spellSlots: resetSpellSlots,
+              pactMagic: resetPactMagic,
+              hitDicePools: resetHitDicePools,
+              hitPoints: resetHitPoints,
+              reaction: resetReaction,
+              isTempACActive: resetIsTempACActive,
+              classResources: resetClassResources,
+              temporaryBuffs: deactivatedBuffs,
+              summons: resetSummons,
+              daysSpent: (character.daysSpent || 0) + 1,
             };
           });
         },
@@ -2987,13 +2975,9 @@ export const useCharacterStore = create<CharacterStore>()(
         // Campaign tracking
         updateDaysSpent: (days: number) => {
           if (!Number.isFinite(days)) return;
-          set(state => ({
-            character: {
-              ...state.character,
-              daysSpent: Math.max(0, days),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            daysSpent: Math.max(0, days),
           }));
         },
 
@@ -3001,50 +2985,34 @@ export const useCharacterStore = create<CharacterStore>()(
           // Callers may hand this straight to an onClick, so the argument can
           // be an event object; never let that turn daysSpent into NaN.
           const step = Number.isFinite(amount) ? amount : 1;
-          set(state => ({
-            character: {
-              ...state.character,
-              daysSpent: Math.max(0, (state.character.daysSpent || 0) + step),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            daysSpent: Math.max(0, (character.daysSpent || 0) + step),
           }));
         },
 
         toggleShareHpWithParty: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              shareHpWithParty: !(state.character.shareHpWithParty ?? true),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            shareHpWithParty: !(character.shareHpWithParty ?? true),
           }));
         },
 
         setSharePartyView: enabled =>
-          set(state => {
-            if ((state.character.sharePartyView ?? true) === enabled) {
-              return state;
+          mutate(character => {
+            if ((character.sharePartyView ?? true) === enabled) {
+              return character;
             }
-            return {
-              character: { ...state.character, sharePartyView: enabled },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
-            };
+            return { ...character, sharePartyView: enabled };
           }),
 
         updateCharacterBackground: updates => {
-          set(state => ({
-            character: {
-              ...state.character,
-              characterBackground: {
-                ...state.character.characterBackground,
-                ...updates,
-              },
+          mutate(character => ({
+            ...character,
+            characterBackground: {
+              ...character.characterBackground,
+              ...updates,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
           }));
         },
 
