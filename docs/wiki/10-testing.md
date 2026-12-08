@@ -191,11 +191,9 @@ at once, so don't run it on a shared branch.
    `feedback`, `forms`, `foundations`, `icons`, `layout`, `primitives`,
    `utils` and the files directly in `ui/`. The other `ui/` folders are domain
    components and may read stores.
-4. Nothing outside `src/prototypes/` and its route `src/app/prototype/` may
-   import from `src/prototypes/` (`prototype-boundary/no-restricted-paths`).
 
-Rules 1–3 skip tests (`*.test.*`, `*.spec.*`, `__tests__/`, `src/test/`) and
-stories; rule 4 does not. The rule resolves each import to a file through the
+The rules skip tests (`*.test.*`, `*.spec.*`, `__tests__/`, `src/test/`) and
+stories. The rule resolves each import to a file through the
 TypeScript resolver, so `@/` and relative paths, `import type`,
 `export … from`, dynamic `import()` and `require()` are all caught. An import
 that does not resolve (a typo, a missing file) is not checked; TypeScript
