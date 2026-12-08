@@ -24,7 +24,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error('Avatar deletion error:', error);
-    // Return success even on error - we don't want deletion failures to break the app
-    return NextResponse.json({ success: true }, { status: 200 });
+    return NextResponse.json(
+      { error: 'Failed to delete avatar' },
+      { status: 500 }
+    );
   }
 }

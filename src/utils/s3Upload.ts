@@ -71,6 +71,7 @@ export async function uploadAvatarToS3(
  * @param fileUrl - The full URL of the file to delete
  * @param prefix - The only key prefix this caller may delete under
  * @returns false when the URL is not an object this caller may delete
+ * @throws when S3 refuses or fails the delete
  */
 export async function deleteOwnedS3Object(
   fileUrl: string,
@@ -89,7 +90,7 @@ export async function deleteOwnedS3Object(
     );
   } catch (error) {
     console.error('Error deleting from S3:', error);
-    // Don't throw - deletion failures shouldn't break the app
+    throw new Error('Failed to delete object from S3');
   }
   return true;
 }
