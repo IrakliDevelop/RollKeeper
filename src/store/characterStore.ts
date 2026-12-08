@@ -5514,13 +5514,20 @@ export const useCharacterStore = create<CharacterStore>()(
           );
         },
 
+        // Clears the sheet in place. Keeps the id (roster entry, URL,
+        // envelope key, campaign playerId) and passes the current revision
+        // through so withCanonicalMutation bumps it: every revision-gated
+        // reader (roster write-back, load arbitration, other tabs, campaign
+        // sync) then accepts the reset as newer. The DM XP award ledger is
+        // dedup state, not sheet content, so awards never apply twice.
         resetCharacter: () => {
-          const newId = generateId();
-          armCanonicalPersistence(newId);
+          const { id, revision, appliedDmXpAwardIds } = get().character;
           set({
             character: {
               ...DEFAULT_CHARACTER_STATE,
-              id: newId,
+              id,
+              revision,
+              appliedDmXpAwardIds,
             },
             saveStatus: 'saved',
             lastSaved: new Date(),

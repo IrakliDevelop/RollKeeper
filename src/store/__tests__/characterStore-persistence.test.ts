@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { useCharacterStore } from '@/store/characterStore';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { characterIntentBus, useCharacterStore } from '@/store/characterStore';
+import { characterWriterLock } from '@/lib/characterWriterLock';
 import { usePlayerStore } from '@/store/playerStore';
 import { makeCharacter } from '@/utils/__tests__/test-utils';
 
@@ -28,6 +29,10 @@ function resetStore(overrides = {}) {
 describe('characterStore — persistence actions', () => {
   beforeEach(() => {
     resetStore();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe('saveCharacter', () => {
@@ -107,11 +112,37 @@ describe('characterStore — persistence actions', () => {
   });
 
   describe('resetCharacter', () => {
-    it('generates a new unique ID', () => {
-      const oldId = useCharacterStore.getState().character.id;
+    // Reset used to mint a new id, which orphaned the roster entry and lost
+    // every later edit on reload. It now keeps the id and bumps the revision.
+    it('keeps the character id and bumps the revision', () => {
+      resetStore({ id: 'kept-id', revision: 7 });
       useCharacterStore.getState().resetCharacter();
-      const newId = useCharacterStore.getState().character.id;
-      expect(newId).not.toBe(oldId);
+      const { character } = useCharacterStore.getState();
+      expect(character.id).toBe('kept-id');
+      expect(character.revision).toBe(8);
+      expect(character.lastMutatedAt).toEqual(expect.any(Number));
+    });
+
+    it('keeps the DM XP award ledger so an award never applies twice', () => {
+      resetStore({ experience: 900, appliedDmXpAwardIds: ['award-1'] });
+      useCharacterStore.getState().resetCharacter();
+      const { character } = useCharacterStore.getState();
+      expect(character.experience).toBe(0);
+      expect(character.appliedDmXpAwardIds).toEqual(['award-1']);
+    });
+
+    it('forwards the reset to the leader from a follower tab', () => {
+      resetStore({ id: 'kept-id', name: 'Veteran' });
+      const before = useCharacterStore.getState().character;
+      vi.spyOn(characterWriterLock, 'isLeader').mockReturnValue(false);
+      const send = vi
+        .spyOn(characterIntentBus, 'send')
+        .mockImplementation(() => {});
+
+      useCharacterStore.getState().resetCharacter();
+
+      expect(useCharacterStore.getState().character).toBe(before);
+      expect(send).toHaveBeenCalledWith('kept-id', 'resetCharacter', []);
     });
 
     it('resets character to default state values', () => {
