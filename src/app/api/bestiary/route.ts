@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { GAME_DATA_CACHE_CONTROL } from '@/utils/gameDataServer';
 import { loadAllBestiary } from '@/utils/bestiaryDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -16,19 +17,25 @@ export async function GET(request: NextRequest) {
       const offsetNum = parseInt(offset, 10);
       const paginatedMonsters = monsters.slice(offsetNum, offsetNum + limitNum);
 
-      return NextResponse.json({
-        monsters: paginatedMonsters,
-        total: monsters.length,
-        hasMore: offsetNum + limitNum < monsters.length,
-      });
+      return NextResponse.json(
+        {
+          monsters: paginatedMonsters,
+          total: monsters.length,
+          hasMore: offsetNum + limitNum < monsters.length,
+        },
+        { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+      );
     }
 
     // Return all monsters
-    return NextResponse.json({
-      monsters,
-      total: monsters.length,
-      hasMore: false,
-    });
+    return NextResponse.json(
+      {
+        monsters,
+        total: monsters.length,
+        hasMore: false,
+      },
+      { headers: { 'Cache-Control': GAME_DATA_CACHE_CONTROL } }
+    );
   } catch (error) {
     console.error('Error loading bestiary:', error);
     return NextResponse.json(

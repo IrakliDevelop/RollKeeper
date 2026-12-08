@@ -33,6 +33,9 @@ describe('GET /api/spells', () => {
     expect(data.spells).toHaveLength(3);
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(false);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+    );
   });
 
   it('applies pagination with limit and offset', async () => {
@@ -47,6 +50,9 @@ describe('GET /api/spells', () => {
     expect(data.spells[1].name).toBe('Shield');
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(true);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400, stale-while-revalidate=3600'
+    );
   });
 
   it('returns remaining spells with offset', async () => {
@@ -101,5 +107,6 @@ describe('GET /api/spells', () => {
 
     expect(res.status).toBe(500);
     expect(data.error).toBe('Failed to load spell data');
+    expect(res.headers.get('cache-control')).toBeNull();
   });
 });

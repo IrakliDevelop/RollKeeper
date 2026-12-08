@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { loadAllArmors } from '@/utils/armorDataLoader';
 
+// Reads no request input, so the response is built once at `next build`.
+export const dynamic = 'force-static';
+
 export async function GET() {
   try {
     const items = await loadAllArmors();

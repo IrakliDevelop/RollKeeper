@@ -4,6 +4,9 @@ import {
   loadAllBackgroundFeatures,
 } from '@/utils/backgroundDataLoader';
 
+// Reads no request input, so the response is built once at `next build`.
+export const dynamic = 'force-static';
+
 export async function GET() {
   try {
     const [backgrounds, features] = await Promise.all([

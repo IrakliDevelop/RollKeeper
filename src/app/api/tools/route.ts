@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import path from 'path';
-import fs from 'fs/promises';
+import { readItemsBaseJson } from '@/utils/gameDataServer';
 
 interface BaseItem {
   name: string;
@@ -12,11 +11,12 @@ interface ItemsBaseJson {
   baseitem: BaseItem[];
 }
 
+// Reads no request input, so the response is built once at `next build`.
+export const dynamic = 'force-static';
+
 export async function GET() {
   try {
-    const filePath = path.join(process.cwd(), 'json', 'items-base.json');
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data: ItemsBaseJson = JSON.parse(raw);
+    const data = (await readItemsBaseJson()) as ItemsBaseJson;
 
     const seen = new Map<string, string>();
 
