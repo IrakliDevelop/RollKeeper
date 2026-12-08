@@ -11,7 +11,6 @@ import { makeCharacter } from '@/utils/__tests__/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectCloudProductVocabulary } from '@/test/helpers';
-import * as coordinator from '@/lib/playerBackup/playerBackupCoordinator';
 import { usePlayerStore, type PlayerCharacter } from '@/store/playerStore';
 
 import {
@@ -24,19 +23,12 @@ import PlayerDashboardPage from '../page';
 
 const originalStorage = usePlayerStore.persist.getOptions().storage;
 
-const originalWizard = process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
-
 afterEach(() => {
   cleanup();
   usePlayerStore.persist.setOptions({ storage: originalStorage });
   window.localStorage.clear();
   document.body.replaceChildren();
   usePlayerStore.setState({ characters: [], activeCharacterId: null });
-  if (originalWizard === undefined) {
-    delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
-  } else {
-    process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE = originalWizard;
-  }
 });
 
 describe('PlayerDashboardPage', () => {
@@ -140,7 +132,6 @@ describe('PlayerDashboardPage', () => {
   });
   it('renders without a Next app router when account sign-in is disabled', async () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_AUTH_ENABLED;
-    delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
     const { container } = render(<PlayerDashboardPage />);
     await screen.findByRole('heading', { name: 'Characters' });
     expect(
@@ -150,7 +141,6 @@ describe('PlayerDashboardPage', () => {
   });
 
   it('renders the "Full browser recovery" heading with R17-clean product vocabulary', async () => {
-    delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
     const { container } = render(<PlayerDashboardPage />);
     await screen.findByRole('heading', { name: /full browser recovery/i });
     expectCloudProductVocabulary(container);
@@ -165,17 +155,8 @@ describe('PlayerDashboardPage', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('does not construct a player-backup coordinator when the wizard flag is off', () => {
-    delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
-    const ctor = vi.spyOn(coordinator, 'PlayerBackupReadOnlyCoordinator');
-    render(<PlayerDashboardPage />);
-    expect(ctor).not.toHaveBeenCalled();
-    ctor.mockRestore();
-  });
-
   it('renders a roster entry that is missing tags instead of crashing', async () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_AUTH_ENABLED;
-    delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
     usePlayerStore.setState({
       characters: [{ id: 'legacy' } as PlayerCharacter],
       activeCharacterId: null,
@@ -197,7 +178,6 @@ describe('PlayerDashboardPage', () => {
 
     const renderPage = async () => {
       delete process.env.NEXT_PUBLIC_SUPABASE_AUTH_ENABLED;
-      delete process.env.NEXT_PUBLIC_PLAYER_BACKUP_WIZARD_VISIBLE;
       renderConfirmDialogHost();
       render(<PlayerDashboardPage />);
       await screen.findByRole('heading', { name: 'Characters' });

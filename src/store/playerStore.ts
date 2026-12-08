@@ -68,9 +68,6 @@ interface PlayerStoreState {
   archiveCharacter: (characterId: string) => void;
   restoreCharacter: (characterId: string) => void;
   duplicateCharacter: (characterId: string, newName: string) => string;
-  addCloudRecoveredCharacter: (character: PlayerCharacter) => boolean;
-  replaceCloudRecoveredCharacter: (character: PlayerCharacter) => boolean;
-  discardCloudRecoveredCharacter: (characterId: string) => void;
 
   // Character selection
   setActiveCharacter: (characterId: string | null) => void;
@@ -166,27 +163,6 @@ function nextCharacterMarkerTime(
     (marker?.deletedAt ?? 0) + 1,
     (marker?.resolvedAt ?? 0) + 1
   );
-}
-
-function resolvedCharacterMarker(
-  state: {
-    characters: PlayerCharacter[];
-    characterTombstones: Record<string, CharacterDeletionTombstone>;
-  },
-  character: PlayerCharacter
-): CharacterDeletionTombstone {
-  const existingMarker = state.characterTombstones[character.id];
-  const existingCharacter = state.characters.find(
-    candidate => candidate.id === character.id
-  );
-  return {
-    id: character.id,
-    deletedAt: existingMarker?.deletedAt ?? 0,
-    resolvedAt: nextCharacterMarkerTime(existingMarker),
-    beforeImage: structuredClone(
-      existingMarker?.beforeImage ?? existingCharacter ?? character
-    ),
-  };
 }
 
 // Migration function
@@ -426,44 +402,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
         }));
 
         return newPlayerCharacter.id;
-      },
-
-      addCloudRecoveredCharacter: character => {
-        if (get().characters.some(candidate => candidate.id === character.id)) {
-          return false;
-        }
-        const recovered = structuredClone(character);
-        set(state => ({
-          characters: [...state.characters, recovered],
-          characterTombstones: {
-            ...state.characterTombstones,
-            [recovered.id]: resolvedCharacterMarker(state, recovered),
-          },
-        }));
-        return true;
-      },
-
-      replaceCloudRecoveredCharacter: character => {
-        if (
-          !get().characters.some(candidate => candidate.id === character.id)
-        ) {
-          return false;
-        }
-        const recovered = structuredClone(character);
-        set(state => ({
-          characters: state.characters.map(candidate =>
-            candidate.id === recovered.id ? recovered : candidate
-          ),
-          characterTombstones: {
-            ...state.characterTombstones,
-            [recovered.id]: resolvedCharacterMarker(state, recovered),
-          },
-        }));
-        return true;
-      },
-
-      discardCloudRecoveredCharacter: characterId => {
-        set(state => tombstoneCharacterFromRoster(state, characterId));
       },
 
       // Character selection
