@@ -2,9 +2,9 @@
 
 Supabase is the durable, cross-device backend — auth, campaign membership
 and guest sessions. It is separate from the ephemeral Redis session sync
-([04](04-campaign-sync-redis.md)) and from the player-facing backup/restore
-wizard ([06](06-player-backup-wizard.md)), though the backup wizard also
-writes to Supabase.
+([04](04-campaign-sync-redis.md)). The player backup wizard UI has been
+removed; its logic in `src/lib/playerBackup/` remains
+([06](06-player-backup-wizard.md)).
 
 ## Local development
 
@@ -30,13 +30,13 @@ separate per-entity tables.
 
 `authService` / `authConfig`, `campaignMembershipGateway` /
 `campaignMembershipGatewayServer`, `characterCloud` /
-`characterCloudCodec` / `characterCloudGateway` / `characterCloudLinks` /
-`characterCloudRecovery`, `dmWorkspaceGateway` / `dmWorkspaceService`,
+`characterCloudCodec` / `characterCloudGateway` / `characterCloudLinks`,
+`dmWorkspaceGateway` / `dmWorkspaceService`,
 `guestSessionGateway` / `guestSessionGatewayServer`, and the
 `automaticCharacterSync*` family
 (`Coordinator`/`Puller`/`Runtime`/`Service`/`Worker`/`Preferences`/
 `Validation`) — the background engine that pulls/pushes character data to
-Supabase automatically (distinct from the manual backup wizard in
+Supabase automatically (distinct from the player backup code in
 [06](06-player-backup-wizard.md)).
 
 ## Durable DM families (removed)
@@ -69,7 +69,7 @@ authenticated-DM/player membership model. Both are backed by the
 Node's built-in test runner (not vitest) exercises this layer directly against
 a local Supabase instance: `npm run test:db:integration`,
 `test:guest:http`, `test:membership:integration` / `test:membership:http`,
-`test:campaign-settings:integration` / `:http`,
+`test:campaign-settings:integration`,
 `test:calendar:integration`, `test:magic-item:integration`,
 `test:npc:integration`, `test:encounter:integration`,
 `test:combat-log-archive:integration`, `test:auth:integration`,

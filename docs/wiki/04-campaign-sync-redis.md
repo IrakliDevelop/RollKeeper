@@ -46,11 +46,11 @@ new one without checking if an existing one already covers your domain:
 
 ## API routes
 
-The `*-sync` routes under `src/app/api/` (`calendar-sync`, `combat-log-sync`,
-`encounter-sync`, `magic-item-sync`, `npc-sync`) back these hooks. See
-[08-api-routes.md](08-api-routes.md) for the full inventory — these are
-distinct from the `campaign/[code]/*` membership/guest-session routes, which
-are Supabase-backed auth, not Redis session sync.
+These hooks call the Redis-backed routes under `src/app/api/campaign/[code]/`
+(`shared`, `sync`, `players`, `party-hp`, `locations`, `turn-request`,
+`initiative-submission`, `shops`). See [08-api-routes.md](08-api-routes.md)
+for the full inventory — the membership and guest-session routes under
+`campaign/` are Supabase-backed auth, not Redis session sync.
 
 ## Local development
 

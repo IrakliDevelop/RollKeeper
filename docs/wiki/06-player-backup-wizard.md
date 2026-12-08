@@ -26,10 +26,8 @@ wizard is enabled), `playerBackupManagement.ts`,
 
 ## UI surface
 
-`src/components/ui/character/`: `PlayerBackupDashboardSurface.tsx`,
-`PlayerBackupManager.tsx`, `PlayerBackupRecovery.tsx` (+ `.hooks.ts`),
-`PlayerBackupSummaryCard.tsx`, and the `PlayerBackupWizard/` folder. Backed by
-`useCharacterCloudBackup.ts` / `usePlayerBackupDashboard.ts`.
+None. The wizard components and the `/player/backup` route have been
+removed; only the logic in `src/lib/playerBackup/` is left.
 
 ## Flow, at a high level
 
@@ -46,13 +44,9 @@ wizard is enabled), `playerBackupManagement.ts`,
 
 ## e2e coverage
 
-`npm run test:indexeddb:e2e` runs both the IndexedDB migration suite and the
-player-backup-recovery Playwright config
-(`config/playwright/player-backup-recovery.config.ts`) together — the two are
-tested jointly because backup/restore interacts directly with the
-localStorage→IndexedDB cutover state ([03](03-persistence-and-storage-migration.md)).
-Also: `npm run test:db:backup-restore` (Node integration test against a real
-local Supabase instance).
+The player-backup Playwright suite was removed with the UI. `npm run
+test:db:backup-restore` (Node integration test against a real local Supabase
+instance) still runs.
 
 ## Known-issue notes (unmerged, as of 2026-09)
 
