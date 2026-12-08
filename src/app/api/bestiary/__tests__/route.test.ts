@@ -104,6 +104,9 @@ describe('GET /api/bestiary', () => {
     expect(data.monsters).toHaveLength(3);
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(false);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400'
+    );
   });
 
   it('returns paginated results when limit and offset are provided', async () => {
@@ -117,6 +120,9 @@ describe('GET /api/bestiary', () => {
     expect(data.monsters).toHaveLength(2);
     expect(data.total).toBe(3);
     expect(data.hasMore).toBe(true);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400'
+    );
   });
 
   it('returns remaining items on the last page', async () => {
@@ -142,6 +148,20 @@ describe('GET /api/bestiary', () => {
     expect(data.monsters).toHaveLength(3);
   });
 
+  it('sends no Cache-Control when the loader found no monsters', async () => {
+    mockLoadAllBestiary.mockResolvedValue([]);
+
+    const res = await GET(makeRequest('/api/bestiary'));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      monsters: [],
+      total: 0,
+      hasMore: false,
+    });
+    expect(res.headers.get('cache-control')).toBeNull();
+  });
+
   it('returns 500 when the data loader throws', async () => {
     mockLoadAllBestiary.mockRejectedValue(new Error('File read error'));
 
@@ -151,6 +171,7 @@ describe('GET /api/bestiary', () => {
 
     expect(res.status).toBe(500);
     expect(data.error).toBe('Failed to load bestiary data');
+    expect(res.headers.get('cache-control')).toBeNull();
   });
 });
 
@@ -326,6 +347,29 @@ describe('GET /api/bestiary/search', () => {
     expect(data.filters.crRange.max).toBe(5);
   });
 
+  it('sends no Cache-Control when the loader found no monsters', async () => {
+    mockLoadAllBestiary.mockResolvedValue([]);
+
+    const res = await searchGET(makeRequest('/api/bestiary/search'));
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBeNull();
+  });
+
+  it('caches a search with no matches when the bestiary loaded', async () => {
+    mockLoadAllBestiary.mockResolvedValue(mockMonsters);
+
+    const res = await searchGET(
+      makeRequest('/api/bestiary/search', { q: 'zzzz-no-such-monster' })
+    );
+    const data = await res.json();
+
+    expect(data.total).toBe(0);
+    expect(res.headers.get('cache-control')).toBe(
+      'public, max-age=300, s-maxage=86400'
+    );
+  });
+
   it('returns 500 when the data loader throws', async () => {
     mockLoadAllBestiary.mockRejectedValue(new Error('File read error'));
 
@@ -335,5 +379,6 @@ describe('GET /api/bestiary/search', () => {
 
     expect(res.status).toBe(500);
     expect(data.error).toBe('Failed to search bestiary data');
+    expect(res.headers.get('cache-control')).toBeNull();
   });
 });

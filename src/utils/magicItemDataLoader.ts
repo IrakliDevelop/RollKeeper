@@ -1,8 +1,9 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import 'server-only';
+
 import { ProcessedMagicItem } from '@/types/items';
 import type { MagicItemCategory, MagicItemRarity } from '@/types/character';
 import { stripTags, parseEntriesToHtml } from '@/utils/parseEntriesToHtml';
+import { readItemsJson, singleFlight } from '@/utils/gameDataServer';
 
 let cachedItems: ProcessedMagicItem[] | null = null;
 
@@ -205,13 +206,13 @@ function processMagicItem(raw: RawMagicItem): ProcessedMagicItem {
   };
 }
 
-export async function loadAllMagicItems(): Promise<ProcessedMagicItem[]> {
+export const loadAllMagicItems = singleFlight(buildAllMagicItems);
+
+async function buildAllMagicItems(): Promise<ProcessedMagicItem[]> {
   if (cachedItems) return cachedItems;
 
   try {
-    const filePath = path.join(process.cwd(), 'json', 'items.json');
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = await readItemsJson();
 
     if (!data.item || !Array.isArray(data.item)) {
       console.error('Invalid items.json structure');

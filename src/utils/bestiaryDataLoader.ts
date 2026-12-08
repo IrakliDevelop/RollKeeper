@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
@@ -7,6 +9,7 @@ import {
   ProcessedSpellcasting,
   RawSpellcasting,
 } from '@/types/bestiary';
+import { singleFlight } from '@/utils/gameDataServer';
 import { formatSourceForDisplay } from './sourceUtils';
 import { parseReferences } from './referenceParser';
 
@@ -309,7 +312,9 @@ export function processMonster(monster: RawMonsterData): ProcessedMonster {
   };
 }
 
-export async function loadAllBestiary(): Promise<ProcessedMonster[]> {
+export const loadAllBestiary = singleFlight(buildAllBestiary);
+
+async function buildAllBestiary(): Promise<ProcessedMonster[]> {
   if (cachedBestiary) {
     return cachedBestiary;
   }

@@ -1,7 +1,8 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import 'server-only';
+
 import { ProcessedWeapon } from '@/types/items';
 import { stripTags, parseEntriesToHtml } from '@/utils/parseEntriesToHtml';
+import { readItemsBaseJson, readItemsJson } from '@/utils/gameDataServer';
 
 let cachedWeapons: ProcessedWeapon[] | null = null;
 
@@ -159,10 +160,8 @@ export async function loadAllWeapons(): Promise<ProcessedWeapon[]> {
     const results: ProcessedWeapon[] = [];
 
     // Load base/mundane weapons from items-base.json first
-    const baseFilePath = path.join(process.cwd(), 'json', 'items-base.json');
     try {
-      const baseRaw = await fs.readFile(baseFilePath, 'utf-8');
-      const baseData = JSON.parse(baseRaw);
+      const baseData = await readItemsBaseJson();
       if (baseData.baseitem && Array.isArray(baseData.baseitem)) {
         for (const rawItem of baseData.baseitem as RawWeaponItem[]) {
           if (!rawItem.weapon) continue;
@@ -174,9 +173,7 @@ export async function loadAllWeapons(): Promise<ProcessedWeapon[]> {
     }
 
     // Load magic/special weapons from items.json (overrides base items)
-    const filePath = path.join(process.cwd(), 'json', 'items.json');
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = await readItemsJson();
 
     if (data.item && Array.isArray(data.item)) {
       for (const rawItem of data.item as RawWeaponItem[]) {

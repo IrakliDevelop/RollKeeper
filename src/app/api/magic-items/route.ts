@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllMagicItems } from '@/utils/magicItemDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -14,18 +15,24 @@ export async function GET(request: NextRequest) {
       const offsetNum = parseInt(offset, 10);
       const paginated = items.slice(offsetNum, offsetNum + limitNum);
 
-      return NextResponse.json({
-        items: paginated,
-        total: items.length,
-        hasMore: offsetNum + limitNum < items.length,
-      });
+      return NextResponse.json(
+        {
+          items: paginated,
+          total: items.length,
+          hasMore: offsetNum + limitNum < items.length,
+        },
+        { headers: gameDataCacheHeaders(items.length) }
+      );
     }
 
-    return NextResponse.json({
-      items,
-      total: items.length,
-      hasMore: false,
-    });
+    return NextResponse.json(
+      {
+        items,
+        total: items.length,
+        hasMore: false,
+      },
+      { headers: gameDataCacheHeaders(items.length) }
+    );
   } catch (error) {
     console.error('Error loading magic items:', error);
     return NextResponse.json(

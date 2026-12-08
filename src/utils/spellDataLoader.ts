@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
@@ -7,6 +9,7 @@ import {
   SpellEntry,
   SPELL_SCHOOLS,
 } from '@/types/spells';
+import { singleFlight } from '@/utils/gameDataServer';
 import { formatSourceForDisplay } from './sourceUtils';
 
 // Cache for loaded spells to avoid reprocessing
@@ -1575,7 +1578,9 @@ function processSpell(rawSpell: RawSpellData): ProcessedSpell {
 /**
  * Load and process all spells from JSON files
  */
-export async function loadAllSpells(): Promise<ProcessedSpell[]> {
+export const loadAllSpells = singleFlight(buildAllSpells);
+
+async function buildAllSpells(): Promise<ProcessedSpell[]> {
   // Return cached spells if available
   if (cachedSpells) {
     return cachedSpells;

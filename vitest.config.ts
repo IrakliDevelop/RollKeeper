@@ -32,6 +32,12 @@ export default defineConfig({
         resolve: {
           alias: {
             '@': path.join(dirname, 'src'),
+            // Next.js resolves `import 'server-only'` to its bundled copy; the
+            // unit project runs server modules directly, so use the no-op build.
+            'server-only': path.join(
+              dirname,
+              'node_modules/next/dist/compiled/server-only/empty.js'
+            ),
           },
         },
       },

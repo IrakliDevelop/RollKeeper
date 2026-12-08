@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { gameDataCacheHeaders } from '@/utils/gameDataServer';
 import { loadAllSpells } from '@/utils/spellDataLoader';
 
 export async function GET(request: NextRequest) {
@@ -25,19 +26,25 @@ export async function GET(request: NextRequest) {
       const offsetNum = parseInt(offset, 10);
       const paginatedSpells = spells.slice(offsetNum, offsetNum + limitNum);
 
-      return NextResponse.json({
-        spells: paginatedSpells,
-        total: spells.length,
-        hasMore: offsetNum + limitNum < spells.length,
-      });
+      return NextResponse.json(
+        {
+          spells: paginatedSpells,
+          total: spells.length,
+          hasMore: offsetNum + limitNum < spells.length,
+        },
+        { headers: gameDataCacheHeaders(allSpells.length) }
+      );
     }
 
     // Return all spells
-    return NextResponse.json({
-      spells,
-      total: spells.length,
-      hasMore: false,
-    });
+    return NextResponse.json(
+      {
+        spells,
+        total: spells.length,
+        hasMore: false,
+      },
+      { headers: gameDataCacheHeaders(allSpells.length) }
+    );
   } catch (error) {
     console.error('Error loading spells:', error);
     return NextResponse.json(

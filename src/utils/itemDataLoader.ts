@@ -1,7 +1,8 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import 'server-only';
+
 import { RawBaseItem, RawItemEntry, ProcessedItem } from '@/types/items';
 import { formatSourceForDisplay } from './sourceUtils';
+import { readItemsBaseJson, singleFlight } from '@/utils/gameDataServer';
 
 let cachedItems: ProcessedItem[] | null = null;
 
@@ -196,13 +197,13 @@ function processItem(raw: RawBaseItem): ProcessedItem {
   };
 }
 
-export async function loadAllItems(): Promise<ProcessedItem[]> {
+export const loadAllItems = singleFlight(buildAllItems);
+
+async function buildAllItems(): Promise<ProcessedItem[]> {
   if (cachedItems) return cachedItems;
 
   try {
-    const filePath = path.join(process.cwd(), 'json', 'items-base.json');
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const data = JSON.parse(raw);
+    const data = await readItemsBaseJson();
 
     if (!data.baseitem || !Array.isArray(data.baseitem)) {
       console.error('Invalid items-base.json structure');
