@@ -187,6 +187,7 @@ function TagSelector({
           <div className="flex max-h-32 flex-wrap gap-1 overflow-y-auto">
             {filteredOptions.map(opt => (
               <button
+                type="button"
                 key={opt}
                 onClick={() => handleAdd(opt)}
                 className="text-body bg-surface hover:bg-surface-raised hover:border-divider rounded-sm border border-transparent px-2 py-1 text-xs transition-colors pointer-coarse:min-h-11"
@@ -199,6 +200,7 @@ function TagSelector({
               !options.includes(search.trim()) &&
               !items.includes(search.trim()) && (
                 <button
+                  type="button"
                   onClick={handleCustomAdd}
                   className="border-divider text-body bg-surface rounded-sm border px-2 py-1 text-xs pointer-coarse:min-h-11"
                 >
@@ -324,6 +326,7 @@ function SensesSection({ editing }: { editing: boolean }) {
                 <div className="flex items-center gap-1">
                   {getDescription(sense.name) && (
                     <button
+                      type="button"
                       onClick={() =>
                         setExpandedId(expandedId === sense.id ? null : sense.id)
                       }

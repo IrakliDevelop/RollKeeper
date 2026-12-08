@@ -481,6 +481,7 @@ function BestiarySearchPanel({
     return (
       <div className="space-y-3">
         <button
+          type="button"
           onClick={() => onSelectMonster(null)}
           className="text-muted hover:text-body flex items-center gap-1 text-sm transition-colors"
         >
@@ -597,6 +598,7 @@ function BestiarySearchPanel({
           const typeStr = typeof m.type === 'string' ? m.type : m.type.type;
           return (
             <button
+              type="button"
               key={m.id}
               onClick={() => onSelectMonster(m)}
               className="border-divider bg-surface-raised hover:border-divider-strong hover:bg-surface-hover w-full rounded-md border px-3 py-2.5 text-left text-sm transition-all"
@@ -672,6 +674,7 @@ function SavedCreaturesPanel({
     return (
       <div className="space-y-3">
         <button
+          type="button"
           onClick={() => onSelectCreature(null)}
           className="text-muted hover:text-body flex items-center gap-1 text-sm transition-colors"
         >

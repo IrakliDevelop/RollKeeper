@@ -313,6 +313,7 @@ const LevelSection: React.FC<LevelSectionProps> = ({
     >
       <div className="border-divider flex w-full flex-wrap items-center gap-3 border-b pb-2">
         <button
+          type="button"
           onClick={onToggle}
           aria-expanded={isExpanded}
           className="text-heading flex min-h-6 items-center gap-3 hover:opacity-90 pointer-coarse:min-h-11"
