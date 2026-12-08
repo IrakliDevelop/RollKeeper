@@ -9,7 +9,7 @@ import {
   canPayInventoryCost,
   planDmXpAward,
 } from '@/store/characterActionResults';
-import type { CharacterStore } from '@/store/characterStore';
+import type { CharacterStore } from '@/store/character/types';
 
 export type CharacterStoreCreator = StateCreator<
   CharacterStore,
