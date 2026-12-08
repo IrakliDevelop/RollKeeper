@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { isIndexedDbMigrationEnabled } from '@/lib/indexeddb/persistenceBootstrap';
 import { createSafeStorage } from '@/lib/safeStorage';
 import { COMBAT_LOG_ARCHIVE_PERSIST_VERSION } from '@/lib/durableDm/combatLogArchiveFamily';
 import { COMBAT_LOG_STORAGE_KEY } from '@/utils/constants';
@@ -361,7 +360,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
     }),
     {
       name: COMBAT_LOG_STORAGE_KEY,
-      skipHydration: isIndexedDbMigrationEnabled(),
       storage: createJSONStorage(() => createSafeStorage()),
       version: COMBAT_LOG_ARCHIVE_PERSIST_VERSION,
       partialize: state => ({

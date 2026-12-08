@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Every persisted store, imported after storage is blocked. Zustand's persist
 // middleware drops the whole `store.persist` API when its storage factory
-// throws, which breaks `useHydration` and the persistence bootstrap.
+// throws, which breaks `useHydration`.
 const STORE_MODULES = [
   ['battleMapStore', 'useBattleMapStore'],
   ['calendarStore', 'useCalendarStore'],
@@ -31,26 +31,14 @@ function blockStorage(name: 'localStorage' | 'sessionStorage') {
   });
 }
 
-describe.each([
-  ['default flags', {}],
-  [
-    'character cutover enabled',
-    { NEXT_PUBLIC_CHARACTER_INDEXEDDB_CUTOVER_ENABLED: 'true' },
-  ],
-  [
-    'IndexedDB migration enabled',
-    { NEXT_PUBLIC_INDEXEDDB_MIGRATION_ENABLED: 'true' },
-  ],
-])('persisted stores with blocked browser storage (%s)', (_label, env) => {
+describe('persisted stores with blocked browser storage', () => {
   beforeEach(() => {
     vi.resetModules();
-    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
     blockStorage('localStorage');
     blockStorage('sessionStorage');
   });
 
   afterEach(() => {
-    vi.unstubAllEnvs();
     Object.defineProperty(window, 'localStorage', originals.localStorage);
     Object.defineProperty(window, 'sessionStorage', originals.sessionStorage);
     document.documentElement.removeAttribute('data-storage-blocked');

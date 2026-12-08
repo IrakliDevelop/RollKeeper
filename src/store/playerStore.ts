@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
-import { isBrowserCharacterCutoverParticipant } from '@/lib/indexeddb/characterCutoverSelection';
-import { createCharacterFamilyStateStorage } from '@/lib/indexeddb/characterPersistenceRuntime';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { initCrossTabRosterSync } from '@/lib/crossTabRosterSync';
 import { CharacterState, CharacterExport } from '@/types/character';
@@ -572,14 +570,10 @@ export const usePlayerStore = create<PlayerStoreState>()(
     }),
     {
       name: PLAYER_STORAGE_KEY,
-      skipHydration: isBrowserCharacterCutoverParticipant(),
       storage: createJSONStorage(() =>
-        typeof localStorage !== 'undefined'
-          ? createCharacterFamilyStateStorage({
-              backing: localStorage,
-              participant: isBrowserCharacterCutoverParticipant(),
-            })
-          : createSafeStorage()
+        createSafeStorage(
+          typeof localStorage !== 'undefined' ? localStorage : undefined
+        )
       ),
       version: 1,
       merge: (persistedState, currentState) => ({
