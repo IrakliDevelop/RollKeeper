@@ -73,8 +73,7 @@ Signed-in players join a DM's workspace by invitation.
 - Server: `src/lib/supabase/campaignMembershipGateway.ts`,
   `campaignMembershipServer.ts`, and in `src/lib/`:
   `campaignMembershipService.ts`, `campaignMembershipAuthority.ts`,
-  `campaignMembershipSecurity.ts`, `campaignMembershipToken.ts`,
-  `campaignAuthorityRouter.ts`.
+  `campaignMembershipSecurity.ts`, `campaignMembershipToken.ts`.
 
 ## Tests
 

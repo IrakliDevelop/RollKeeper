@@ -3,12 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { useCharacterStore } from '@/store/characterStore';
 import { makeCharacter } from '@/utils/__tests__/test-utils';
-import type {
-  CharacterState,
-  ChargePool,
-  MagicItem,
-  MagicItemCharge,
-} from '@/types/character';
+import type { CharacterState, ChargePool, MagicItem } from '@/types/character';
 
 const NOW = new Date('2026-03-04T05:06:07.000Z');
 const NOW_ISO = NOW.toISOString();
@@ -29,16 +24,6 @@ function resetStore(overrides: Partial<CharacterState> = {}) {
 const store = () => useCharacterStore.getState();
 const char = () => useCharacterStore.getState().character;
 const item = (id: string) => char().magicItems.find(i => i.id === id)!;
-
-const charge = (
-  o: Partial<MagicItemCharge> & { id: string }
-): MagicItemCharge => ({
-  name: 'Teleport',
-  maxCharges: 3,
-  usedCharges: 0,
-  restType: 'dawn',
-  ...o,
-});
 
 const pool = (o: Partial<ChargePool> = {}): ChargePool => ({
   maxCharges: 10,
@@ -73,62 +58,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-});
-
-describe('setMagicItemChargeUsed', () => {
-  beforeEach(() =>
-    resetStore({
-      magicItems: [
-        makeItem({
-          id: 'm1',
-          charges: [charge({ id: 'c1' }), charge({ id: 'c2', usedCharges: 2 })],
-        }),
-        makeItem({ id: 'm2', charges: [charge({ id: 'c1' })] }),
-      ],
-    })
-  );
-
-  it('sets the used count on one charge and stamps the item', () => {
-    store().setMagicItemChargeUsed('m1', 'c1', 1);
-    expect(item('m1').charges).toEqual([
-      charge({ id: 'c1', usedCharges: 1 }),
-      charge({ id: 'c2', usedCharges: 2 }),
-    ]);
-    expect(item('m1').updatedAt).toBe(NOW_ISO);
-    expect(item('m2').updatedAt).toBe(STAMP);
-    expect(store().hasUnsavedChanges).toBe(true);
-    expect(store().saveStatus).toBe('saving');
-    expect(char().revision).toBe(4);
-  });
-
-  it('clamps to the range 0..max', () => {
-    store().setMagicItemChargeUsed('m1', 'c1', 8);
-    expect(item('m1').charges![0].usedCharges).toBe(3);
-    store().setMagicItemChargeUsed('m1', 'c1', -1);
-    expect(item('m1').charges![0].usedCharges).toBe(0);
-  });
-
-  it('clamps to a proficiency-scaled max taken from character.level', () => {
-    // Level 9 -> proficiency +4, multiplier 1 -> max 4.
-    resetStore({
-      level: 9,
-      magicItems: [
-        makeItem({
-          id: 'm1',
-          charges: [charge({ id: 'c1', scaleWithProficiency: true })],
-        }),
-      ],
-    });
-    store().setMagicItemChargeUsed('m1', 'c1', 9);
-    expect(item('m1').charges![0].usedCharges).toBe(4);
-  });
-
-  it('skips items without charges', () => {
-    resetStore({ magicItems: [makeItem({ id: 'm1' })] });
-    const m1 = item('m1');
-    store().setMagicItemChargeUsed('m1', 'c1', 1);
-    expect(item('m1')).toBe(m1);
-  });
 });
 
 describe('expendChargePoolAbility', () => {

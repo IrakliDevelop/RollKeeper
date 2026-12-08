@@ -156,44 +156,6 @@ describe('characterStore — summon management', () => {
     });
   });
 
-  describe('updateSummonEntity', () => {
-    it('updates fields on the entity', () => {
-      resetStore({ summons: [makeSummon()] });
-      useCharacterStore
-        .getState()
-        .updateSummonEntity('summon-1', { armorClass: 17 });
-      expect(
-        useCharacterStore.getState().character.summons![0].entity.armorClass
-      ).toBe(17);
-    });
-
-    it('leaves unrelated summons unchanged', () => {
-      resetStore({
-        summons: [
-          makeSummon({ id: 'summon-1' }),
-          makeSummon({
-            id: 'summon-2',
-            entity: makeEntity({ id: 'entity-2', armorClass: 10 }),
-          }),
-        ],
-      });
-      useCharacterStore
-        .getState()
-        .updateSummonEntity('summon-1', { armorClass: 20 });
-      expect(
-        useCharacterStore.getState().character.summons![1].entity.armorClass
-      ).toBe(10);
-    });
-
-    it('marks unsaved changes', () => {
-      resetStore({ summons: [makeSummon()] });
-      useCharacterStore
-        .getState()
-        .updateSummonEntity('summon-1', { name: 'Renamed' });
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
   describe('damageSummon', () => {
     it('reduces currentHp', () => {
       resetStore({
@@ -418,78 +380,6 @@ describe('characterStore — summon management', () => {
         ],
       });
       useCharacterStore.getState().removeSummonCondition('summon-1', 'cond-1');
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
-  describe('removeConcentrationSummons', () => {
-    it('removes all summons that require concentration', () => {
-      resetStore({
-        summons: [
-          makeSummon({ id: 'summon-conc', requiresConcentration: true }),
-          makeSummon({ id: 'summon-noconc', requiresConcentration: false }),
-        ],
-      });
-      useCharacterStore.getState().removeConcentrationSummons();
-      const { summons } = useCharacterStore.getState().character;
-      expect(summons).toHaveLength(1);
-      expect(summons![0].id).toBe('summon-noconc');
-    });
-
-    it('does nothing when there are no concentration summons', () => {
-      resetStore({
-        summons: [makeSummon({ requiresConcentration: false })],
-      });
-      useCharacterStore.getState().removeConcentrationSummons();
-      expect(useCharacterStore.getState().character.summons).toHaveLength(1);
-    });
-
-    it('clears all summons when all require concentration', () => {
-      resetStore({
-        summons: [
-          makeSummon({ id: 'summon-1', requiresConcentration: true }),
-          makeSummon({ id: 'summon-2', requiresConcentration: true }),
-        ],
-      });
-      useCharacterStore.getState().removeConcentrationSummons();
-      expect(useCharacterStore.getState().character.summons).toHaveLength(0);
-    });
-
-    it('marks unsaved changes', () => {
-      resetStore({ summons: [makeSummon({ requiresConcentration: true })] });
-      useCharacterStore.getState().removeConcentrationSummons();
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
-  describe('dismissFamiliar', () => {
-    it('removes familiar-type summons', () => {
-      resetStore({
-        summons: [
-          makeSummon({ id: 'familiar-1', type: 'familiar' }),
-          makeSummon({ id: 'summon-1', type: 'summon' }),
-        ],
-      });
-      useCharacterStore.getState().dismissFamiliar();
-      const { summons } = useCharacterStore.getState().character;
-      expect(summons).toHaveLength(1);
-      expect(summons![0].id).toBe('summon-1');
-    });
-
-    it('does not affect non-familiar summons', () => {
-      resetStore({
-        summons: [
-          makeSummon({ id: 'summon-1', type: 'summon' }),
-          makeSummon({ id: 'wild-shape-1', type: 'wild-shape' }),
-        ],
-      });
-      useCharacterStore.getState().dismissFamiliar();
-      expect(useCharacterStore.getState().character.summons).toHaveLength(2);
-    });
-
-    it('marks unsaved changes', () => {
-      resetStore({ summons: [makeSummon({ type: 'familiar' })] });
-      useCharacterStore.getState().dismissFamiliar();
       expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
     });
   });

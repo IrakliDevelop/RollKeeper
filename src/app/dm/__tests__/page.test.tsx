@@ -72,8 +72,7 @@ function campaignCard(code: string): HTMLElement {
  * legacy delete for that campaign -- it writes through
  * `rollkeeper-dm-data` and orphans IndexedDB/Postgres data no longer
  * reachable from legacy. The routed check MUST be read directly from the
- * marker in localStorage, independent of the
- * `NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE` client flag -- R8.3.
+ * marker in localStorage -- R8.3.
  *
  * The dashboard offers no banner upload for any campaign (banners are set
  * on the campaign page), so there is no banner write path here to guard;
@@ -100,15 +99,11 @@ describe('DM dashboard — migrated campaigns (spec R2b)', () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(
       new Error('no network in tests')
     );
-    delete process.env.NEXT_PUBLIC_MIGRATION_WIZARD_VISIBLE;
-    delete process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE;
   });
 
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    delete process.env.NEXT_PUBLIC_MIGRATION_WIZARD_VISIBLE;
-    delete process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE;
     localStorage.clear();
   });
 
@@ -216,20 +211,6 @@ describe('DM dashboard — migrated campaigns (spec R2b)', () => {
     expect(localStorage.getItem('rollkeeper-dm-data')).toBe(before);
   });
 
-  it('keeps the delete control hidden when the family flag is turned off after migration', () => {
-    seedRoutedCampaignSettings('ALPHA');
-    process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE = 'false';
-    const before = localStorage.getItem('rollkeeper-dm-data');
-
-    render(<DmDashboardPage />);
-
-    const card = campaignCard('ALPHA');
-    expect(
-      within(card).queryByRole('button', { name: /delete/i })
-    ).not.toBeInTheDocument();
-    expect(localStorage.getItem('rollkeeper-dm-data')).toBe(before);
-  });
-
   it('returns the controls for a campaign that was rolled back (legacy_restored)', () => {
     seedRolledBackCampaignSettings('ALPHA');
     render(<DmDashboardPage />);
@@ -284,8 +265,6 @@ describe('DmDashboardPage — layout', () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(
       new Error('no network in tests')
     );
-    delete process.env.NEXT_PUBLIC_MIGRATION_WIZARD_VISIBLE;
-    delete process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE;
   });
 
   afterEach(() => {
@@ -402,8 +381,6 @@ describe('DmDashboardPage — deleting a campaign', () => {
       ],
     });
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null));
-    delete process.env.NEXT_PUBLIC_MIGRATION_WIZARD_VISIBLE;
-    delete process.env.NEXT_PUBLIC_CAMPAIGN_SETTINGS_SYNC_VISIBLE;
   });
 
   afterEach(() => {

@@ -157,7 +157,8 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-1'], PAYLOAD);
 
-    const events = useCombatLogStore.getState().getEvents(archiveId);
+    const events =
+      useCombatLogStore.getState().encounters[archiveId]?.events ?? [];
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       type: 'movement',
@@ -185,7 +186,9 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-1'], PAYLOAD);
 
-    expect(useCombatLogStore.getState().getEvents(archiveId)).toHaveLength(0);
+    expect(
+      useCombatLogStore.getState().encounters[archiveId]?.events ?? []
+    ).toHaveLength(0);
   });
 
   // Restart case: an old ended archive for the encounter must not shadow a
@@ -209,10 +212,11 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-1'], PAYLOAD);
 
-    expect(useCombatLogStore.getState().getEvents(oldArchiveId)).toHaveLength(
-      0
-    );
-    const events = useCombatLogStore.getState().getEvents(newArchiveId);
+    expect(
+      useCombatLogStore.getState().encounters[oldArchiveId]?.events ?? []
+    ).toHaveLength(0);
+    const events =
+      useCombatLogStore.getState().encounters[newArchiveId]?.events ?? [];
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       type: 'movement',
@@ -254,7 +258,8 @@ describe('logDmMovement', () => {
     // though the global pointer no longer names anything.
     logDmMovement(['enc-x', 'enc-y'], PAYLOAD);
 
-    const events = useCombatLogStore.getState().getEvents(archiveX);
+    const events =
+      useCombatLogStore.getState().encounters[archiveX]?.events ?? [];
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       type: 'movement',
@@ -276,7 +281,9 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-1'], PAYLOAD);
 
-    expect(useCombatLogStore.getState().getEvents(archiveId)).toHaveLength(0);
+    expect(
+      useCombatLogStore.getState().encounters[archiveId]?.events ?? []
+    ).toHaveLength(0);
   });
 
   // Wrong-encounter attribution guard: the OLD gate only checked that the
@@ -300,7 +307,9 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-A', 'enc-B'], PAYLOAD);
 
-    expect(useCombatLogStore.getState().getEvents(archiveId)).toHaveLength(0);
+    expect(
+      useCombatLogStore.getState().encounters[archiveId]?.events ?? []
+    ).toHaveLength(0);
   });
 
   it("multi-encounter map: active archive for enc-B (the entity's own encounter) logs with enc-B's round/turn", () => {
@@ -319,7 +328,8 @@ describe('logDmMovement', () => {
 
     logDmMovement(['enc-A', 'enc-B'], PAYLOAD);
 
-    const events = useCombatLogStore.getState().getEvents(archiveId);
+    const events =
+      useCombatLogStore.getState().encounters[archiveId]?.events ?? [];
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       type: 'movement',

@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LogIn, LogOut, RefreshCw, Shield } from 'lucide-react';
+import { LogIn, LogOut, RefreshCw } from 'lucide-react';
 
 import { Button } from '@/components/ui/forms/button';
 
@@ -149,15 +148,6 @@ function AccountHeaderSession() {
                 </div>
               </div>
               <div className="flex flex-col gap-0.5 pt-1.5">
-                <Link
-                  href="/player/backup"
-                  role="menuitem"
-                  className="text-heading hover:bg-surface-hover flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Shield className="text-muted h-4 w-4" />
-                  Character backups
-                </Link>
                 <button
                   type="button"
                   role="menuitem"

@@ -400,8 +400,6 @@ export const CampaignSignedInPhoneDark: Story = {
 const SAVE_STATES: { saveStatus: SaveStatus; lastSaved: Date | null }[] = [
   { saveStatus: 'saved', lastSaved: new Date() },
   { saveStatus: 'saving', lastSaved: null },
-  { saveStatus: 'saved-local', lastSaved: new Date(2026, 0, 1, 22, 58) },
-  { saveStatus: 'saved-local-mirror-pending', lastSaved: new Date() },
   { saveStatus: 'error', lastSaved: null },
 ];
 
@@ -429,8 +427,7 @@ export const SwitchHoldsStillWhileSaving: Story = {
     const canvas = within(canvasElement);
     const toggle = canvas.getByRole('switch', { name: 'Edit sheet' });
     const left = toggle.getBoundingClientRect().left;
-    const texts = ['Saving…', 'Saved on this device', 'Saved on this device'];
-    for (const text of [...texts, "Couldn't save on this device"]) {
+    for (const text of ['Saving…', "Couldn't save on this device"]) {
       canvas.getByRole('button', { name: 'Next save state' }).click();
       await new Promise(done =>
         requestAnimationFrame(() => requestAnimationFrame(done))

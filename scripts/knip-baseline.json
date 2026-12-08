@@ -1,13 +1,3 @@
 {
-  "files": [
-    "scripts/start-guest-manual-server.mjs",
-    "src/components/shared/conditions/index.ts",
-    "src/components/shared/index.ts",
-    "src/components/ui/character/equipment/index.ts",
-    "src/components/ui/feedback/index.ts",
-    "src/components/ui/game/index.ts",
-    "src/components/ui/index.ts",
-    "src/components/ui/primitives/animations.ts",
-    "src/components/ui/primitives/index.ts"
-  ]
+  "files": ["scripts/start-guest-manual-server.mjs"]
 }

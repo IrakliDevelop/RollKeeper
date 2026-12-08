@@ -61,39 +61,6 @@ describe('resetReaction', () => {
   });
 });
 
-describe('resetTempArmorClass', () => {
-  it('zeroes the temporary AC and turns it off', () => {
-    resetStore({ tempArmorClass: 3, isTempACActive: true });
-    store().resetTempArmorClass();
-    expect(char().tempArmorClass).toBe(0);
-    expect(char().isTempACActive).toBe(false);
-    expect(store().hasUnsavedChanges).toBe(true);
-    expect(store().saveStatus).toBe('saving');
-    expect(char().revision).toBe(4);
-  });
-
-  it('does not touch the shield or base AC', () => {
-    resetStore({
-      tempArmorClass: 3,
-      isTempACActive: true,
-      isWearingShield: true,
-      shieldBonus: 2,
-      armorClass: 18,
-    });
-    store().resetTempArmorClass();
-    expect(char().isWearingShield).toBe(true);
-    expect(char().shieldBonus).toBe(2);
-    expect(char().armorClass).toBe(18);
-  });
-
-  it('accepts a negative temporary AC and resets it to 0', () => {
-    resetStore({ tempArmorClass: -2, isTempACActive: false });
-    store().resetTempArmorClass();
-    expect(char().tempArmorClass).toBe(0);
-    expect(char().isTempACActive).toBe(false);
-  });
-});
-
 describe('useHeroicInspiration', () => {
   it('spends one point of inspiration', () => {
     resetStore({

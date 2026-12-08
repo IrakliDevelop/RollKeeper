@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useCalendarStore } from '@/store/calendarStore';
+import {
+  isSameEventDay,
+  sortEventsWithinDay,
+} from '@/utils/calendarEventOrder';
 import type { CalendarConfig } from '@/types/calendar';
 
 const CAMPAIGN = 'test-campaign';
@@ -159,28 +163,6 @@ describe('calendarStore', () => {
         useCalendarStore.getState().getCalendar(CAMPAIGN)!.events
       ).toHaveLength(0);
     });
-
-    it('getEventsForDay filters by date', () => {
-      useCalendarStore.getState().addEvent(CAMPAIGN, {
-        title: 'Day 1',
-        year: 1,
-        month: 0,
-        day: 1,
-        description: '',
-      });
-      useCalendarStore.getState().addEvent(CAMPAIGN, {
-        title: 'Day 2',
-        year: 1,
-        month: 0,
-        day: 2,
-        description: '',
-      });
-      const events = useCalendarStore
-        .getState()
-        .getEventsForDay(CAMPAIGN, 1, 0, 1);
-      expect(events).toHaveLength(1);
-      expect(events[0].title).toBe('Day 1');
-    });
   });
 
   describe('event ordering', () => {
@@ -193,10 +175,12 @@ describe('calendarStore', () => {
     }
 
     function titlesFor(at = day) {
-      return useCalendarStore
-        .getState()
-        .getEventsForDay(CAMPAIGN, at.year, at.month, at.day)
-        .map(e => e.title);
+      return sortEventsWithinDay(
+        useCalendarStore
+          .getState()
+          .getCalendar(CAMPAIGN)!
+          .events.filter(e => isSameEventDay(e, at))
+      ).map(e => e.title);
     }
 
     function idOf(title: string) {

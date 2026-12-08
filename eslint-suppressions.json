@@ -486,9 +486,6 @@
     }
   },
   "src/components/ui/campaign/DmCloudWorkspaceControls.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -1560,11 +1557,6 @@
       "count": 1
     }
   },
-  "src/lib/indexeddb/__tests__/shadowJournal.test.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "src/lib/indexeddb/migrationCapture.ts": {
     "max-params": {
       "count": 1
@@ -1654,11 +1646,6 @@
   },
   "src/store/combatLogStore.ts": {
     "complexity": {
-      "count": 3
-    }
-  },
-  "src/store/dmStore.ts": {
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -1893,11 +1880,6 @@
     },
     "no-console": {
       "count": 1
-    }
-  },
-  "src/utils/lazyDataLoader.ts": {
-    "no-console": {
-      "count": 8
     }
   },
   "src/utils/magicItemDataLoader.ts": {

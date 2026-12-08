@@ -68,7 +68,7 @@ const CASES: PersistedFormatCase[] = [
         edit: () => {
           const state = useDmStore.getState();
           state.updateCampaign('MANUAL', { stackableInspiration: true });
-          state.setPlayerCounter('SECOND', 'player-seed-03', 4);
+          state.adjustPlayerCounter('SECOND', 'player-seed-03', 3);
         },
       };
     },
@@ -176,9 +176,9 @@ const CASES: PersistedFormatCase[] = [
         checkHydrated: () => {
           const state = useCombatLogStore.getState();
           expect(Object.keys(state.encounters)).toHaveLength(6);
-          expect(state.getEvents('combat-log-archive-seed-001')).toHaveLength(
-            5
-          );
+          expect(
+            state.encounters['combat-log-archive-seed-001'].events
+          ).toHaveLength(5);
         },
         edit: () => {
           const damage: Omit<DamageEvent, 'id' | 'timestamp'> = {

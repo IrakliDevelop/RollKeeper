@@ -354,23 +354,6 @@ describe('playerStore', () => {
     });
   });
 
-  describe('getActiveCharacter', () => {
-    it('returns null when no active character', () => {
-      expect(usePlayerStore.getState().getActiveCharacter()).toBeNull();
-    });
-
-    it('returns the active character', () => {
-      const id = usePlayerStore.getState().createCharacter('Hero');
-      usePlayerStore.getState().setActiveCharacter(id);
-      expect(usePlayerStore.getState().getActiveCharacter()?.id).toBe(id);
-    });
-
-    it('returns null when activeCharacterId is set but character does not exist', () => {
-      usePlayerStore.setState({ activeCharacterId: 'ghost-id' });
-      expect(usePlayerStore.getState().getActiveCharacter()).toBeNull();
-    });
-  });
-
   describe('getCharacterById', () => {
     it('returns the matching character', () => {
       const id = usePlayerStore.getState().createCharacter('Hero');
@@ -617,29 +600,6 @@ describe('playerStore', () => {
       expect(usePlayerStore.getState().settings.enableLevelUpAnimation).toBe(
         true
       );
-    });
-  });
-
-  describe('resetSettings', () => {
-    it('resets to defaults', () => {
-      usePlayerStore.getState().updateSettings({ enableDeathAnimation: true });
-      usePlayerStore.getState().resetSettings();
-      expect(usePlayerStore.getState().settings.enableDeathAnimation).toBe(
-        false
-      );
-    });
-
-    it('resets all settings fields', () => {
-      usePlayerStore.getState().updateSettings({
-        enableDeathAnimation: true,
-        enableLevelUpAnimation: true,
-      });
-      usePlayerStore.getState().resetSettings();
-      expect(usePlayerStore.getState().settings).toEqual({
-        enableDeathAnimation: false,
-        enableLevelUpAnimation: false,
-        enableCombatStartBanner: true,
-      });
     });
   });
 

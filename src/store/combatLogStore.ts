@@ -5,7 +5,6 @@ import { COMBAT_LOG_ARCHIVE_PERSIST_VERSION } from '@/lib/durableDm/combatLogArc
 import { COMBAT_LOG_STORAGE_KEY } from '@/utils/constants';
 import {
   CombatLogEvent,
-  CombatLogFilters,
   CombatLogState,
   CombatLogTombstone,
 } from '@/types/combatLog';
@@ -58,102 +57,11 @@ interface CombatLogStoreState {
   ) => void;
 
   // Querying
-  getEvents: (archiveId: string) => CombatLogEvent[];
-  getFilteredEvents: (
-    archiveId: string,
-    filters: CombatLogFilters
-  ) => CombatLogEvent[];
   getArchivesForEncounter: (encounterId: string) => ArchiveWithId[];
   getLatestArchiveForEncounter: (encounterId: string) => ArchiveWithId | null;
 
-  // Export
-  exportArchive: (archiveId: string, format: 'json' | 'text') => string;
-
   // Cleanup
   pruneOldArchives: () => void;
-  clearArchive: (archiveId: string) => void;
-}
-
-function matchesFilters(
-  event: CombatLogEvent,
-  filters: CombatLogFilters
-): boolean {
-  if (filters.types && filters.types.length > 0) {
-    if (!filters.types.includes(event.type)) return false;
-  }
-
-  if (filters.entityId) {
-    const entityId = filters.entityId;
-    const hasEntity =
-      ('sourceId' in event && event.sourceId === entityId) ||
-      ('targetId' in event && event.targetId === entityId) ||
-      ('entityId' in event && event.entityId === entityId) ||
-      ('casterId' in event && event.casterId === entityId) ||
-      ('userId' in event && event.userId === entityId);
-    if (!hasEntity) return false;
-  }
-
-  if (filters.roundRange) {
-    if (
-      filters.roundRange.min !== undefined &&
-      event.round < filters.roundRange.min
-    )
-      return false;
-    if (
-      filters.roundRange.max !== undefined &&
-      event.round > filters.roundRange.max
-    )
-      return false;
-  }
-
-  if (filters.searchQuery) {
-    const query = filters.searchQuery.toLowerCase();
-    const searchable = JSON.stringify(event).toLowerCase();
-    if (!searchable.includes(query)) return false;
-  }
-
-  return true;
-}
-
-function formatEventToText(event: CombatLogEvent): string {
-  const prefix = `[R${event.round}]`;
-
-  switch (event.type) {
-    case 'damage':
-      return `${prefix} ${event.sourceName} dealt ${event.amount} ${event.damageType} damage to ${event.targetName}${event.isCritical ? ' (CRITICAL!)' : ''}${event.weaponOrSpellName ? ` with ${event.weaponOrSpellName}` : ''}`;
-    case 'healing':
-      return `${prefix} ${event.sourceName} healed ${event.targetName} for ${event.actualHealing} HP${event.spellOrAbilityName ? ` using ${event.spellOrAbilityName}` : ''}`;
-    case 'condition_applied':
-      return `${prefix} ${event.targetName} gained ${event.conditionName}${event.sourceName ? ` from ${event.sourceName}` : ''}${event.duration ? ` (${event.duration})` : ''}`;
-    case 'condition_removed':
-      return `${prefix} ${event.conditionName} removed from ${event.targetName}`;
-    case 'turn_start':
-      return `${prefix} --- ${event.entityName}'s turn ---`;
-    case 'turn_end':
-      return `${prefix} ${event.entityName}'s turn ended`;
-    case 'spell_cast':
-      return `${prefix} ${event.casterName} cast ${event.spellName}${event.slotUsed ? ` (level ${event.slotUsed} slot)` : ''}${event.isConcentration ? ' [Concentration]' : ''}`;
-    case 'ability_use':
-      return `${prefix} ${event.userName} used ${event.abilityName}${event.legendaryActionCost ? ` (${event.legendaryActionCost} legendary action${event.legendaryActionCost > 1 ? 's' : ''})` : ''}`;
-    case 'round_start':
-      return `\n===== Round ${event.roundNumber} =====`;
-    case 'round_end':
-      return `===== End of Round ${event.roundNumber} =====\n`;
-    case 'combat_start':
-      return `\n*** COMBAT STARTED ***\nParticipants: ${event.participantNames.join(', ')}`;
-    case 'combat_end':
-      return `*** COMBAT ENDED ***${event.endReason ? ` (${event.endReason})` : ''}`;
-    case 'unconscious':
-      return `${prefix} ${event.entityName} fell unconscious!`;
-    case 'death':
-      return `${prefix} ${event.entityName} died!`;
-    case 'revived':
-      return `${prefix} ${event.entityName} was revived!`;
-    case 'stabilized':
-      return `${prefix} ${event.entityName} was stabilized`;
-    case 'movement':
-      return `${prefix} ${event.entityName} moved ${event.feet} ft (${event.cells} cells)`;
-  }
 }
 
 /** Persisted shape written by version 1: `encounters` keyed by `encounterId`. */
@@ -277,15 +185,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
         }));
       },
 
-      getEvents: archiveId => {
-        return get().encounters[archiveId]?.events ?? [];
-      },
-
-      getFilteredEvents: (archiveId, filters) => {
-        const events = get().encounters[archiveId]?.events ?? [];
-        return events.filter(e => matchesFilters(e, filters));
-      },
-
       getArchivesForEncounter: encounterId => {
         return Object.entries(get().encounters)
           .filter(([, archive]) => archive.encounterId === encounterId)
@@ -299,18 +198,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
       getLatestArchiveForEncounter: encounterId => {
         const archives = get().getArchivesForEncounter(encounterId);
         return archives.length > 0 ? archives[archives.length - 1] : null;
-      },
-
-      exportArchive: (archiveId, format) => {
-        const archive = get().encounters[archiveId];
-        if (!archive) return '';
-
-        if (format === 'json') {
-          return JSON.stringify(archive, null, 2);
-        }
-
-        // Plain text format
-        return archive.events.map(formatEventToText).join('\n');
       },
 
       pruneOldArchives: () => {
@@ -328,33 +215,6 @@ export const useCombatLogStore = create<CombatLogStoreState>()(
             .slice(0, MAX_ARCHIVES_STORED);
           // Tombstones are deliberately untouched — pruning is not a deletion.
           return { encounters: Object.fromEntries(kept) };
-        });
-      },
-
-      clearArchive: archiveId => {
-        set(state => {
-          const archive = state.encounters[archiveId];
-          if (!archive) return state;
-
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const { [archiveId]: _removed, ...rest } = state.encounters;
-          const next: Partial<CombatLogStoreState> = {
-            encounters: rest,
-          };
-
-          // Only a campaign-scoped archive needs a tombstone to propagate.
-          if (archive.campaignCode) {
-            next.combatLogTombstones = {
-              ...state.combatLogTombstones,
-              [archiveId]: {
-                legacyId: archiveId,
-                beforeImage: archive,
-                deletedAt: new Date().toISOString(),
-              },
-            };
-          }
-          if (state.activeArchiveId === archiveId) next.activeArchiveId = null;
-          return next;
         });
       },
     }),

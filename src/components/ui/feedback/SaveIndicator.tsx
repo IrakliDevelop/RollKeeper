@@ -33,20 +33,6 @@ export const SaveIndicator = ({
           dotColor: 'bg-muted',
           textColor: 'text-muted',
         };
-      case 'saved-local':
-        return {
-          icon: <Check size={12} />,
-          text: 'Saved on this device',
-          dotColor: 'bg-muted',
-          textColor: 'text-muted',
-        };
-      case 'saved-local-mirror-pending':
-        return {
-          icon: <AlertCircle size={12} />,
-          text: 'Saved on this device',
-          dotColor: 'bg-muted',
-          textColor: 'text-muted',
-        };
       case 'error':
         return {
           icon: <AlertCircle size={12} />,
@@ -97,15 +83,11 @@ export const SaveIndicator = ({
           {config.text}
         </span>
       </div>
-      {lastSaved &&
-        (status === 'saved' ||
-          status === 'saved-local' ||
-          status === 'saved-local-mirror-pending') &&
-        !hasUnsavedChanges && (
-          <span className={`text-muted text-xs ${textClassName}`}>
-            • {formatLastSaved(lastSaved)}
-          </span>
-        )}
+      {lastSaved && status === 'saved' && !hasUnsavedChanges && (
+        <span className={`text-muted text-xs ${textClassName}`}>
+          • {formatLastSaved(lastSaved)}
+        </span>
+      )}
     </div>
   );
 };

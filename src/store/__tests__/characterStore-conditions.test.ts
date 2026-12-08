@@ -223,28 +223,6 @@ describe('characterStore — conditions', () => {
     });
   });
 
-  describe('clearAllConditions', () => {
-    it('removes all active conditions', () => {
-      useCharacterStore.getState().addCondition('Prone', 'PHB', 'A');
-      useCharacterStore.getState().addCondition('Blinded', 'PHB', 'B');
-      useCharacterStore.getState().clearAllConditions();
-      expect(
-        useCharacterStore.getState().character.conditionsAndDiseases
-          .activeConditions
-      ).toHaveLength(0);
-    });
-
-    it('does not mint a revision for an empty list', () => {
-      const character = useCharacterStore.getState().character;
-      useCharacterStore.getState().clearAllConditions();
-      expect(useCharacterStore.getState().character).toBe(character);
-      expect(useCharacterStore.getState().character.revision).toBe(
-        character.revision
-      );
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(false);
-    });
-  });
-
   describe('clearNonBuffConditions', () => {
     it('removes the visible conditions, including exhaustion, in one revision and keeps buff-kind effects', () => {
       const store = useCharacterStore.getState();
@@ -863,25 +841,6 @@ describe('characterStore — senses', () => {
     });
   });
 
-  describe('updateSense', () => {
-    it('updates range of an existing sense', () => {
-      useCharacterStore.getState().addSense({ name: 'Darkvision', range: 60 });
-      const id = useCharacterStore.getState().character.senses[0].id;
-
-      useCharacterStore.getState().updateSense(id, { range: 120 });
-      expect(useCharacterStore.getState().character.senses[0].range).toBe(120);
-    });
-
-    it('does not affect other senses', () => {
-      useCharacterStore.getState().addSense({ name: 'Darkvision', range: 60 });
-      useCharacterStore.getState().addSense({ name: 'Blindsight', range: 30 });
-      const firstId = useCharacterStore.getState().character.senses[0].id;
-
-      useCharacterStore.getState().updateSense(firstId, { range: 120 });
-      expect(useCharacterStore.getState().character.senses[1].range).toBe(30);
-    });
-  });
-
   describe('removeSense', () => {
     it('removes a sense by id', () => {
       useCharacterStore.getState().addSense({ name: 'Darkvision', range: 60 });
@@ -1098,25 +1057,6 @@ describe('characterStore — AC management', () => {
 
     it('marks hasUnsavedChanges', () => {
       useCharacterStore.getState().updateTempArmorClass(18);
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-  });
-
-  describe('toggleTempAC', () => {
-    it('toggles isTempACActive from false to true', () => {
-      expect(useCharacterStore.getState().character.isTempACActive).toBe(false);
-      useCharacterStore.getState().toggleTempAC();
-      expect(useCharacterStore.getState().character.isTempACActive).toBe(true);
-    });
-
-    it('toggles isTempACActive from true to false', () => {
-      resetStore({ isTempACActive: true });
-      useCharacterStore.getState().toggleTempAC();
-      expect(useCharacterStore.getState().character.isTempACActive).toBe(false);
-    });
-
-    it('marks hasUnsavedChanges', () => {
-      useCharacterStore.getState().toggleTempAC();
       expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
     });
   });

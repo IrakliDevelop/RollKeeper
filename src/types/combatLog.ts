@@ -108,13 +108,6 @@ export type CombatLogEvent =
   | DeathEvent
   | MovementEvent;
 
-export interface CombatLogFilters {
-  types?: CombatLogEvent['type'][];
-  entityId?: string;
-  searchQuery?: string;
-  roundRange?: { min?: number; max?: number };
-}
-
 export interface CombatLogState {
   /** Stable identity of this archive. One encounter may own several. */
   encounterId: string;

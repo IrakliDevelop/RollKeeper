@@ -6,18 +6,6 @@ import { SaveIndicator } from './SaveIndicator';
 describe('SaveIndicator', () => {
   afterEach(cleanup);
 
-  it('labels an acknowledged IndexedDB write as locally saved', () => {
-    render(<SaveIndicator status="saved-local" />);
-
-    expect(screen.getByText('Saved on this device')).toBeInTheDocument();
-  });
-
-  it('surfaces a pending compatibility-mirror retry without denying the IndexedDB save', () => {
-    render(<SaveIndicator status="saved-local-mirror-pending" />);
-
-    expect(screen.getByText('Saved on this device')).toBeInTheDocument();
-  });
-
   it('puts textClassName on the status text only', () => {
     render(
       <SaveIndicator status="saved" textClassName="sr-only sm:not-sr-only" />

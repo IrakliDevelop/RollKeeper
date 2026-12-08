@@ -1,5 +1,3 @@
-import type { LegacySnapshot } from '@/lib/indexeddb/migrationCapture';
-
 const CURRENT_PERSISTENCE_VERSIONS: Readonly<Record<string, number>> = {
   'rollkeeper-character': 0,
   'rollkeeper-player-data': 1,
@@ -184,27 +182,5 @@ export function validateLegacyEnvelope(
     rawValue,
     parsed,
     persistenceVersion,
-  };
-}
-
-export function transformCapturedSnapshot(
-  snapshot: LegacySnapshot,
-  namespace: 'guest' | `user:${string}`
-) {
-  const validation = snapshot.rawValue
-    ? validateLegacyEnvelope(snapshot.key, snapshot.rawValue)
-    : null;
-  return {
-    namespace,
-    generation: snapshot.runId,
-    key: snapshot.key,
-    presence: snapshot.presence,
-    rawValue: snapshot.rawValue,
-    parsed:
-      validation?.status === 'valid'
-        ? structuredClone(validation.parsed)
-        : undefined,
-    sourceSha256: snapshot.sha256,
-    sourceCaptureNumber: snapshot.captureNumber,
   };
 }

@@ -383,20 +383,6 @@ describe('characterStore — persistence actions', () => {
     });
   });
 
-  describe('markUnsaved', () => {
-    it('sets hasUnsavedChanges to true', () => {
-      useCharacterStore.setState({ hasUnsavedChanges: false });
-      useCharacterStore.getState().markUnsaved();
-      expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
-    });
-
-    it('sets saveStatus to "saving"', () => {
-      useCharacterStore.setState({ saveStatus: 'saved' });
-      useCharacterStore.getState().markUnsaved();
-      expect(useCharacterStore.getState().saveStatus).toBe('saving');
-    });
-  });
-
   describe('setSaveStatus', () => {
     it('sets the save status to the given value', () => {
       useCharacterStore.getState().setSaveStatus('error');
