@@ -2415,7 +2415,7 @@ export const useCharacterStore = create<CharacterStore>()(
         addLanguage: (
           language: Omit<Language, 'id' | 'createdAt' | 'updatedAt'>
         ) => {
-          set(state => {
+          mutate(character => {
             const newLanguage: Language = {
               ...language,
               id: generateId(),
@@ -2424,26 +2424,18 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                languages: [...(state.character.languages || []), newLanguage],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              languages: [...(character.languages || []), newLanguage],
             };
           });
         },
 
         deleteLanguage: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              languages: (state.character.languages || []).filter(
-                lang => lang.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            languages: (character.languages || []).filter(
+              lang => lang.id !== id
+            ),
           }));
         },
 
@@ -2451,7 +2443,7 @@ export const useCharacterStore = create<CharacterStore>()(
         addToolProficiency: (
           tool: Omit<ToolProficiency, 'id' | 'createdAt' | 'updatedAt'>
         ) => {
-          set(state => {
+          mutate(character => {
             const newTool: ToolProficiency = {
               ...tool,
               id: generateId(),
@@ -2460,15 +2452,11 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                toolProficiencies: [
-                  ...(state.character.toolProficiencies || []),
-                  newTool,
-                ],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              toolProficiencies: [
+                ...(character.toolProficiencies || []),
+                newTool,
+              ],
             };
           });
         },
@@ -2477,119 +2465,86 @@ export const useCharacterStore = create<CharacterStore>()(
           id: string,
           updates: Partial<ToolProficiency>
         ) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              toolProficiencies: (state.character.toolProficiencies || []).map(
-                tool =>
-                  tool.id === id
-                    ? {
-                        ...tool,
-                        ...updates,
-                        updatedAt: new Date().toISOString(),
-                      }
-                    : tool
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            toolProficiencies: (character.toolProficiencies || []).map(tool =>
+              tool.id === id
+                ? {
+                    ...tool,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : tool
+            ),
           }));
         },
 
         deleteToolProficiency: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              toolProficiencies: (
-                state.character.toolProficiencies || []
-              ).filter(tool => tool.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            toolProficiencies: (character.toolProficiencies || []).filter(
+              tool => tool.id !== id
+            ),
           }));
         },
 
         // Damage immunities
         addDamageImmunity: (type: string) => {
-          set(state => {
-            const current = state.character.damageImmunities || [];
-            if (current.includes(type)) return state;
+          mutate(character => {
+            const current = character.damageImmunities || [];
+            if (current.includes(type)) return character;
             return {
-              character: {
-                ...state.character,
-                damageImmunities: [...current, type],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              damageImmunities: [...current, type],
             };
           });
         },
         removeDamageImmunity: (type: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              damageImmunities: (state.character.damageImmunities || []).filter(
-                t => t !== type
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            damageImmunities: (character.damageImmunities || []).filter(
+              t => t !== type
+            ),
           }));
         },
 
         // Damage resistances
         addDamageResistance: (type: string) => {
-          set(state => {
-            const current = state.character.damageResistances || [];
-            if (current.includes(type)) return state;
+          mutate(character => {
+            const current = character.damageResistances || [];
+            if (current.includes(type)) return character;
             return {
-              character: {
-                ...state.character,
-                damageResistances: [...current, type],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              damageResistances: [...current, type],
             };
           });
         },
         removeDamageResistance: (type: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              damageResistances: (
-                state.character.damageResistances || []
-              ).filter(t => t !== type),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            damageResistances: (character.damageResistances || []).filter(
+              t => t !== type
+            ),
           }));
         },
 
         // Condition immunities
         addConditionImmunity: (condition: string) => {
-          set(state => {
-            const current = state.character.conditionImmunities || [];
-            if (current.includes(condition)) return state;
+          mutate(character => {
+            const current = character.conditionImmunities || [];
+            if (current.includes(condition)) return character;
             return {
-              character: {
-                ...state.character,
-                conditionImmunities: [...current, condition],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              conditionImmunities: [...current, condition],
             };
           });
         },
         removeConditionImmunity: (condition: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              conditionImmunities: (
-                state.character.conditionImmunities || []
-              ).filter(c => c !== condition),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            conditionImmunities: (character.conditionImmunities || []).filter(
+              c => c !== condition
+            ),
           }));
         },
 
@@ -2600,7 +2555,7 @@ export const useCharacterStore = create<CharacterStore>()(
             'id' | 'createdAt' | 'updatedAt'
           >
         ) => {
-          set(state => {
+          mutate(character => {
             const newSense: import('@/types/character').CharacterSense = {
               ...sense,
               id: generateId(),
@@ -2608,23 +2563,15 @@ export const useCharacterStore = create<CharacterStore>()(
               updatedAt: new Date().toISOString(),
             };
             return {
-              character: {
-                ...state.character,
-                senses: [...(state.character.senses || []), newSense],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              senses: [...(character.senses || []), newSense],
             };
           });
         },
         removeSense: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              senses: (state.character.senses || []).filter(s => s.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            senses: (character.senses || []).filter(s => s.id !== id),
           }));
         },
 
@@ -2637,52 +2584,37 @@ export const useCharacterStore = create<CharacterStore>()(
             createdAt: now,
             updatedAt: now,
           };
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: [
-                ...(state.character.temporaryBuffs || []),
-                newBuff,
-              ],
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: [...(character.temporaryBuffs || []), newBuff],
           }));
         },
 
         updateBuff: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: (state.character.temporaryBuffs || []).map(b =>
-                b.id === id
-                  ? { ...b, ...updates, updatedAt: new Date().toISOString() }
-                  : b
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: (character.temporaryBuffs || []).map(b =>
+              b.id === id
+                ? { ...b, ...updates, updatedAt: new Date().toISOString() }
+                : b
+            ),
           }));
         },
 
         deleteBuff: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: (state.character.temporaryBuffs || []).filter(
-                b => b.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: (character.temporaryBuffs || []).filter(
+              b => b.id !== id
+            ),
           }));
         },
 
         toggleBuff: id => {
-          set(state => {
-            const buffs = state.character.temporaryBuffs || [];
+          mutate(character => {
+            const buffs = character.temporaryBuffs || [];
             const buff = buffs.find(b => b.id === id);
-            if (!buff) return state;
+            if (!buff) return character;
 
             const nowActive = !buff.isActive;
             const updatedBuffs = buffs.map(b =>
@@ -2696,15 +2628,11 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             // Handle side effects of toggling
-            let hitPoints = { ...state.character.hitPoints };
-            let damageResistances = [
-              ...(state.character.damageResistances || []),
-            ];
-            let damageImmunities = [
-              ...(state.character.damageImmunities || []),
-            ];
+            let hitPoints = { ...character.hitPoints };
+            let damageResistances = [...(character.damageResistances || [])];
+            let damageImmunities = [...(character.damageImmunities || [])];
             let conditionImmunities = [
-              ...(state.character.conditionImmunities || []),
+              ...(character.conditionImmunities || []),
             ];
 
             for (const effect of buff.effects) {
@@ -2769,28 +2697,20 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...state.character,
-                temporaryBuffs: updatedBuffs,
-                hitPoints,
-                damageResistances,
-                damageImmunities,
-                conditionImmunities,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              temporaryBuffs: updatedBuffs,
+              hitPoints,
+              damageResistances,
+              damageImmunities,
+              conditionImmunities,
             };
           });
         },
 
         clearAllBuffs: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: [],
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: [],
           }));
         },
 
