@@ -22,7 +22,6 @@ import { PlayerDetailDialog } from '@/components/ui/campaign/PlayerDetailDialog'
 import { SendMessageDialog } from '@/components/ui/campaign/SendMessageDialog';
 import { AwardXpDialog } from '@/components/ui/campaign/AwardXpDialog';
 import { NPCSection } from '@/components/ui/campaign/NPCSection';
-import { CampaignSettingsSyncControls } from '@/components/ui/campaign/CampaignSettingsSyncControls';
 import { SendItemDialog } from '@/components/ui/campaign/SendItemDialog';
 import { useCampaignItemSends } from '@/hooks/useCampaignItemSends';
 import { useCampaignSync } from '@/hooks/useCampaignSync';
@@ -301,9 +300,6 @@ export default function CampaignViewPage() {
           )}
           style={showRail ? undefined : { viewTransitionName: 'campaign-main' }}
         >
-          {localCampaign && (
-            <CampaignSettingsSyncControls campaign={localCampaign} />
-          )}
           <CampaignPlayersSection
             code={code}
             players={players}

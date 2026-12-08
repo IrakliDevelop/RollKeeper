@@ -52,9 +52,6 @@ vi.mock('@/components/ui/campaign/NPCSection', () => ({
     <div data-testid={`npc-section-${kind}`} />
   ),
 }));
-vi.mock('@/components/ui/campaign/CampaignSettingsSyncControls', () => ({
-  CampaignSettingsSyncControls: () => null,
-}));
 vi.mock('@/components/ui/campaign/PlayerDetailDialog', () => ({
   PlayerDetailDialog: ({ player }: { player: CampaignPlayerData }) => (
     <div data-testid="player-detail" data-player={player.playerId} />
@@ -169,9 +166,6 @@ it('links the four campaign pages from the rail', () => {
   // V156/V164: no primary in the overview body. NPCSection is mocked above, so
   // this assertion can't see the libraries; MagicItemLibrarySection.test pins
   // the magic item Create, and NpcLibrarySection.test pins the NPC libraries'.
-  // The cloud sync cards ('Turn on cloud sync') keep their primary while their
-  // flags are on, and CampaignSettingsSyncControls is mocked (cloud controls,
-  // launch Q4).
   expect(
     document.querySelectorAll(
       'main button[data-variant="primary"], main a[data-variant="primary"]'

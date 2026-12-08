@@ -8,7 +8,6 @@ import { Section } from '@/components/ui/layout/section';
 import { confirmDialog } from '@/components/ui/feedback/confirm-dialog';
 import { CalendarPresetPicker } from '@/components/ui/calendar/CalendarPresetPicker';
 import { CalendarView } from '@/components/ui/calendar/CalendarView';
-import { CalendarSyncControls } from '@/components/ui/calendar/CalendarSyncControls';
 import { useCalendarStore } from '@/store/calendarStore';
 import { useDmStore } from '@/store/dmStore';
 import { useCalendar } from '@/hooks/useCalendar';
@@ -108,11 +107,6 @@ export default function CalendarPage() {
               Create calendar
             </Button>
           </Section>
-        )}
-        {campaign && (
-          <div className="mt-6">
-            <CalendarSyncControls campaign={campaign} />
-          </div>
         )}
       </main>
     </div>

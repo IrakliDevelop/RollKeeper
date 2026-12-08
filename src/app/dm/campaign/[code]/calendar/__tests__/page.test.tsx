@@ -28,10 +28,6 @@ vi.mock('@/hooks/useDmCalendarSync', () => ({
   useDmCalendarSync: vi.fn(() => ({ lastPushed: null, error: null })),
 }));
 
-vi.mock('@/components/ui/calendar/CalendarSyncControls', () => ({
-  CalendarSyncControls: () => <div data-testid="calendar-sync-controls" />,
-}));
-
 beforeEach(() => {
   useDmStore.setState({
     dmId: 'dm-1',
@@ -75,7 +71,6 @@ describe('DM calendar page, setup state', () => {
 
     expect(document.querySelector('main .bg-surface-raised')).toBeNull();
     expect(document.querySelector('main [class*="accent-"]')).toBeNull();
-    expect(screen.getByTestId('calendar-sync-controls')).toBeInTheDocument();
   });
 
   it('Create calendar uses the chosen preset', async () => {
@@ -210,11 +205,10 @@ describe('DM calendar page, with a calendar', () => {
     expect(screen.getByText('Synced to players just now')).toBeInTheDocument();
   });
 
-  it('has no primary with a calendar and keeps the sync controls', () => {
+  it('has no primary with a calendar', () => {
     render(<CalendarPage />);
     expect(
       document.querySelectorAll('main [data-variant="primary"]')
     ).toHaveLength(0);
-    expect(screen.getByTestId('calendar-sync-controls')).toBeInTheDocument();
   });
 });

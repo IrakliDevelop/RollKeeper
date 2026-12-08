@@ -9,7 +9,6 @@ import { MagicItemLibrarySection } from '../MagicItemLibrary/MagicItemLibrarySec
 import { NPCDetailDialog } from '../NPCDetailDialog';
 import { NPCFormDialog } from '../NPCFormDialog';
 import { closePublishedShop } from '../NPCShopTab/shopPublishRequest';
-import { NpcSyncControls } from '../NpcSyncControls';
 import { NpcLibraryFilters } from './NpcLibraryFilters';
 import { NpcLibraryList, type NpcLibraryListProps } from './NpcLibraryList';
 import { useFocusAfterRemove, useNpcLibraryFilters } from './NpcLibrary.hooks';
@@ -351,17 +350,6 @@ export function NpcLibrarySection({
         onUpdateInventory={handleUpdateInventory}
         onSendItemToPlayer={onSendItemToPlayer}
       />
-
-      {/*
-        The card only reads the route-level NpcSyncProvider owner, mounted in
-        app/dm/campaign/[code]/layout.tsx, so the hydration and autosave effects
-        cover every /dm/campaign/[code]/* route that writes the NPC store
-        (encounter HP/resources/abilities, combatant NPC create/delete, marker
-        loot). Create stays reachable (the heading's trailing, or the empty
-        state, which never collapses), so the card must mount outside the
-        collapsible. It renders nothing while the client flag is off.
-      */}
-      {showLibraryExtras && <NpcSyncControls />}
 
       {showLibraryExtras && onGiveMagicItemToPlayer && (
         <MagicItemLibrarySection

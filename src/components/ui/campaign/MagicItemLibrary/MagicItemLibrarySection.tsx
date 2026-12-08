@@ -18,7 +18,6 @@ import { useFocusAfterRemove } from '../NpcLibrary/NpcLibrary.hooks';
 import { GiveMagicItemDialog, type GiveRecipient } from './GiveMagicItemDialog';
 import { MagicItemLibraryDialog } from './MagicItemLibraryDialog';
 import { MagicItemLibraryRow } from './MagicItemLibraryRow';
-import { MagicItemSyncControls } from './MagicItemSyncControls';
 
 const EMPTY_MAGIC_ITEMS: CustomMagicItem[] = [];
 const EMPTY_NPCS: CampaignNPC[] = [];
@@ -276,14 +275,6 @@ export function MagicItemLibrarySection({
           </div>
         )}
       </Section>
-
-      {/*
-        The sync controls own the autosave effect. Create stays reachable (the
-        heading's trailing, or the empty state, which never collapses), so the
-        controls must mount outside the collapsible. The card renders nothing
-        while the client flag is off.
-      */}
-      {campaign && <MagicItemSyncControls campaign={campaign} />}
 
       <MagicItemLibraryDialog
         open={editorOpen}
