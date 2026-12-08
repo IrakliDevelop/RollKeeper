@@ -221,6 +221,7 @@ export default function ClassFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         toggleArrayFilter('sources', source, filters.sources)
                       }
@@ -240,6 +241,7 @@ export default function ClassFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         toggleArrayFilter(
                           'spellcastingTypes',
@@ -263,6 +265,7 @@ export default function ClassFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         toggleArrayFilter(
                           'spellcastingAbilities',
@@ -286,6 +289,7 @@ export default function ClassFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         toggleArrayFilter(
                           'hitDiceTypes',
@@ -309,6 +313,7 @@ export default function ClassFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         toggleArrayFilter(
                           'primaryAbilities',

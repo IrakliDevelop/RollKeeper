@@ -137,6 +137,7 @@ export default function FeatsFiltersPanel({
             <div className="flex flex-wrap gap-2">
               {availableSources.map(source => (
                 <button
+                  type="button"
                   key={source}
                   onClick={() => handleSourceToggle(source)}
                   className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
@@ -165,6 +166,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => handleSourceToggle(source)}
                       aria-label={`Remove ${source} filter`}
                     >
@@ -181,6 +183,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         onFilterChange({ hasPrerequisites: undefined })
                       }
@@ -199,6 +202,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         onFilterChange({ hasPrerequisites: undefined })
                       }
@@ -217,6 +221,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         onFilterChange({ hasAbilityIncrease: undefined })
                       }
@@ -235,6 +240,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() =>
                         onFilterChange({ grantsSpells: undefined })
                       }
@@ -253,6 +259,7 @@ export default function FeatsFiltersPanel({
                   size="sm"
                   rightIcon={
                     <button
+                      type="button"
                       onClick={() => onFilterChange({ repeatable: undefined })}
                       aria-label="Remove repeatable filter"
                     >

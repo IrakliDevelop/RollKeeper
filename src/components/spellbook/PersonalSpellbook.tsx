@@ -283,6 +283,7 @@ export default function PersonalSpellbook({
           },
         ].map(({ key, label, icon: Icon, count }) => (
           <button
+            type="button"
             key={key}
             onClick={() => setActiveTab(key)}
             className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all ${
