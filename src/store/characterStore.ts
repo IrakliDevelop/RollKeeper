@@ -2156,7 +2156,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Extended feature management actions
         addExtendedFeature: feature => {
-          set(state => {
+          mutate(character => {
             const newFeature: ExtendedFeature = {
               ...feature,
               id: generateId(),
@@ -2180,39 +2180,34 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                extendedFeatures: [
-                  ...(state.character.extendedFeatures || []),
-                  newFeature,
-                ],
-                trackableTraits: [
-                  ...(state.character.trackableTraits || []),
-                  newTrackableTrait,
-                ],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              extendedFeatures: [
+                ...(character.extendedFeatures || []),
+                newFeature,
+              ],
+              trackableTraits: [
+                ...(character.trackableTraits || []),
+                newTrackableTrait,
+              ],
             };
           });
         },
 
         updateExtendedFeature: (id, updates) => {
-          set(state => {
-            const updatedFeatures = (
-              state.character.extendedFeatures || []
-            ).map(feature =>
-              feature.id === id
-                ? {
-                    ...feature,
-                    ...updates,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
+          mutate(character => {
+            const updatedFeatures = (character.extendedFeatures || []).map(
+              feature =>
+                feature.id === id
+                  ? {
+                      ...feature,
+                      ...updates,
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : feature
             );
 
             // Also update corresponding trackable trait
-            const updatedTraits = (state.character.trackableTraits || []).map(
+            const updatedTraits = (character.trackableTraits || []).map(
               trait =>
                 trait.id === id
                   ? {
@@ -2226,62 +2221,53 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                extendedFeatures: updatedFeatures,
-                trackableTraits: updatedTraits,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              extendedFeatures: updatedFeatures,
+              trackableTraits: updatedTraits,
             };
           });
         },
 
         deleteExtendedFeature: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              extendedFeatures: (state.character.extendedFeatures || []).filter(
-                feature => feature.id !== id
-              ),
-              trackableTraits: (state.character.trackableTraits || []).filter(
-                trait => trait.id !== id
-              ),
-              favoriteFeatureIds: (
-                state.character.favoriteFeatureIds || []
-              ).filter(fid => fid !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            extendedFeatures: (character.extendedFeatures || []).filter(
+              feature => feature.id !== id
+            ),
+            trackableTraits: (character.trackableTraits || []).filter(
+              trait => trait.id !== id
+            ),
+            favoriteFeatureIds: (character.favoriteFeatureIds || []).filter(
+              fid => fid !== id
+            ),
           }));
         },
 
         useExtendedFeature: id => {
-          set(state => {
-            const updatedFeatures = (
-              state.character.extendedFeatures || []
-            ).map(feature =>
-              feature.id === id
-                ? {
-                    ...feature,
-                    usedUses: Math.min(
-                      feature.usedUses + 1,
-                      calculateTraitMaxUses(feature, state.character.level)
-                    ),
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
+          mutate(character => {
+            const updatedFeatures = (character.extendedFeatures || []).map(
+              feature =>
+                feature.id === id
+                  ? {
+                      ...feature,
+                      usedUses: Math.min(
+                        feature.usedUses + 1,
+                        calculateTraitMaxUses(feature, character.level)
+                      ),
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : feature
             );
 
             // Also update corresponding trackable trait
-            const updatedTraits = (state.character.trackableTraits || []).map(
+            const updatedTraits = (character.trackableTraits || []).map(
               trait =>
                 trait.id === id
                   ? {
                       ...trait,
                       usedUses: Math.min(
                         trait.usedUses + 1,
-                        calculateTraitMaxUses(trait, state.character.level)
+                        calculateTraitMaxUses(trait, character.level)
                       ),
                       updatedAt: new Date().toISOString(),
                     }
@@ -2289,33 +2275,28 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                extendedFeatures: updatedFeatures,
-                trackableTraits: updatedTraits,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              extendedFeatures: updatedFeatures,
+              trackableTraits: updatedTraits,
             };
           });
         },
 
         resetExtendedFeatures: restType => {
-          set(state => {
-            const updatedFeatures = (
-              state.character.extendedFeatures || []
-            ).map(feature =>
-              feature.restType === restType || restType === 'long'
-                ? {
-                    ...feature,
-                    usedUses: 0,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
+          mutate(character => {
+            const updatedFeatures = (character.extendedFeatures || []).map(
+              feature =>
+                feature.restType === restType || restType === 'long'
+                  ? {
+                      ...feature,
+                      usedUses: 0,
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : feature
             );
 
             // Also update corresponding trackable traits
-            const updatedTraits = (state.character.trackableTraits || []).map(
+            const updatedTraits = (character.trackableTraits || []).map(
               trait =>
                 trait.restType === restType || restType === 'long'
                   ? {
@@ -2327,20 +2308,16 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                extendedFeatures: updatedFeatures,
-                trackableTraits: updatedTraits,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              extendedFeatures: updatedFeatures,
+              trackableTraits: updatedTraits,
             };
           });
         },
 
         reorderExtendedFeatures: (sourceId, targetId) => {
-          set(state => {
-            const current = state.character.extendedFeatures || [];
+          mutate(character => {
+            const current = character.extendedFeatures || [];
             const sourceIndex = current.findIndex(f => f.id === sourceId);
             const targetIndex = current.findIndex(f => f.id === targetId);
             if (
@@ -2348,7 +2325,7 @@ export const useCharacterStore = create<CharacterStore>()(
               targetIndex < 0 ||
               sourceIndex === targetIndex
             )
-              return state;
+              return character;
 
             const reordered = [...current];
             const [movedFeature] = reordered.splice(sourceIndex, 1);
@@ -2360,74 +2337,61 @@ export const useCharacterStore = create<CharacterStore>()(
                 : { ...feature, displayOrder: index, updatedAt }
             );
 
-            return {
-              character: { ...state.character, extendedFeatures: features },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, extendedFeatures: features };
           });
         },
 
         toggleFavoriteFeature: id => {
-          set(state => {
-            const favorites = state.character.favoriteFeatureIds || [];
+          mutate(character => {
+            const favorites = character.favoriteFeatureIds || [];
             const isFavorite = favorites.includes(id);
             return {
-              character: {
-                ...state.character,
-                favoriteFeatureIds: isFavorite
-                  ? favorites.filter(fid => fid !== id)
-                  : [...favorites, id],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              favoriteFeatureIds: isFavorite
+                ? favorites.filter(fid => fid !== id)
+                : [...favorites, id],
             };
           });
         },
 
         setSheetFavorite: (kind, id, pinned) => {
-          set(state => {
-            const current = resolveSheetFavorites(state.character);
+          mutate(character => {
+            const current = resolveSheetFavorites(character);
             const has = current.some(f => f.kind === kind && f.id === id);
-            if (pinned === has) return state;
+            if (pinned === has) return character;
             const toggle = (ids: string[]) =>
               pinned ? [...ids, id] : ids.filter(existing => existing !== id);
             const next = pinned
               ? [...current, { kind, id }]
               : current.filter(f => !(f.kind === kind && f.id === id));
-            const favoriteFeatureIds = state.character.favoriteFeatureIds ?? [];
-            const favoriteSpells =
-              state.character.spellbook?.favoriteSpells ?? [];
+            const favoriteFeatureIds = character.favoriteFeatureIds ?? [];
+            const favoriteSpells = character.spellbook?.favoriteSpells ?? [];
             return {
-              character: {
-                ...state.character,
-                sheetFavorites: next,
-                ...(kind === 'feature'
-                  ? { favoriteFeatureIds: toggle(favoriteFeatureIds) }
-                  : {}),
-                ...(kind === 'spell'
-                  ? {
-                      spellbook: {
-                        ...state.character.spellbook,
-                        favoriteSpells: toggle(favoriteSpells),
-                      },
-                    }
-                  : {}),
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              sheetFavorites: next,
+              ...(kind === 'feature'
+                ? { favoriteFeatureIds: toggle(favoriteFeatureIds) }
+                : {}),
+              ...(kind === 'spell'
+                ? {
+                    spellbook: {
+                      ...character.spellbook,
+                      favoriteSpells: toggle(favoriteSpells),
+                    },
+                  }
+                : {}),
             };
           });
         },
 
         migrateTraitsToExtendedFeatures: () => {
-          set(state => {
-            const existingTraits = state.character.trackableTraits || [];
-            const existingExtended = state.character.extendedFeatures || [];
+          mutate(character => {
+            const existingTraits = character.trackableTraits || [];
+            const existingExtended = character.extendedFeatures || [];
 
             // Only migrate if there are traits and no extended features yet
             if (existingTraits.length === 0 || existingExtended.length > 0) {
-              return state;
+              return character;
             }
 
             const migratedFeatures: ExtendedFeature[] = existingTraits.map(
@@ -2441,12 +2405,8 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             return {
-              character: {
-                ...state.character,
-                extendedFeatures: migratedFeatures,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              extendedFeatures: migratedFeatures,
             };
           });
         },
@@ -2455,7 +2415,7 @@ export const useCharacterStore = create<CharacterStore>()(
         addLanguage: (
           language: Omit<Language, 'id' | 'createdAt' | 'updatedAt'>
         ) => {
-          set(state => {
+          mutate(character => {
             const newLanguage: Language = {
               ...language,
               id: generateId(),
@@ -2464,26 +2424,18 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                languages: [...(state.character.languages || []), newLanguage],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              languages: [...(character.languages || []), newLanguage],
             };
           });
         },
 
         deleteLanguage: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              languages: (state.character.languages || []).filter(
-                lang => lang.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            languages: (character.languages || []).filter(
+              lang => lang.id !== id
+            ),
           }));
         },
 
@@ -2491,7 +2443,7 @@ export const useCharacterStore = create<CharacterStore>()(
         addToolProficiency: (
           tool: Omit<ToolProficiency, 'id' | 'createdAt' | 'updatedAt'>
         ) => {
-          set(state => {
+          mutate(character => {
             const newTool: ToolProficiency = {
               ...tool,
               id: generateId(),
@@ -2500,15 +2452,11 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                toolProficiencies: [
-                  ...(state.character.toolProficiencies || []),
-                  newTool,
-                ],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              toolProficiencies: [
+                ...(character.toolProficiencies || []),
+                newTool,
+              ],
             };
           });
         },
@@ -2517,119 +2465,86 @@ export const useCharacterStore = create<CharacterStore>()(
           id: string,
           updates: Partial<ToolProficiency>
         ) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              toolProficiencies: (state.character.toolProficiencies || []).map(
-                tool =>
-                  tool.id === id
-                    ? {
-                        ...tool,
-                        ...updates,
-                        updatedAt: new Date().toISOString(),
-                      }
-                    : tool
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            toolProficiencies: (character.toolProficiencies || []).map(tool =>
+              tool.id === id
+                ? {
+                    ...tool,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : tool
+            ),
           }));
         },
 
         deleteToolProficiency: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              toolProficiencies: (
-                state.character.toolProficiencies || []
-              ).filter(tool => tool.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            toolProficiencies: (character.toolProficiencies || []).filter(
+              tool => tool.id !== id
+            ),
           }));
         },
 
         // Damage immunities
         addDamageImmunity: (type: string) => {
-          set(state => {
-            const current = state.character.damageImmunities || [];
-            if (current.includes(type)) return state;
+          mutate(character => {
+            const current = character.damageImmunities || [];
+            if (current.includes(type)) return character;
             return {
-              character: {
-                ...state.character,
-                damageImmunities: [...current, type],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              damageImmunities: [...current, type],
             };
           });
         },
         removeDamageImmunity: (type: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              damageImmunities: (state.character.damageImmunities || []).filter(
-                t => t !== type
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            damageImmunities: (character.damageImmunities || []).filter(
+              t => t !== type
+            ),
           }));
         },
 
         // Damage resistances
         addDamageResistance: (type: string) => {
-          set(state => {
-            const current = state.character.damageResistances || [];
-            if (current.includes(type)) return state;
+          mutate(character => {
+            const current = character.damageResistances || [];
+            if (current.includes(type)) return character;
             return {
-              character: {
-                ...state.character,
-                damageResistances: [...current, type],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              damageResistances: [...current, type],
             };
           });
         },
         removeDamageResistance: (type: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              damageResistances: (
-                state.character.damageResistances || []
-              ).filter(t => t !== type),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            damageResistances: (character.damageResistances || []).filter(
+              t => t !== type
+            ),
           }));
         },
 
         // Condition immunities
         addConditionImmunity: (condition: string) => {
-          set(state => {
-            const current = state.character.conditionImmunities || [];
-            if (current.includes(condition)) return state;
+          mutate(character => {
+            const current = character.conditionImmunities || [];
+            if (current.includes(condition)) return character;
             return {
-              character: {
-                ...state.character,
-                conditionImmunities: [...current, condition],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              conditionImmunities: [...current, condition],
             };
           });
         },
         removeConditionImmunity: (condition: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              conditionImmunities: (
-                state.character.conditionImmunities || []
-              ).filter(c => c !== condition),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            conditionImmunities: (character.conditionImmunities || []).filter(
+              c => c !== condition
+            ),
           }));
         },
 
@@ -2640,7 +2555,7 @@ export const useCharacterStore = create<CharacterStore>()(
             'id' | 'createdAt' | 'updatedAt'
           >
         ) => {
-          set(state => {
+          mutate(character => {
             const newSense: import('@/types/character').CharacterSense = {
               ...sense,
               id: generateId(),
@@ -2648,23 +2563,15 @@ export const useCharacterStore = create<CharacterStore>()(
               updatedAt: new Date().toISOString(),
             };
             return {
-              character: {
-                ...state.character,
-                senses: [...(state.character.senses || []), newSense],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              senses: [...(character.senses || []), newSense],
             };
           });
         },
         removeSense: (id: string) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              senses: (state.character.senses || []).filter(s => s.id !== id),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            senses: (character.senses || []).filter(s => s.id !== id),
           }));
         },
 
@@ -2677,52 +2584,37 @@ export const useCharacterStore = create<CharacterStore>()(
             createdAt: now,
             updatedAt: now,
           };
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: [
-                ...(state.character.temporaryBuffs || []),
-                newBuff,
-              ],
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: [...(character.temporaryBuffs || []), newBuff],
           }));
         },
 
         updateBuff: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: (state.character.temporaryBuffs || []).map(b =>
-                b.id === id
-                  ? { ...b, ...updates, updatedAt: new Date().toISOString() }
-                  : b
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: (character.temporaryBuffs || []).map(b =>
+              b.id === id
+                ? { ...b, ...updates, updatedAt: new Date().toISOString() }
+                : b
+            ),
           }));
         },
 
         deleteBuff: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: (state.character.temporaryBuffs || []).filter(
-                b => b.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: (character.temporaryBuffs || []).filter(
+              b => b.id !== id
+            ),
           }));
         },
 
         toggleBuff: id => {
-          set(state => {
-            const buffs = state.character.temporaryBuffs || [];
+          mutate(character => {
+            const buffs = character.temporaryBuffs || [];
             const buff = buffs.find(b => b.id === id);
-            if (!buff) return state;
+            if (!buff) return character;
 
             const nowActive = !buff.isActive;
             const updatedBuffs = buffs.map(b =>
@@ -2736,15 +2628,11 @@ export const useCharacterStore = create<CharacterStore>()(
             );
 
             // Handle side effects of toggling
-            let hitPoints = { ...state.character.hitPoints };
-            let damageResistances = [
-              ...(state.character.damageResistances || []),
-            ];
-            let damageImmunities = [
-              ...(state.character.damageImmunities || []),
-            ];
+            let hitPoints = { ...character.hitPoints };
+            let damageResistances = [...(character.damageResistances || [])];
+            let damageImmunities = [...(character.damageImmunities || [])];
             let conditionImmunities = [
-              ...(state.character.conditionImmunities || []),
+              ...(character.conditionImmunities || []),
             ];
 
             for (const effect of buff.effects) {
@@ -2809,36 +2697,26 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...state.character,
-                temporaryBuffs: updatedBuffs,
-                hitPoints,
-                damageResistances,
-                damageImmunities,
-                conditionImmunities,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
+              ...character,
+              temporaryBuffs: updatedBuffs,
+              hitPoints,
+              damageResistances,
+              damageImmunities,
+              conditionImmunities,
             };
           });
         },
 
         clearAllBuffs: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              temporaryBuffs: [],
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as const,
+          mutate(character => ({
+            ...character,
+            temporaryBuffs: [],
           }));
         },
 
         // Rest management (centralized)
         takeShortRest: () => {
-          set(state => {
-            const { character } = state;
-
+          mutate(character => {
             // Reset short rest abilities (trackableTraits and extendedFeatures)
             const resetTrackableTraits = character.trackableTraits.map(trait =>
               trait.restType === 'short' ? { ...trait, usedUses: 0 } : trait
@@ -2932,26 +2810,20 @@ export const useCharacterStore = create<CharacterStore>()(
             }
 
             return {
-              character: {
-                ...character,
-                trackableTraits: resetTrackableTraits,
-                extendedFeatures: resetExtendedFeatures,
-                weapons: resetWeapons,
-                magicItems: resetMagicItems,
-                pactMagic: resetPactMagic,
-                reaction: resetReaction,
-                classResources: resetClassResources,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: resetTrackableTraits,
+              extendedFeatures: resetExtendedFeatures,
+              weapons: resetWeapons,
+              magicItems: resetMagicItems,
+              pactMagic: resetPactMagic,
+              reaction: resetReaction,
+              classResources: resetClassResources,
             };
           });
         },
 
         takeLongRest: () => {
-          set(state => {
-            const { character } = state;
-
+          mutate(character => {
             // Reset ALL abilities (both short and long rest)
             const resetTrackableTraits = character.trackableTraits.map(
               trait => ({
@@ -3080,26 +2952,22 @@ export const useCharacterStore = create<CharacterStore>()(
             }));
 
             return {
-              character: {
-                ...character,
-                trackableTraits: resetTrackableTraits,
-                extendedFeatures: resetExtendedFeatures,
-                weapons: resetWeapons,
-                magicItems: resetMagicItems,
-                spells: resetSpells,
-                spellSlots: resetSpellSlots,
-                pactMagic: resetPactMagic,
-                hitDicePools: resetHitDicePools,
-                hitPoints: resetHitPoints,
-                reaction: resetReaction,
-                isTempACActive: resetIsTempACActive,
-                classResources: resetClassResources,
-                temporaryBuffs: deactivatedBuffs,
-                summons: resetSummons,
-                daysSpent: (character.daysSpent || 0) + 1,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              trackableTraits: resetTrackableTraits,
+              extendedFeatures: resetExtendedFeatures,
+              weapons: resetWeapons,
+              magicItems: resetMagicItems,
+              spells: resetSpells,
+              spellSlots: resetSpellSlots,
+              pactMagic: resetPactMagic,
+              hitDicePools: resetHitDicePools,
+              hitPoints: resetHitPoints,
+              reaction: resetReaction,
+              isTempACActive: resetIsTempACActive,
+              classResources: resetClassResources,
+              temporaryBuffs: deactivatedBuffs,
+              summons: resetSummons,
+              daysSpent: (character.daysSpent || 0) + 1,
             };
           });
         },
@@ -3107,13 +2975,9 @@ export const useCharacterStore = create<CharacterStore>()(
         // Campaign tracking
         updateDaysSpent: (days: number) => {
           if (!Number.isFinite(days)) return;
-          set(state => ({
-            character: {
-              ...state.character,
-              daysSpent: Math.max(0, days),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            daysSpent: Math.max(0, days),
           }));
         },
 
@@ -3121,56 +2985,40 @@ export const useCharacterStore = create<CharacterStore>()(
           // Callers may hand this straight to an onClick, so the argument can
           // be an event object; never let that turn daysSpent into NaN.
           const step = Number.isFinite(amount) ? amount : 1;
-          set(state => ({
-            character: {
-              ...state.character,
-              daysSpent: Math.max(0, (state.character.daysSpent || 0) + step),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            daysSpent: Math.max(0, (character.daysSpent || 0) + step),
           }));
         },
 
         toggleShareHpWithParty: () => {
-          set(state => ({
-            character: {
-              ...state.character,
-              shareHpWithParty: !(state.character.shareHpWithParty ?? true),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
+          mutate(character => ({
+            ...character,
+            shareHpWithParty: !(character.shareHpWithParty ?? true),
           }));
         },
 
         setSharePartyView: enabled =>
-          set(state => {
-            if ((state.character.sharePartyView ?? true) === enabled) {
-              return state;
+          mutate(character => {
+            if ((character.sharePartyView ?? true) === enabled) {
+              return character;
             }
-            return {
-              character: { ...state.character, sharePartyView: enabled },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving' as const,
-            };
+            return { ...character, sharePartyView: enabled };
           }),
 
         updateCharacterBackground: updates => {
-          set(state => ({
-            character: {
-              ...state.character,
-              characterBackground: {
-                ...state.character.characterBackground,
-                ...updates,
-              },
+          mutate(character => ({
+            ...character,
+            characterBackground: {
+              ...character.characterBackground,
+              ...updates,
             },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving' as SaveStatus,
           }));
         },
 
         // Weapon management actions
         addWeapon: weapon => {
-          set(state => {
+          mutate(character => {
             const newWeapon: Weapon = {
               ...weapon,
               id: generateId(),
@@ -3179,90 +3027,68 @@ export const useCharacterStore = create<CharacterStore>()(
             };
 
             return {
-              character: {
-                ...state.character,
-                weapons: [...state.character.weapons, newWeapon],
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: [...character.weapons, newWeapon],
             };
           });
         },
 
         updateWeapon: (id, updates) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.map(weapon =>
-                weapon.id === id
-                  ? {
-                      ...weapon,
-                      ...updates,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : weapon
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.map(weapon =>
+              weapon.id === id
+                ? {
+                    ...weapon,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : weapon
+            ),
           }));
         },
 
         deleteWeapon: id => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.filter(
-                weapon => weapon.id !== id
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.filter(weapon => weapon.id !== id),
           }));
         },
 
         equipWeapon: (id, equipped) => {
-          set(state => ({
-            character: {
-              ...state.character,
-              weapons: state.character.weapons.map(weapon =>
-                weapon.id === id
-                  ? {
-                      ...weapon,
-                      isEquipped: equipped,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : weapon
-              ),
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
+          mutate(character => ({
+            ...character,
+            weapons: character.weapons.map(weapon =>
+              weapon.id === id
+                ? {
+                    ...weapon,
+                    isEquipped: equipped,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : weapon
+            ),
           }));
         },
 
         reorderWeapons: (sourceId: string, destinationId: string) => {
-          set(state => {
+          mutate(character => {
             const updatedWeapons = reorderEquipmentById(
-              state.character.weapons,
+              character.weapons,
               sourceId,
               destinationId
             );
-            if (!updatedWeapons) return state;
+            if (!updatedWeapons) return character;
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         expendWeaponCharge: (weaponId, chargeId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3270,7 +3096,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
                 const maxCharges = calculateWeaponChargeMax(
                   charge,
-                  state.character.level
+                  character.level
                 );
                 const currentUsed = charge.usedCharges || 0;
 
@@ -3291,19 +3117,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         restoreWeaponCharge: (weaponId, chargeId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3328,19 +3150,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         setWeaponChargeUsed: (weaponId, chargeId, usedCount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.charges) return weapon;
 
               const updatedCharges = weapon.charges.map(charge => {
@@ -3348,7 +3166,7 @@ export const useCharacterStore = create<CharacterStore>()(
 
                 const maxCharges = calculateWeaponChargeMax(
                   charge,
-                  state.character.level
+                  character.level
                 );
 
                 // Clamp between 0 and max
@@ -3371,19 +3189,15 @@ export const useCharacterStore = create<CharacterStore>()(
             });
 
             return {
-              character: {
-                ...state.character,
-                weapons: updatedWeapons,
-              },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
+              ...character,
+              weapons: updatedWeapons,
             };
           });
         },
 
         expendWeaponChargePoolAbility: (weaponId, abilityId) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const ability = weapon.chargePool.abilities.find(
@@ -3404,17 +3218,13 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
         restoreWeaponChargePool: (weaponId, amount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const newUsed = Math.max(
@@ -3432,17 +3242,13 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
         setWeaponChargePoolUsed: (weaponId, usedCount) => {
-          set(state => {
-            const updatedWeapons = state.character.weapons.map(weapon => {
+          mutate(character => {
+            const updatedWeapons = character.weapons.map(weapon => {
               if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
 
               const clamped = Math.max(
@@ -3460,11 +3266,7 @@ export const useCharacterStore = create<CharacterStore>()(
               };
             });
 
-            return {
-              character: { ...state.character, weapons: updatedWeapons },
-              hasUnsavedChanges: true,
-              saveStatus: 'saving',
-            };
+            return { ...character, weapons: updatedWeapons };
           });
         },
 
