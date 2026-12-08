@@ -486,9 +486,6 @@
     }
   },
   "src/components/ui/campaign/DmCloudWorkspaceControls.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -1557,11 +1554,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/indexeddb/__tests__/shadowJournal.test.ts": {
-    "max-params": {
       "count": 1
     }
   },

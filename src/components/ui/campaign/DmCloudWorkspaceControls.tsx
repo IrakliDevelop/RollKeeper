@@ -23,7 +23,6 @@ import {
   type DmWorkspaceCreateResult,
   isDmWorkspaceCloudEnabled,
 } from '@/lib/supabase/dmWorkspaceService';
-import { isMigrationWizardVisible } from './migrationWizardFlags';
 import type { CampaignInfo } from '@/types/campaign';
 import {
   CREATE_CLOUD_WORKSPACE_LABEL,
@@ -62,7 +61,7 @@ export function DmCloudWorkspaceControls({
     []
   );
 
-  if (!isDmWorkspaceCloudEnabled() || isMigrationWizardVisible()) return null;
+  if (!isDmWorkspaceCloudEnabled()) return null;
 
   const resolveContext = async () => {
     if (cloud) return cloud;
