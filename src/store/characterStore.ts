@@ -27,7 +27,6 @@ import {
   updateSpellSlotsPreservingUsed,
   calculateModifier,
   getXPForLevel,
-  calculateTraitMaxUses,
 } from '@/utils/calculations';
 import { migrateToMulticlass, calculateHitDicePools } from '@/utils/multiclass';
 import {
@@ -65,6 +64,7 @@ import { createInventorySlice } from '@/store/character/slices/inventory';
 import { createSummonsSlice } from '@/store/character/slices/summons';
 import { createSpellbookSlice } from '@/store/character/slices/spellbook';
 import { createExtendedFeaturesSlice } from '@/store/character/slices/extendedFeatures';
+import { createTrackableTraitsSlice } from '@/store/character/slices/trackableTraits';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -1358,85 +1358,7 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         // Trackable trait management
-
-        updateTrackableTrait: (id, updates) => {
-          mutate(character => {
-            const updatedTraits = (character.trackableTraits || []).map(
-              trait =>
-                trait.id === id
-                  ? {
-                      ...trait,
-                      ...updates,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : trait
-            );
-
-            // Also update corresponding extended feature
-            const updatedExtendedFeatures = (
-              character.extendedFeatures || []
-            ).map(feature =>
-              feature.id === id
-                ? {
-                    ...feature,
-                    ...updates,
-                    sourceDetail: updates.source || feature.sourceDetail,
-                    isPassive:
-                      (updates.maxUses !== undefined
-                        ? updates.maxUses
-                        : feature.maxUses) === 0,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
-            );
-
-            return {
-              ...character,
-              trackableTraits: updatedTraits,
-              extendedFeatures: updatedExtendedFeatures,
-            };
-          });
-        },
-
-        useTrackableTrait: id => {
-          mutate(character => {
-            const updatedTraits = (character.trackableTraits || []).map(
-              trait =>
-                trait.id === id
-                  ? {
-                      ...trait,
-                      usedUses: Math.min(
-                        trait.usedUses + 1,
-                        calculateTraitMaxUses(trait, character.level)
-                      ),
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : trait
-            );
-
-            // Also update corresponding extended feature
-            const updatedExtendedFeatures = (
-              character.extendedFeatures || []
-            ).map(feature =>
-              feature.id === id
-                ? {
-                    ...feature,
-                    usedUses: Math.min(
-                      feature.usedUses + 1,
-                      calculateTraitMaxUses(feature, character.level)
-                    ),
-                    updatedAt: new Date().toISOString(),
-                  }
-                : feature
-            );
-
-            return {
-              ...character,
-              trackableTraits: updatedTraits,
-              extendedFeatures: updatedExtendedFeatures,
-            };
-          });
-        },
+        ...createTrackableTraitsSlice(set, get, mutate),
 
         // Extended feature management actions
         ...createExtendedFeaturesSlice(set, get, mutate),
