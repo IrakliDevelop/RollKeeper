@@ -43,32 +43,9 @@
       "count": 6
     }
   },
-  "scripts/calendar-documents.integration.test.mjs": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "scripts/campaign-settings.integration.test.mjs": {
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
   "scripts/changed-copy.mjs": {
     "complexity": {
       "count": 2
-    }
-  },
-  "scripts/combat-log-archive-documents.integration.test.mjs": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "scripts/encounter-documents.integration.test.mjs": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "scripts/membership-cutover.integration.test.mjs": {
