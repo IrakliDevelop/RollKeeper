@@ -69,13 +69,40 @@ describe('redis utilities', () => {
 
       await refreshCampaignTTL(fakeRedis, 'ABC123');
 
-      expect(calledKeys).toEqual([
-        'campaign:ABC123',
-        'campaign:ABC123:players',
-        'campaign:ABC123:locations',
-        'campaign:ABC123:battlemaps',
-      ]);
+      expect(calledKeys).toEqual(
+        expect.arrayContaining([
+          'campaign:ABC123',
+          'campaign:ABC123:players',
+          'campaign:ABC123:locations',
+          'campaign:ABC123:battlemaps',
+        ])
+      );
       expect(calledKeys.some(k => k.includes('shop'))).toBe(false);
+    });
+
+    it('slides the shared calendar, settings and counters keys but not their projection cursors', async () => {
+      const { refreshCampaignTTL, SLIDING_TTL_SECONDS } = await import(
+        '@/lib/redis'
+      );
+      const expire = vi.fn().mockResolvedValue(1);
+      const fakeRedis = {
+        expire,
+      } as unknown as import('@upstash/redis').Redis;
+
+      await refreshCampaignTTL(fakeRedis, 'ABC123');
+
+      for (const key of [
+        'campaign:ABC123:shared:calendar',
+        'campaign:ABC123:shared:settings',
+        'campaign:ABC123:shared:counters',
+      ]) {
+        expect(expire).toHaveBeenCalledWith(key, SLIDING_TTL_SECONDS);
+      }
+      // Each key is a billed command on polled routes: keep the set exact.
+      expect(expire).toHaveBeenCalledTimes(7);
+      expect(
+        expire.mock.calls.some(([key]) => String(key).includes(':projection:'))
+      ).toBe(false);
     });
   });
 

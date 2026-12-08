@@ -134,8 +134,8 @@ export function campaignFogAppearanceKey(
 // Merchant shop keys (VTT merchants Slice 3). Per-NPC, not campaign-wide, so
 // each is written with its own `{ ex: SLIDING_TTL_SECONDS }` at write time —
 // matching campaignTransfersKey/campaignXpKey/campaignMarkerLootKey — rather
-// than being added to refreshCampaignTTL, which is reserved for the four
-// campaign-wide structures.
+// than being added to refreshCampaignTTL, which is reserved for campaign-wide
+// keys.
 export function campaignShopKey(code: string, npcId: string): string {
   return `campaign:${code}:shop:${npcId}`;
 }
@@ -186,16 +186,31 @@ export function characterShareKey(characterId: string): string {
 
 const CHARACTER_SHARE_TTL_SECONDS = 24 * 60 * 60; // 24 hours
 
+/**
+ * Slides the TTL of the campaign-wide keys that must live as long as the
+ * campaign is active. The shared calendar, settings and counters values are
+ * written rarely, so they slide here too. Their projection cursors
+ * (`projection:*:meta`, calendarProjection.ts and
+ * campaignSettingsProjection.ts) deliberately do not: written with the same
+ * TTL as their values, a cursor can only expire at or before its value, and a
+ * missing cursor just makes the next projection rewrite. Every key here is
+ * one billed Upstash command per call, and this runs on polled routes.
+ */
 export async function refreshCampaignTTL(
   redis: Redis,
   code: string
 ): Promise<void> {
-  await Promise.all([
-    redis.expire(campaignKey(code), SLIDING_TTL_SECONDS),
-    redis.expire(campaignPlayersKey(code), SLIDING_TTL_SECONDS),
-    redis.expire(campaignLocationsKey(code), SLIDING_TTL_SECONDS),
-    redis.expire(campaignBattleMapsKey(code), SLIDING_TTL_SECONDS),
-  ]);
+  await Promise.all(
+    [
+      campaignKey(code),
+      campaignPlayersKey(code),
+      campaignLocationsKey(code),
+      campaignBattleMapsKey(code),
+      campaignSharedKey(code, 'calendar'),
+      campaignSharedKey(code, 'settings'),
+      campaignSharedKey(code, 'counters'),
+    ].map(key => redis.expire(key, SLIDING_TTL_SECONDS))
+  );
 }
 
 export { SLIDING_TTL_SECONDS, CHARACTER_SHARE_TTL_SECONDS };
