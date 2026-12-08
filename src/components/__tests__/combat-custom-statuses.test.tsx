@@ -43,16 +43,16 @@ describe('custom combat statuses', () => {
   });
 
   it('saves a full custom condition from the Custom conditions section', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<CombatConfigDialog open onOpenChange={vi.fn()} />);
 
     await user.click(screen.getByRole('tab', { name: 'Custom conditions' }));
     await user.click(screen.getByRole('button', { name: 'Add condition' }));
     await user.type(screen.getByLabelText('Condition name'), 'Cursed Blood');
-    await user.type(
-      screen.getByLabelText('Condition description'),
-      'Lose 1d4 HP at the start of each turn.'
-    );
+    // Paste the long description: typing it key by key re-renders the whole
+    // dialog on each of 38 keystrokes and pushed this test past 5 s on CI.
+    await user.click(screen.getByLabelText('Condition description'));
+    await user.paste('Lose 1d4 HP at the start of each turn.');
     // Popover-in-Dialog: fireEvent, same as event-dialog-marker.test.tsx.
     fireEvent.click(
       screen.getByRole('button', { name: 'Condition icon: trending-down' })
