@@ -10,7 +10,8 @@ function tracksDeathSaves(entity: EncounterEntity): boolean {
 // Temp HP absorbs damage first. Returns the temp HP left and the damage that
 // still reaches hit points.
 function absorbWithTempHp(tempHp: number, amount: number) {
-  if (tempHp <= 0) return { tempHp, remaining: amount };
+  // Written as !(> 0), not <= 0: missing or NaN temp HP must not absorb.
+  if (!(tempHp > 0)) return { tempHp, remaining: amount };
   if (amount <= tempHp) return { tempHp: tempHp - amount, remaining: 0 };
   return { tempHp: 0, remaining: amount - tempHp };
 }
