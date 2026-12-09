@@ -32,25 +32,17 @@ import { buildNpcLibraryPatch } from '@/utils/npcLibrarySync';
 import { queueNpcLibrarySync } from '@/store/npcLibrarySyncQueue';
 import { getDeathSavesAfterDamage } from '@/utils/hpCalculations';
 import type { CampaignNPC, NpcResource } from '@/types/encounter';
+import {
+  generateId,
+  generateEncounterId,
+  rollD20,
+} from '@/store/encounter/ids';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
 } from '@/store/encounter/types';
 
 export type { EncounterDeletionTombstone };
-
-function generateId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
-}
-
-/** A cross-device stable identity, so cloud documents keep one legacy ID. */
-function generateEncounterId(): string {
-  return crypto.randomUUID();
-}
-
-function rollD20(): number {
-  return Math.floor(Math.random() * 20) + 1;
-}
 
 // Sync NPC entity HP/deathSaves back to persistent npcStore
 function syncNPCEntityToStore(
