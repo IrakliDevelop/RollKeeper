@@ -1643,11 +1643,6 @@
       "count": 1
     }
   },
-  "src/store/character/slices/buffs.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/store/character/slices/conditions.ts": {
     "max-params": {
       "count": 2
