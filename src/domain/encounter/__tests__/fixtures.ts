@@ -1,5 +1,13 @@
 // Plain encounter data and a fixed rule env for the encounter rule tests.
-import type { Encounter, EncounterEntity } from '@/types/encounter';
+import type {
+  CampaignNPC,
+  Encounter,
+  EncounterEntity,
+  MonsterAbility,
+  MonsterStatBlock,
+  NpcResource,
+  StatBlockEntry,
+} from '@/types/encounter';
 import type { EncounterRuleEnv } from '@/domain/encounter/env';
 
 export const OLD = '2026-01-01T00:00:00.000Z';
@@ -52,4 +60,82 @@ export function scriptedEnv(rolls: number[] = []) {
     },
   };
   return { env, calls };
+}
+
+export function makeAbility(
+  overrides: Partial<MonsterAbility> = {}
+): MonsterAbility {
+  return {
+    id: 'a1',
+    name: 'Smite',
+    description: '',
+    usageType: 'per-day',
+    maxUses: 2,
+    usedUses: 0,
+    ...overrides,
+  };
+}
+
+export function makeResource(
+  overrides: Partial<NpcResource> = {}
+): NpcResource {
+  return {
+    id: 'r1',
+    name: 'Wild Shape',
+    icon: 'paw-print',
+    color: 'emerald',
+    displayStyle: 'pips',
+    maxUses: 4,
+    usesExpended: 0,
+    shortRestReset: 1,
+    ...overrides,
+  };
+}
+
+/** A stat block whose actions are the given entries. */
+export function makeStatBlock(
+  actions: StatBlockEntry[] = []
+): MonsterStatBlock {
+  return {
+    str: 10,
+    dex: 10,
+    con: 10,
+    int: 10,
+    wis: 10,
+    cha: 10,
+    saves: '',
+    skills: '',
+    speed: '30 ft.',
+    resistances: '',
+    immunities: '',
+    vulnerabilities: '',
+    conditionImmunities: [],
+    senses: '',
+    passivePerception: 10,
+    traits: [],
+    actions,
+    reactions: [],
+    bonusActions: [],
+    lairActions: [],
+    cr: '1',
+    type: 'Humanoid',
+    size: 'Medium',
+    languages: '',
+    alignment: '',
+    hpFormula: '',
+  };
+}
+
+export function makeNpc(overrides: Partial<CampaignNPC> = {}): CampaignNPC {
+  return {
+    id: 'npc1',
+    campaignCode: 'CAMP01',
+    name: 'Druid Elder',
+    armorClass: '13',
+    maxHp: 45,
+    speed: '30 ft.',
+    createdAt: OLD,
+    updatedAt: OLD,
+    ...overrides,
+  };
 }
