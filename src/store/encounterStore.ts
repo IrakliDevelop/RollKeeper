@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
 import {
-  Encounter,
   EncounterEntity,
   DEFAULT_COMBAT_CONFIG,
   MonsterStatBlock,
@@ -25,11 +24,7 @@ import {
 import { queueNpcLibrarySync } from '@/store/npcLibrarySyncQueue';
 import { getDeathSavesAfterDamage } from '@/utils/hpCalculations';
 import type { NpcResource } from '@/types/encounter';
-import {
-  generateId,
-  generateEncounterId,
-  rollD20,
-} from '@/store/encounter/ids';
+import { generateId, rollD20 } from '@/store/encounter/ids';
 import {
   updateEntityInEncounter,
   updateEncounterById,
@@ -47,6 +42,7 @@ import {
   migrateEncounterPersistedState,
   mergeEncounterPersistedState,
 } from '@/store/encounter/persistence';
+import { createEncountersSlice } from '@/store/encounter/slices/encounters';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -97,67 +93,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
       activeEncounterId: null,
       combatConfig: DEFAULT_COMBAT_CONFIG,
 
-      setCombatConfig: updates => {
-        set(state => ({
-          combatConfig: { ...state.combatConfig, ...updates },
-        }));
-      },
-
-      createEncounter: (name, campaignCode) => {
-        const id = generateEncounterId();
-        const encounter: Encounter = {
-          id,
-          name,
-          campaignCode,
-          entities: [],
-          currentTurn: 0,
-          round: 0,
-          isActive: false,
-          sortOrder: 'initiative',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        set(state => ({
-          encounters: [...state.encounters, encounter],
-          activeEncounterId: id,
-        }));
-        return id;
-      },
-
-      deleteEncounter: id => {
-        set(state => {
-          const encounter = state.encounters.find(e => e.id === id);
-          return {
-            encounters: state.encounters.filter(e => e.id !== id),
-            encounterTombstones: encounter
-              ? {
-                  ...state.encounterTombstones,
-                  [id]: {
-                    id,
-                    deletedAt: new Date().toISOString(),
-                    beforeImage: structuredClone(encounter),
-                  },
-                }
-              : state.encounterTombstones,
-            activeEncounterId:
-              state.activeEncounterId === id ? null : state.activeEncounterId,
-          };
-        });
-      },
-
-      updateEncounter: (id, updates) => {
-        set(state => ({
-          encounters: updateEncounterById(state.encounters, id, enc => ({
-            ...enc,
-            ...updates,
-            updatedAt: new Date().toISOString(),
-          })),
-        }));
-      },
-
-      getEncounter: id => {
-        return get().encounters.find(e => e.id === id);
-      },
+      ...createEncountersSlice(set, get),
 
       // Entity management
 
