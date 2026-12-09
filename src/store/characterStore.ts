@@ -5,7 +5,7 @@ import {
   capAppliedTransferIds,
   createPerCharacterStorage,
 } from '@/lib/characterCanonicalStorage';
-import { CharacterState, ToolProficiency, Language } from '@/types/character';
+import { CharacterState } from '@/types/character';
 import {
   DEFAULT_CHARACTER_STATE,
   STORAGE_KEY,
@@ -64,6 +64,7 @@ import { createCampaignSlice } from '@/store/character/slices/campaign';
 import { createRestSlice } from '@/store/character/slices/rest';
 import { createBuffsSlice } from '@/store/character/slices/buffs';
 import { createDefensesSlice } from '@/store/character/slices/defenses';
+import { createProficienciesSlice } from '@/store/character/slices/proficiencies';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -696,82 +697,8 @@ export const useCharacterStore = create<CharacterStore>()(
         // Extended feature management actions
         ...createExtendedFeaturesSlice(set, get, mutate),
 
-        // Language management
-        addLanguage: (
-          language: Omit<Language, 'id' | 'createdAt' | 'updatedAt'>
-        ) => {
-          mutate(character => {
-            const newLanguage: Language = {
-              ...language,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            return {
-              ...character,
-              languages: [...(character.languages || []), newLanguage],
-            };
-          });
-        },
-
-        deleteLanguage: (id: string) => {
-          mutate(character => ({
-            ...character,
-            languages: (character.languages || []).filter(
-              lang => lang.id !== id
-            ),
-          }));
-        },
-
-        // Tool proficiency management
-        addToolProficiency: (
-          tool: Omit<ToolProficiency, 'id' | 'createdAt' | 'updatedAt'>
-        ) => {
-          mutate(character => {
-            const newTool: ToolProficiency = {
-              ...tool,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            return {
-              ...character,
-              toolProficiencies: [
-                ...(character.toolProficiencies || []),
-                newTool,
-              ],
-            };
-          });
-        },
-
-        updateToolProficiency: (
-          id: string,
-          updates: Partial<ToolProficiency>
-        ) => {
-          mutate(character => ({
-            ...character,
-            toolProficiencies: (character.toolProficiencies || []).map(tool =>
-              tool.id === id
-                ? {
-                    ...tool,
-                    ...updates,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : tool
-            ),
-          }));
-        },
-
-        deleteToolProficiency: (id: string) => {
-          mutate(character => ({
-            ...character,
-            toolProficiencies: (character.toolProficiencies || []).filter(
-              tool => tool.id !== id
-            ),
-          }));
-        },
+        // Language and tool proficiency management
+        ...createProficienciesSlice(set, get, mutate),
 
         // Damage immunities, damage resistances, condition immunities and senses
         ...createDefensesSlice(set, get, mutate),
