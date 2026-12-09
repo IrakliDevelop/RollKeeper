@@ -1664,9 +1664,6 @@
     }
   },
   "src/store/encounterStore.ts": {
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
