@@ -62,7 +62,7 @@ import {
   characterIntentBus,
   onPromotedToLeader,
 } from '@/store/character/singleWriter';
-import type { CharacterStore } from '@/store/character/types';
+import type { CharacterSlice, CharacterStore } from '@/store/character/types';
 
 export type { CharacterStore };
 
@@ -106,6 +106,135 @@ function withIntentForwarding(
   };
 }
 
+// Load and import actions. They stay in this file, with the intent ledger
+// actions below, because they need the canonical-persistence, external-apply
+// and watermark helpers that slices do not import.
+const createLoadActions: CharacterSlice<
+  'loadCharacterState' | 'loadCharacter' | 'importCharacter'
+> = set => ({
+  loadCharacterState: characterState => {
+    const migratedCharacter = migrateCharacterData(characterState);
+    armCanonicalPersistence(migratedCharacter.id);
+    const multiclassCharacter = migrateToMulticlass(migratedCharacter);
+
+    // Spell slots and pact magic are derived from class + level, but they are
+    // only computed on class/level changes. Recalculate them on load so that
+    // freshly-created casters (and any characters saved before this ran) get
+    // correct slots without having to toggle their level. Only recalculate
+    // for actual spellcasters: for non-casters the calculation yields empty
+    // slots / undefined pact magic, which would clobber slots that were set
+    // explicitly and stored on the character (e.g. a cross-tab spell-slot
+    // spend being adopted through this same load path).
+    let recalculatedSpellSlots = multiclassCharacter.spellSlots;
+    let recalculatedPactMagic = multiclassCharacter.pactMagic;
+
+    if (hasSpellcasting(multiclassCharacter)) {
+      recalculatedSpellSlots = updateSpellSlotsPreservingUsed(
+        calculateCharacterSpellSlots(multiclassCharacter),
+        multiclassCharacter.spellSlots
+      );
+
+      recalculatedPactMagic = calculateCharacterPactMagic(multiclassCharacter);
+      if (multiclassCharacter.pactMagic && recalculatedPactMagic) {
+        recalculatedPactMagic.slots.used = Math.min(
+          multiclassCharacter.pactMagic.slots.used,
+          recalculatedPactMagic.slots.max
+        );
+      }
+    }
+
+    withExternalApply(() =>
+      set({
+        character: {
+          ...multiclassCharacter,
+          spellSlots: recalculatedSpellSlots,
+          pactMagic: recalculatedPactMagic,
+        },
+        hasUnsavedChanges: false,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+      })
+    );
+  },
+
+  loadCharacter: character => {
+    armCanonicalPersistence(character.id);
+    withExternalApply(() =>
+      set({
+        character,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+        hasUnsavedChanges: false,
+      })
+    );
+  },
+
+  importCharacter: exportData => {
+    try {
+      // Basic validation
+      if (!exportData.character || typeof exportData.character !== 'object') {
+        throw new Error('Invalid character data');
+      }
+
+      // Version compatibility check (for future use)
+      if (exportData.version && exportData.version !== APP_VERSION) {
+        console.warn(
+          `Version mismatch: expected ${APP_VERSION}, got ${exportData.version}`
+        );
+      }
+
+      armCanonicalPersistence(exportData.character.id);
+      set({
+        character: exportData.character,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+        hasUnsavedChanges: false,
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Failed to import character:', error);
+      set({ saveStatus: 'error' });
+      return false;
+    }
+  },
+});
+
+const createIntentLedgerActions: CharacterSlice<
+  'noteIntentApplied' | 'recordAppliedTransfer' | 'clearAppliedTransfer'
+> = set => ({
+  noteIntentApplied: (tabId, seq) =>
+    set(state => ({
+      intentWatermarks: advanceWatermark(state.intentWatermarks, {
+        tabId,
+        seq,
+      }),
+    })),
+
+  recordAppliedTransfer: transferId =>
+    set(state =>
+      state.appliedTransferIds.includes(transferId)
+        ? {}
+        : {
+            appliedTransferIds: capAppliedTransferIds([
+              ...state.appliedTransferIds,
+              transferId,
+            ]),
+          }
+    ),
+
+  clearAppliedTransfer: transferId =>
+    set(state =>
+      state.appliedTransferIds.includes(transferId)
+        ? {
+            appliedTransferIds: state.appliedTransferIds.filter(
+              id => id !== transferId
+            ),
+          }
+        : {}
+    ),
+});
+
 export const useCharacterStore = create<CharacterStore>()(
   persist(
     withIntentForwarding(
@@ -127,52 +256,6 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Character update actions
         ...createAbilitiesSlice(set, get, mutate),
-
-        loadCharacterState: characterState => {
-          const migratedCharacter = migrateCharacterData(characterState);
-          armCanonicalPersistence(migratedCharacter.id);
-          const multiclassCharacter = migrateToMulticlass(migratedCharacter);
-
-          // Spell slots and pact magic are derived from class + level, but they are
-          // only computed on class/level changes. Recalculate them on load so that
-          // freshly-created casters (and any characters saved before this ran) get
-          // correct slots without having to toggle their level. Only recalculate
-          // for actual spellcasters: for non-casters the calculation yields empty
-          // slots / undefined pact magic, which would clobber slots that were set
-          // explicitly and stored on the character (e.g. a cross-tab spell-slot
-          // spend being adopted through this same load path).
-          let recalculatedSpellSlots = multiclassCharacter.spellSlots;
-          let recalculatedPactMagic = multiclassCharacter.pactMagic;
-
-          if (hasSpellcasting(multiclassCharacter)) {
-            recalculatedSpellSlots = updateSpellSlotsPreservingUsed(
-              calculateCharacterSpellSlots(multiclassCharacter),
-              multiclassCharacter.spellSlots
-            );
-
-            recalculatedPactMagic =
-              calculateCharacterPactMagic(multiclassCharacter);
-            if (multiclassCharacter.pactMagic && recalculatedPactMagic) {
-              recalculatedPactMagic.slots.used = Math.min(
-                multiclassCharacter.pactMagic.slots.used,
-                recalculatedPactMagic.slots.max
-              );
-            }
-          }
-
-          withExternalApply(() =>
-            set({
-              character: {
-                ...multiclassCharacter,
-                spellSlots: recalculatedSpellSlots,
-                pactMagic: recalculatedPactMagic,
-              },
-              hasUnsavedChanges: false,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-            })
-          );
-        },
 
         // Heroic inspiration management
         ...createInspirationSlice(set, get, mutate),
@@ -246,82 +329,8 @@ export const useCharacterStore = create<CharacterStore>()(
 
         // Persistence actions
         ...createPersistenceSlice(set, get, mutate),
-
-        loadCharacter: character => {
-          armCanonicalPersistence(character.id);
-          withExternalApply(() =>
-            set({
-              character,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-              hasUnsavedChanges: false,
-            })
-          );
-        },
-
-        importCharacter: exportData => {
-          try {
-            // Basic validation
-            if (
-              !exportData.character ||
-              typeof exportData.character !== 'object'
-            ) {
-              throw new Error('Invalid character data');
-            }
-
-            // Version compatibility check (for future use)
-            if (exportData.version && exportData.version !== APP_VERSION) {
-              console.warn(
-                `Version mismatch: expected ${APP_VERSION}, got ${exportData.version}`
-              );
-            }
-
-            armCanonicalPersistence(exportData.character.id);
-            set({
-              character: exportData.character,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-              hasUnsavedChanges: false,
-            });
-
-            return true;
-          } catch (error) {
-            console.error('Failed to import character:', error);
-            set({ saveStatus: 'error' });
-            return false;
-          }
-        },
-
-        noteIntentApplied: (tabId, seq) =>
-          set(state => ({
-            intentWatermarks: advanceWatermark(state.intentWatermarks, {
-              tabId,
-              seq,
-            }),
-          })),
-
-        recordAppliedTransfer: transferId =>
-          set(state =>
-            state.appliedTransferIds.includes(transferId)
-              ? {}
-              : {
-                  appliedTransferIds: capAppliedTransferIds([
-                    ...state.appliedTransferIds,
-                    transferId,
-                  ]),
-                }
-          ),
-
-        clearAppliedTransfer: transferId =>
-          set(state =>
-            state.appliedTransferIds.includes(transferId)
-              ? {
-                  appliedTransferIds: state.appliedTransferIds.filter(
-                    id => id !== transferId
-                  ),
-                }
-              : {}
-          ),
+        ...createLoadActions(set, get, mutate),
+        ...createIntentLedgerActions(set, get, mutate),
       }))
     ),
     {
