@@ -45,6 +45,10 @@ import type {
 export type { EncounterDeletionTombstone };
 export { migrateEncounterPersistedState, mergeEncounterPersistedState };
 
+// queueLibraryWriteBack and the two actions that call it (updateEntity,
+// setEntityHp) stay in this file: the write-back reads and writes the store
+// itself through useEncounterStore, and slices do not import this module.
+
 // Queue the (debounced) library write-back for a combatant edit. When it
 // runs — with the first `before` and latest `after` of a typing burst — it
 // writes the diff and, if the stat block changed, re-reconciles the entity's
@@ -90,7 +94,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
       ...createEncountersSlice(set, get),
 
       // Entity management
-
       ...createEntityManagementSlice(set, get),
 
       updateEntity: (encounterId, entityId, updates) => {
@@ -136,15 +139,12 @@ export const useEncounterStore = create<EncounterStoreState>()(
       },
 
       // Combat flow
-
       ...createCombatFlowSlice(set, get),
 
       // Initiative
-
       ...createInitiativeSlice(set, get),
 
       // HP management
-
       ...createHitPointsSlice(set, get),
 
       setEntityHp: (encounterId, entityId, current, max) => {
@@ -171,29 +171,23 @@ export const useEncounterStore = create<EncounterStoreState>()(
       },
 
       // Conditions
-
       ...createConditionsSlice(set, get),
 
       // Abilities/Charges
-
       ...createAbilityUsesSlice(set, get),
 
       ...createResourcesSlice(set, get),
 
       // Concentration
-
       ...createConcentrationSlice(set, get),
 
       // Lair actions
-
       ...createLairActionsSlice(set, get),
 
       // Long rest
-
       ...createRestSlice(set, get),
 
       // Queries
-
       ...createQueriesSlice(set, get),
     }),
     {
