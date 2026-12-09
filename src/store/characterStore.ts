@@ -66,6 +66,7 @@ import { createDefensesSlice } from '@/store/character/slices/defenses';
 import { createProficienciesSlice } from '@/store/character/slices/proficiencies';
 import { createClassResourcesSlice } from '@/store/character/slices/classResources';
 import { createInspirationSlice } from '@/store/character/slices/inspiration';
+import { createCombatStatsSlice } from '@/store/character/slices/combatStats';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -302,45 +303,6 @@ export const useCharacterStore = create<CharacterStore>()(
           }));
         },
 
-        updateInitiative: (value, isOverride) => {
-          mutate(character => ({
-            ...character,
-            initiative: {
-              value,
-              isOverridden: isOverride,
-            },
-          }));
-        },
-
-        resetInitiativeToDefault: () => {
-          mutate(character => ({
-            ...character,
-            initiative: {
-              value: calculateModifier(character.abilities.dexterity),
-              isOverridden: false,
-            },
-          }));
-        },
-
-        // Reaction management actions
-        toggleReaction: () => {
-          mutate(character => ({
-            ...character,
-            reaction: {
-              hasUsedReaction: !character.reaction.hasUsedReaction,
-            },
-          }));
-        },
-
-        resetReaction: () => {
-          mutate(character => ({
-            ...character,
-            reaction: {
-              hasUsedReaction: false,
-            },
-          }));
-        },
-
         // Class Features actions
         toggleJackOfAllTrades: () => {
           mutate(character => ({
@@ -355,39 +317,8 @@ export const useCharacterStore = create<CharacterStore>()(
         // Generic class resource management
         ...createClassResourcesSlice(set, get, mutate),
 
-        // Armor Class management
-        updateTempArmorClass: tempAC => {
-          mutate(character => ({
-            ...character,
-            tempArmorClass: tempAC,
-          }));
-        },
-
-        toggleShield: () => {
-          mutate(character => ({
-            ...character,
-            isWearingShield: !character.isWearingShield,
-          }));
-        },
-
-        setShieldEquipped: equipped =>
-          mutate(character => {
-            if (character.isWearingShield === equipped) return character;
-            return { ...character, isWearingShield: equipped };
-          }),
-
-        setTempACActive: active =>
-          mutate(character => {
-            if (character.isTempACActive === active) return character;
-            return { ...character, isTempACActive: active };
-          }),
-
-        updateShieldBonus: bonus => {
-          mutate(character => ({
-            ...character,
-            shieldBonus: bonus,
-          }));
-        },
+        // Initiative, reaction and Armor Class management
+        ...createCombatStatsSlice(set, get, mutate),
 
         // HP management actions
         applyDamageToCharacter: damage => {
