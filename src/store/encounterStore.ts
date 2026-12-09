@@ -43,6 +43,7 @@ import {
   mergeEncounterPersistedState,
 } from '@/store/encounter/persistence';
 import { createEncountersSlice } from '@/store/encounter/slices/encounters';
+import { createEntityManagementSlice } from '@/store/encounter/slices/entityManagement';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -97,36 +98,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
 
       // Entity management
 
-      addEntity: (encounterId, entityData) => {
-        const entityId = generateId();
-        const entity: EncounterEntity = { ...entityData, id: entityId };
-        set(state => ({
-          encounters: updateEncounterById(
-            state.encounters,
-            encounterId,
-            enc => ({
-              ...enc,
-              entities: [...enc.entities, entity],
-              updatedAt: new Date().toISOString(),
-            })
-          ),
-        }));
-        return entityId;
-      },
-
-      removeEntity: (encounterId, entityId) => {
-        set(state => ({
-          encounters: updateEncounterById(
-            state.encounters,
-            encounterId,
-            enc => ({
-              ...enc,
-              entities: enc.entities.filter(e => e.id !== entityId),
-              updatedAt: new Date().toISOString(),
-            })
-          ),
-        }));
-      },
+      ...createEntityManagementSlice(set, get),
 
       updateEntity: (encounterId, entityId, updates) => {
         const before = get()
