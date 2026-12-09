@@ -1630,6 +1630,11 @@
       "count": 1
     }
   },
+  "src/store/character/actionTypes/classes.ts": {
+    "max-params": {
+      "count": 3
+    }
+  },
   "src/store/character/migrate.ts": {
     "complexity": {
       "count": 1
@@ -1651,11 +1656,6 @@
   "src/store/character/slices/multiclass.ts": {
     "max-params": {
       "count": 1
-    }
-  },
-  "src/store/character/types.ts": {
-    "max-params": {
-      "count": 3
     }
   },
   "src/store/combatLogStore.ts": {
