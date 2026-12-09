@@ -1658,14 +1658,8 @@
       "count": 1
     }
   },
-  "src/store/encounterStore.ts": {
+  "src/store/encounter/slices/abilityUses.ts": {
     "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
