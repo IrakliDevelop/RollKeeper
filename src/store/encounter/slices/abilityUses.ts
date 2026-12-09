@@ -1,131 +1,76 @@
-// Spending and restoring ability uses and inventory charges, routed
-// through the linked NPC when the ability comes from it.
+// Spending and restoring ability uses and inventory charges. The rules live
+// in @/domain/encounter/abilities; the linked-NPC calls stay here because
+// the NPC store is the authority for 'npc'-sourced abilities.
 import { useNPCStore } from '@/store/npcStore';
-import { isValidResourceAmount } from '@/utils/npcResources';
 import {
-  findEntryById,
-  getEntryAbilityConfig,
-} from '@/utils/statBlockAbilities';
+  applyAbilityUse,
+  dropAbility,
+  inventoryEntryCost,
+  mirrorNpcAbilityRestore,
+  mirrorNpcAbilityUse,
+  mirrorNpcInventory,
+  planAbilityUse,
+  restoreAbilityUse,
+  spendInventoryCost,
+  stackForCost,
+  trackableNpcEntry,
+} from '@/domain/encounter/abilities';
 import { updateEntityInEncounter } from '@/store/encounter/entities';
 import { resolveLinkedNpc } from '@/store/encounter/npcLink';
+import type { EncounterEntity } from '@/types/encounter';
 import type { EncounterSlice } from '@/store/encounter/types';
 
-const createUseAbilityAction: EncounterSlice<'useAbility'> = (set, get) => ({
-  useAbility: (encounterId, entityId, abilityId) => {
-    const enc = get().encounters.find(e => e.id === encounterId);
-    const entity = enc?.entities.find(e => e.id === entityId);
-    const target = entity?.abilities?.find(a => a.id === abilityId);
-    if (!entity || !target) return;
+type Updater = (entity: EncounterEntity) => EncounterEntity;
 
-    // Routing by provenance: only 'npc'-sourced abilities take the
-    // authoritative path; 'entity'-sourced (combat-added, monsters,
-    // legacy without source) always mutate entity-locally.
-    const linked = target.source === 'npc' ? resolveLinkedNpc(entity) : null;
-    if (linked?.npc) {
-      const npc = linked.npc;
-      const npcEntry = findEntryById(npc.monsterStatBlock, abilityId);
-      if (!npcEntry || !getEntryAbilityConfig(npcEntry)) {
-        // Deletion is authoritative: drop the ability from the entity.
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              abilities: e.abilities?.filter(a => a.id !== abilityId),
-            })
-          ),
-        }));
-        return;
-      }
-      // Single atomic mutation (ability + optional resource cost) in npcStore.
-      useNPCStore.getState().useNpcAbility(npc.campaignCode, npc.id, abilityId);
-      // Success or rejection: resync counter (and resource snapshot) from the NPC.
-      const fresh = useNPCStore.getState().getNPC(npc.campaignCode, npc.id);
-      const freshUsed = fresh?.abilityUsage?.[abilityId] ?? 0;
-      const freshResources = fresh?.resources;
-      const freshInventory = fresh?.inventory;
-      set(state => ({
-        encounters: updateEntityInEncounter(
-          state.encounters,
-          encounterId,
-          entityId,
-          e => ({
-            ...e,
-            abilities: e.abilities?.map(a =>
-              a.id === abilityId ? { ...a, usedUses: freshUsed } : a
-            ),
-            ...(npcEntry.resourceCost && freshResources && e.resources
-              ? {
-                  resources: e.resources.map(r => {
-                    const nr = freshResources.find(n => n.id === r.id);
-                    return nr ? { ...r, usesExpended: nr.usesExpended } : r;
-                  }),
-                }
-              : {}),
-            ...(npcEntry.inventoryCost && freshInventory
-              ? { inventory: freshInventory.map(item => ({ ...item })) }
-              : {}),
-          })
-        ),
-      }));
-      return;
-    }
-
-    // Entity-local path (entity-sourced ability, unlinked entity, or NPC
-    // deleted). Combined cost stays atomic against the entity's own
-    // resource snapshot; malformed amounts are atomic rejections.
-    const max = target.maxUses ?? Infinity;
-    if (target.usedUses >= max) return;
-    const entry = findEntryById(entity.monsterStatBlock, abilityId);
-    const cost = entry?.resourceCost;
-    let nextResources = entity.resources;
-    if (cost) {
-      if (!isValidResourceAmount(cost.amount)) return; // atomic rejection
-      const resource = entity.resources?.find(r => r.id === cost.resourceId);
-      if (!resource) return;
-      if (resource.maxUses - resource.usesExpended < cost.amount) return;
-      nextResources = entity.resources!.map(r =>
-        r.id === cost.resourceId
-          ? { ...r, usesExpended: r.usesExpended + cost.amount }
-          : r
-      );
-    }
-    const inventoryCost = entry?.inventoryCost;
-    let nextInventory = entity.inventory;
-    if (inventoryCost) {
-      if (!isValidResourceAmount(inventoryCost.quantity)) return;
-      const item = entity.inventory?.find(
-        candidate => candidate.id === inventoryCost.inventoryItemId
-      );
-      if (!item || item.quantity < inventoryCost.quantity) return;
-      nextInventory = entity.inventory!.map(candidate =>
-        candidate.id === inventoryCost.inventoryItemId
-          ? {
-              ...candidate,
-              quantity: candidate.quantity - inventoryCost.quantity,
-            }
-          : candidate
-      );
-    }
+const createUseAbilityAction: EncounterSlice<'useAbility'> = (set, get) => {
+  const update = (encounterId: string, entityId: string, fn: Updater) =>
     set(state => ({
       encounters: updateEntityInEncounter(
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          abilities: e.abilities?.map(a =>
-            a.id === abilityId ? { ...a, usedUses: a.usedUses + 1 } : a
-          ),
-          resources: nextResources,
-          inventory: nextInventory,
-        })
+        fn
       ),
     }));
-  },
-});
+
+  return {
+    useAbility: (encounterId, entityId, abilityId) => {
+      const enc = get().encounters.find(e => e.id === encounterId);
+      const entity = enc?.entities.find(e => e.id === entityId);
+      const target = entity?.abilities?.find(a => a.id === abilityId);
+      if (!entity || !target) return;
+
+      // Routing by provenance: only 'npc'-sourced abilities take the
+      // authoritative path; 'entity'-sourced (combat-added, monsters,
+      // legacy without source) always mutate entity-locally.
+      const linked = target.source === 'npc' ? resolveLinkedNpc(entity) : null;
+      if (linked?.npc) {
+        const npc = linked.npc;
+        const npcEntry = trackableNpcEntry(npc, abilityId);
+        if (!npcEntry) {
+          update(encounterId, entityId, e => dropAbility(e, abilityId));
+          return;
+        }
+        // Single atomic mutation (ability + optional resource cost) in npcStore.
+        useNPCStore
+          .getState()
+          .useNpcAbility(npc.campaignCode, npc.id, abilityId);
+        // Success or rejection: resync counter (and resource snapshot) from the NPC.
+        const fresh = useNPCStore.getState().getNPC(npc.campaignCode, npc.id);
+        update(encounterId, entityId, e =>
+          mirrorNpcAbilityUse(e, abilityId, npcEntry, fresh)
+        );
+        return;
+      }
+
+      // Entity-local path (entity-sourced ability, unlinked entity, or NPC
+      // deleted).
+      const plan = planAbilityUse(entity, abilityId);
+      if (!plan) return;
+      update(encounterId, entityId, e => applyAbilityUse(e, abilityId, plan));
+    },
+  };
+};
 
 const createUseInventoryEntryAction: EncounterSlice<'useInventoryEntry'> = (
   set,
@@ -135,9 +80,8 @@ const createUseInventoryEntryAction: EncounterSlice<'useInventoryEntry'> = (
     const encounter = get().encounters.find(e => e.id === encounterId);
     const entity = encounter?.entities.find(e => e.id === entityId);
     if (!entity) return false;
-    const entry = findEntryById(entity.monsterStatBlock, entryId);
-    const cost = entry?.inventoryCost;
-    if (!entry || !cost || !isValidResourceAmount(cost.quantity)) return false;
+    const cost = inventoryEntryCost(entity, entryId);
+    if (!cost) return false;
 
     const linked = resolveLinkedNpc(entity);
     if (linked?.npc) {
@@ -153,35 +97,19 @@ const createUseInventoryEntryAction: EncounterSlice<'useInventoryEntry'> = (
           state.encounters,
           encounterId,
           entityId,
-          current => ({
-            ...current,
-            inventory: fresh?.inventory?.map(item => ({ ...item })),
-          })
+          current => mirrorNpcInventory(current, fresh)
         ),
       }));
       return true;
     }
 
-    const item = entity.inventory?.find(
-      candidate => candidate.id === cost.inventoryItemId
-    );
-    if (!item || item.quantity < cost.quantity) return false;
+    if (!stackForCost(entity, cost)) return false;
     set(state => ({
       encounters: updateEntityInEncounter(
         state.encounters,
         encounterId,
         entityId,
-        current => ({
-          ...current,
-          inventory: current.inventory?.map(candidate =>
-            candidate.id === cost.inventoryItemId
-              ? {
-                  ...candidate,
-                  quantity: candidate.quantity - cost.quantity,
-                }
-              : candidate
-          ),
-        })
+        current => spendInventoryCost(current, cost)
       ),
     }));
     return true;
@@ -199,60 +127,26 @@ const createRestoreAbilityAction: EncounterSlice<'restoreAbility'> = (
     if (!entity || !target) return;
 
     const linked = target.source === 'npc' ? resolveLinkedNpc(entity) : null;
-    if (linked?.npc) {
-      const npc = linked.npc;
-      const npcEntry = findEntryById(npc.monsterStatBlock, abilityId);
-      if (!npcEntry || !getEntryAbilityConfig(npcEntry)) {
+    const npc = linked?.npc;
+    let updater: Updater = e => restoreAbilityUse(e, abilityId);
+    if (npc) {
+      if (!trackableNpcEntry(npc, abilityId)) {
         // Deletion is authoritative: drop the ability from the entity.
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              abilities: e.abilities?.filter(a => a.id !== abilityId),
-            })
-          ),
-        }));
-        return;
+        updater = e => dropAbility(e, abilityId);
+      } else {
+        useNPCStore
+          .getState()
+          .restoreNpcAbility(npc.campaignCode, npc.id, abilityId);
+        const fresh = useNPCStore.getState().getNPC(npc.campaignCode, npc.id);
+        updater = e => mirrorNpcAbilityRestore(e, abilityId, fresh);
       }
-      useNPCStore
-        .getState()
-        .restoreNpcAbility(npc.campaignCode, npc.id, abilityId);
-      const freshUsed =
-        useNPCStore.getState().getNPC(npc.campaignCode, npc.id)?.abilityUsage?.[
-          abilityId
-        ] ?? 0;
-      set(state => ({
-        encounters: updateEntityInEncounter(
-          state.encounters,
-          encounterId,
-          entityId,
-          e => ({
-            ...e,
-            abilities: e.abilities?.map(a =>
-              a.id === abilityId ? { ...a, usedUses: freshUsed } : a
-            ),
-          })
-        ),
-      }));
-      return;
     }
-
     set(state => ({
       encounters: updateEntityInEncounter(
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          abilities: e.abilities?.map(a =>
-            a.id === abilityId
-              ? { ...a, usedUses: Math.max(0, a.usedUses - 1) }
-              : a
-          ),
-        })
+        updater
       ),
     }));
   },
