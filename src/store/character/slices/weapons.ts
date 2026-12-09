@@ -1,9 +1,17 @@
 // Weapon actions of the character store.
 import type { Weapon } from '@/types/character';
-import { calculateWeaponChargeMax } from '@/utils/calculations';
 import { generateId } from '@/store/character/migrate';
 import { reorderEquipmentById } from '@/store/character/equipment';
+import { ruleEnv } from '@/store/character/ruleEnv';
 import type { CharacterSlice } from '@/store/character/types';
+import {
+  expendWeaponCharge,
+  expendWeaponChargePoolAbility,
+  restoreWeaponCharge,
+  restoreWeaponChargePool,
+  setWeaponChargePoolUsed,
+  setWeaponChargeUsed,
+} from '@/domain/character/weaponCharges';
 
 const createWeaponListSlice: CharacterSlice<
   | 'addWeapon'
@@ -86,103 +94,25 @@ const createWeaponChargesSlice: CharacterSlice<
   'expendWeaponCharge' | 'restoreWeaponCharge' | 'setWeaponChargeUsed'
 > = (set, get, mutate) => ({
   expendWeaponCharge: (weaponId, chargeId) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.charges) return weapon;
-
-        const updatedCharges = weapon.charges.map(charge => {
-          if (charge.id !== chargeId) return charge;
-
-          const maxCharges = calculateWeaponChargeMax(charge, character.level);
-          const currentUsed = charge.usedCharges || 0;
-
-          // Don't exceed max charges
-          if (currentUsed >= maxCharges) return charge;
-
-          return {
-            ...charge,
-            usedCharges: currentUsed + 1,
-          };
-        });
-
-        return {
-          ...weapon,
-          charges: updatedCharges,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        weapons: updatedWeapons,
-      };
-    });
+    mutate(character =>
+      expendWeaponCharge(character, { weaponId, chargeId }, ruleEnv())
+    );
   },
 
   restoreWeaponCharge: (weaponId, chargeId) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.charges) return weapon;
-
-        const updatedCharges = weapon.charges.map(charge => {
-          if (charge.id !== chargeId) return charge;
-
-          const currentUsed = charge.usedCharges || 0;
-
-          // Don't go below 0
-          if (currentUsed <= 0) return charge;
-
-          return {
-            ...charge,
-            usedCharges: currentUsed - 1,
-          };
-        });
-
-        return {
-          ...weapon,
-          charges: updatedCharges,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        weapons: updatedWeapons,
-      };
-    });
+    mutate(character =>
+      restoreWeaponCharge(character, { weaponId, chargeId }, ruleEnv())
+    );
   },
 
   setWeaponChargeUsed: (weaponId, chargeId, usedCount) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.charges) return weapon;
-
-        const updatedCharges = weapon.charges.map(charge => {
-          if (charge.id !== chargeId) return charge;
-
-          const maxCharges = calculateWeaponChargeMax(charge, character.level);
-
-          // Clamp between 0 and max
-          const clampedUsed = Math.max(0, Math.min(usedCount, maxCharges));
-
-          return {
-            ...charge,
-            usedCharges: clampedUsed,
-          };
-        });
-
-        return {
-          ...weapon,
-          charges: updatedCharges,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        weapons: updatedWeapons,
-      };
-    });
+    mutate(character =>
+      setWeaponChargeUsed(
+        character,
+        { weaponId, chargeId, usedCount },
+        ruleEnv()
+      )
+    );
   },
 });
 
@@ -192,75 +122,25 @@ const createWeaponChargePoolSlice: CharacterSlice<
   | 'setWeaponChargePoolUsed'
 > = (set, get, mutate) => ({
   expendWeaponChargePoolAbility: (weaponId, abilityId) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
-
-        const ability = weapon.chargePool.abilities.find(
-          a => a.id === abilityId
-        );
-        if (!ability) return weapon;
-
-        const newUsed = weapon.chargePool.usedCharges + ability.cost;
-        if (newUsed > weapon.chargePool.maxCharges) return weapon;
-
-        return {
-          ...weapon,
-          chargePool: {
-            ...weapon.chargePool,
-            usedCharges: newUsed,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return { ...character, weapons: updatedWeapons };
-    });
+    mutate(character =>
+      expendWeaponChargePoolAbility(
+        character,
+        { weaponId, abilityId },
+        ruleEnv()
+      )
+    );
   },
 
   restoreWeaponChargePool: (weaponId, amount) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
-
-        const newUsed = Math.max(0, weapon.chargePool.usedCharges - amount);
-
-        return {
-          ...weapon,
-          chargePool: {
-            ...weapon.chargePool,
-            usedCharges: newUsed,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return { ...character, weapons: updatedWeapons };
-    });
+    mutate(character =>
+      restoreWeaponChargePool(character, { weaponId, amount }, ruleEnv())
+    );
   },
 
   setWeaponChargePoolUsed: (weaponId, usedCount) => {
-    mutate(character => {
-      const updatedWeapons = character.weapons.map(weapon => {
-        if (weapon.id !== weaponId || !weapon.chargePool) return weapon;
-
-        const clamped = Math.max(
-          0,
-          Math.min(usedCount, weapon.chargePool.maxCharges)
-        );
-
-        return {
-          ...weapon,
-          chargePool: {
-            ...weapon.chargePool,
-            usedCharges: clamped,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return { ...character, weapons: updatedWeapons };
-    });
+    mutate(character =>
+      setWeaponChargePoolUsed(character, { weaponId, usedCount }, ruleEnv())
+    );
   },
 });
 
