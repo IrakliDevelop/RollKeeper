@@ -1,9 +1,42 @@
-// Class resources (NPC-authoritative when linked) and legendary actions.
+// Class resources (NPC-authoritative when linked) and legendary actions. The
+// rules live in @/domain/encounter/resources; the linked-NPC write stays
+// here because the NPC store is the authority for resources.
 import { useNPCStore } from '@/store/npcStore';
+import {
+  dropResource,
+  lacksResourceUses,
+  mirrorNpcResource,
+  resetLegendaryActions,
+  restoreEntityResource,
+  restoreToNpcResource,
+  spendEntityResource,
+  spendFromNpcResource,
+  spendLegendaryAction,
+  withResourceExpended,
+} from '@/domain/encounter/resources';
 import { isValidResourceAmount } from '@/utils/npcResources';
 import { updateEntityInEncounter } from '@/store/encounter/entities';
 import { resolveLinkedNpc } from '@/store/encounter/npcLink';
+import type { EncounterEntity } from '@/types/encounter';
 import type { EncounterSlice } from '@/store/encounter/types';
+
+type StoreSet = Parameters<EncounterSlice<never>>[0];
+
+function updateEntity(
+  set: StoreSet,
+  encounterId: string,
+  entityId: string,
+  updater: (entity: EncounterEntity) => EncounterEntity
+) {
+  set(state => ({
+    encounters: updateEntityInEncounter(
+      state.encounters,
+      encounterId,
+      entityId,
+      updater
+    ),
+  }));
+}
 
 const createSpendResourceAction: EncounterSlice<'spendEntityResource'> = (
   set,
@@ -22,64 +55,33 @@ const createSpendResourceAction: EncounterSlice<'spendEntityResource'> = (
       const npcRes = npc.resources?.find(r => r.id === resourceId);
       if (!npcRes) {
         // Deletion is authoritative: drop from the acting entity snapshot.
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              resources: e.resources?.filter(r => r.id !== resourceId),
-            })
-          ),
-        }));
+        updateEntity(set, encounterId, entityId, e =>
+          dropResource(e, resourceId)
+        );
         return false;
       }
-      const ok = npcRes.maxUses - npcRes.usesExpended >= amount;
-      const newExpended = ok
-        ? npcRes.usesExpended + amount
-        : npcRes.usesExpended;
+      const { ok, usesExpended } = spendFromNpcResource(npcRes, amount);
       if (ok) {
         useNPCStore.getState().updateNPC(npc.campaignCode, npc.id, {
-          resources: npc.resources!.map(r =>
-            r.id === resourceId ? { ...r, usesExpended: newExpended } : r
+          resources: withResourceExpended(
+            npc.resources!,
+            resourceId,
+            usesExpended
           ),
         });
       }
       // Success or rejection: resync the acting entity snapshot from the NPC.
-      set(state => ({
-        encounters: updateEntityInEncounter(
-          state.encounters,
-          encounterId,
-          entityId,
-          e => ({
-            ...e,
-            resources: e.resources?.map(r =>
-              r.id === resourceId ? { ...npcRes, usesExpended: newExpended } : r
-            ),
-          })
-        ),
-      }));
+      updateEntity(set, encounterId, entityId, e =>
+        mirrorNpcResource(e, npcRes, usesExpended)
+      );
       return ok;
     }
 
     // Unlinked, or NPC deleted entirely: entity-only with the same atomic check.
-    if (snapshot.maxUses - snapshot.usesExpended < amount) return false; // no expenditure mutation
-    set(state => ({
-      encounters: updateEntityInEncounter(
-        state.encounters,
-        encounterId,
-        entityId,
-        e => ({
-          ...e,
-          resources: e.resources?.map(r =>
-            r.id === resourceId
-              ? { ...r, usesExpended: r.usesExpended + amount }
-              : r
-          ),
-        })
-      ),
-    }));
+    if (lacksResourceUses(snapshot, amount)) return false; // no expenditure mutation
+    updateEntity(set, encounterId, entityId, e =>
+      spendEntityResource(e, resourceId, amount)
+    );
     return true;
   },
 });
@@ -99,56 +101,28 @@ const createRestoreResourceAction: EncounterSlice<'restoreEntityResource'> = (
       const npc = linked.npc;
       const npcRes = npc.resources?.find(r => r.id === resourceId);
       if (!npcRes) {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              resources: e.resources?.filter(r => r.id !== resourceId),
-            })
-          ),
-        }));
+        updateEntity(set, encounterId, entityId, e =>
+          dropResource(e, resourceId)
+        );
         return;
       }
-      const newExpended = Math.max(0, npcRes.usesExpended - amount);
+      const usesExpended = restoreToNpcResource(npcRes, amount);
       useNPCStore.getState().updateNPC(npc.campaignCode, npc.id, {
-        resources: npc.resources!.map(r =>
-          r.id === resourceId ? { ...r, usesExpended: newExpended } : r
+        resources: withResourceExpended(
+          npc.resources!,
+          resourceId,
+          usesExpended
         ),
       });
-      set(state => ({
-        encounters: updateEntityInEncounter(
-          state.encounters,
-          encounterId,
-          entityId,
-          e => ({
-            ...e,
-            resources: e.resources?.map(r =>
-              r.id === resourceId ? { ...npcRes, usesExpended: newExpended } : r
-            ),
-          })
-        ),
-      }));
+      updateEntity(set, encounterId, entityId, e =>
+        mirrorNpcResource(e, npcRes, usesExpended)
+      );
       return;
     }
 
-    set(state => ({
-      encounters: updateEntityInEncounter(
-        state.encounters,
-        encounterId,
-        entityId,
-        e => ({
-          ...e,
-          resources: e.resources?.map(r =>
-            r.id === resourceId
-              ? { ...r, usesExpended: Math.max(0, r.usesExpended - amount) }
-              : r
-          ),
-        })
-      ),
-    }));
+    updateEntity(set, encounterId, entityId, e =>
+      restoreEntityResource(e, resourceId, amount)
+    );
   },
 });
 
@@ -156,45 +130,13 @@ const createLegendaryActions: EncounterSlice<
   'useLegendaryAction' | 'resetLegendaryActions'
 > = set => ({
   useLegendaryAction: (encounterId, entityId, actionId) => {
-    set(state => ({
-      encounters: updateEntityInEncounter(
-        state.encounters,
-        encounterId,
-        entityId,
-        e => {
-          if (!e.legendaryActions) return e;
-          const action = e.legendaryActions.actions.find(
-            a => a.id === actionId
-          );
-          if (!action) return e;
-          const newUsed = e.legendaryActions.usedActions + action.cost;
-          if (newUsed > e.legendaryActions.maxActions) return e;
-          return {
-            ...e,
-            legendaryActions: {
-              ...e.legendaryActions,
-              usedActions: newUsed,
-            },
-          };
-        }
-      ),
-    }));
+    updateEntity(set, encounterId, entityId, e =>
+      spendLegendaryAction(e, actionId)
+    );
   },
 
   resetLegendaryActions: (encounterId, entityId) => {
-    set(state => ({
-      encounters: updateEntityInEncounter(
-        state.encounters,
-        encounterId,
-        entityId,
-        e => ({
-          ...e,
-          legendaryActions: e.legendaryActions
-            ? { ...e.legendaryActions, usedActions: 0 }
-            : undefined,
-        })
-      ),
-    }));
+    updateEntity(set, encounterId, entityId, resetLegendaryActions);
   },
 });
 
