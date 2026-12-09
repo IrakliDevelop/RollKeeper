@@ -5,13 +5,7 @@ import {
   capAppliedTransferIds,
   createPerCharacterStorage,
 } from '@/lib/characterCanonicalStorage';
-import {
-  CharacterState,
-  SpellSlots,
-  ToolProficiency,
-  Language,
-  TemporaryBuff,
-} from '@/types/character';
+import { CharacterState } from '@/types/character';
 import {
   DEFAULT_CHARACTER_STATE,
   STORAGE_KEY,
@@ -22,21 +16,9 @@ import {
   calculateCharacterPactMagic,
   hasSpellcasting,
   updateSpellSlotsPreservingUsed,
-  calculateModifier,
 } from '@/utils/calculations';
 import { migrateToMulticlass } from '@/utils/multiclass';
-import {
-  getDeathSavesAfterDamage,
-  applyDamage,
-  applyHealing,
-  addTemporaryHP,
-  makeDeathSave,
-  resetDeathSaves,
-  calculateMaxHP,
-  getClassHitDie,
-} from '@/utils/hpCalculations';
 import { generateId, migrateCharacterData } from '@/store/character/migrate';
-import { getActiveClassResources } from '@/utils/classResources';
 import { withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
@@ -65,11 +47,22 @@ import { createExperienceSlice } from '@/store/character/slices/experience';
 import { createMulticlassSlice } from '@/store/character/slices/multiclass';
 import { createSpellSlotsSlice } from '@/store/character/slices/spellSlots';
 import { createClassLevelSlice } from '@/store/character/slices/classLevel';
+import { createPersistenceSlice } from '@/store/character/slices/persistence';
+import { createCampaignSlice } from '@/store/character/slices/campaign';
+import { createRestSlice } from '@/store/character/slices/rest';
+import { createBuffsSlice } from '@/store/character/slices/buffs';
+import { createDefensesSlice } from '@/store/character/slices/defenses';
+import { createProficienciesSlice } from '@/store/character/slices/proficiencies';
+import { createClassResourcesSlice } from '@/store/character/slices/classResources';
+import { createInspirationSlice } from '@/store/character/slices/inspiration';
+import { createCombatStatsSlice } from '@/store/character/slices/combatStats';
+import { createHitPointsSlice } from '@/store/character/slices/hitPoints';
+import { createAbilitiesSlice } from '@/store/character/slices/abilities';
 import {
   characterIntentBus,
   onPromotedToLeader,
 } from '@/store/character/singleWriter';
-import type { CharacterStore } from '@/store/character/types';
+import type { CharacterSlice, CharacterStore } from '@/store/character/types';
 
 export type { CharacterStore };
 
@@ -113,6 +106,135 @@ function withIntentForwarding(
   };
 }
 
+// Load and import actions. They stay in this file, with the intent ledger
+// actions below, because they need the canonical-persistence, external-apply
+// and watermark helpers that slices do not import.
+const createLoadActions: CharacterSlice<
+  'loadCharacterState' | 'loadCharacter' | 'importCharacter'
+> = set => ({
+  loadCharacterState: characterState => {
+    const migratedCharacter = migrateCharacterData(characterState);
+    armCanonicalPersistence(migratedCharacter.id);
+    const multiclassCharacter = migrateToMulticlass(migratedCharacter);
+
+    // Spell slots and pact magic are derived from class + level, but they are
+    // only computed on class/level changes. Recalculate them on load so that
+    // freshly-created casters (and any characters saved before this ran) get
+    // correct slots without having to toggle their level. Only recalculate
+    // for actual spellcasters: for non-casters the calculation yields empty
+    // slots / undefined pact magic, which would clobber slots that were set
+    // explicitly and stored on the character (e.g. a cross-tab spell-slot
+    // spend being adopted through this same load path).
+    let recalculatedSpellSlots = multiclassCharacter.spellSlots;
+    let recalculatedPactMagic = multiclassCharacter.pactMagic;
+
+    if (hasSpellcasting(multiclassCharacter)) {
+      recalculatedSpellSlots = updateSpellSlotsPreservingUsed(
+        calculateCharacterSpellSlots(multiclassCharacter),
+        multiclassCharacter.spellSlots
+      );
+
+      recalculatedPactMagic = calculateCharacterPactMagic(multiclassCharacter);
+      if (multiclassCharacter.pactMagic && recalculatedPactMagic) {
+        recalculatedPactMagic.slots.used = Math.min(
+          multiclassCharacter.pactMagic.slots.used,
+          recalculatedPactMagic.slots.max
+        );
+      }
+    }
+
+    withExternalApply(() =>
+      set({
+        character: {
+          ...multiclassCharacter,
+          spellSlots: recalculatedSpellSlots,
+          pactMagic: recalculatedPactMagic,
+        },
+        hasUnsavedChanges: false,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+      })
+    );
+  },
+
+  loadCharacter: character => {
+    armCanonicalPersistence(character.id);
+    withExternalApply(() =>
+      set({
+        character,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+        hasUnsavedChanges: false,
+      })
+    );
+  },
+
+  importCharacter: exportData => {
+    try {
+      // Basic validation
+      if (!exportData.character || typeof exportData.character !== 'object') {
+        throw new Error('Invalid character data');
+      }
+
+      // Version compatibility check (for future use)
+      if (exportData.version && exportData.version !== APP_VERSION) {
+        console.warn(
+          `Version mismatch: expected ${APP_VERSION}, got ${exportData.version}`
+        );
+      }
+
+      armCanonicalPersistence(exportData.character.id);
+      set({
+        character: exportData.character,
+        saveStatus: 'saved',
+        lastSaved: new Date(),
+        hasUnsavedChanges: false,
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Failed to import character:', error);
+      set({ saveStatus: 'error' });
+      return false;
+    }
+  },
+});
+
+const createIntentLedgerActions: CharacterSlice<
+  'noteIntentApplied' | 'recordAppliedTransfer' | 'clearAppliedTransfer'
+> = set => ({
+  noteIntentApplied: (tabId, seq) =>
+    set(state => ({
+      intentWatermarks: advanceWatermark(state.intentWatermarks, {
+        tabId,
+        seq,
+      }),
+    })),
+
+  recordAppliedTransfer: transferId =>
+    set(state =>
+      state.appliedTransferIds.includes(transferId)
+        ? {}
+        : {
+            appliedTransferIds: capAppliedTransferIds([
+              ...state.appliedTransferIds,
+              transferId,
+            ]),
+          }
+    ),
+
+  clearAppliedTransfer: transferId =>
+    set(state =>
+      state.appliedTransferIds.includes(transferId)
+        ? {
+            appliedTransferIds: state.appliedTransferIds.filter(
+              id => id !== transferId
+            ),
+          }
+        : {}
+    ),
+});
+
 export const useCharacterStore = create<CharacterStore>()(
   persist(
     withIntentForwarding(
@@ -133,544 +255,19 @@ export const useCharacterStore = create<CharacterStore>()(
         levelUpAnimationLevel: 1,
 
         // Character update actions
-        updateCharacter: updates => {
-          mutate(character => ({ ...character, ...updates }));
-        },
+        ...createAbilitiesSlice(set, get, mutate),
 
-        loadCharacterState: characterState => {
-          const migratedCharacter = migrateCharacterData(characterState);
-          armCanonicalPersistence(migratedCharacter.id);
-          const multiclassCharacter = migrateToMulticlass(migratedCharacter);
-
-          // Spell slots and pact magic are derived from class + level, but they are
-          // only computed on class/level changes. Recalculate them on load so that
-          // freshly-created casters (and any characters saved before this ran) get
-          // correct slots without having to toggle their level. Only recalculate
-          // for actual spellcasters: for non-casters the calculation yields empty
-          // slots / undefined pact magic, which would clobber slots that were set
-          // explicitly and stored on the character (e.g. a cross-tab spell-slot
-          // spend being adopted through this same load path).
-          let recalculatedSpellSlots = multiclassCharacter.spellSlots;
-          let recalculatedPactMagic = multiclassCharacter.pactMagic;
-
-          if (hasSpellcasting(multiclassCharacter)) {
-            recalculatedSpellSlots = updateSpellSlotsPreservingUsed(
-              calculateCharacterSpellSlots(multiclassCharacter),
-              multiclassCharacter.spellSlots
-            );
-
-            recalculatedPactMagic =
-              calculateCharacterPactMagic(multiclassCharacter);
-            if (multiclassCharacter.pactMagic && recalculatedPactMagic) {
-              recalculatedPactMagic.slots.used = Math.min(
-                multiclassCharacter.pactMagic.slots.used,
-                recalculatedPactMagic.slots.max
-              );
-            }
-          }
-
-          withExternalApply(() =>
-            set({
-              character: {
-                ...multiclassCharacter,
-                spellSlots: recalculatedSpellSlots,
-                pactMagic: recalculatedPactMagic,
-              },
-              hasUnsavedChanges: false,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-            })
-          );
-        },
-
-        updateAbilityScore: (ability, value) => {
-          mutate(character => {
-            const newAbilities = {
-              ...character.abilities,
-              [ability]: Math.max(1, Math.min(30, value)),
-            };
-
-            // Auto-update initiative if it's not overridden and dexterity changed
-            let initiative = character.initiative;
-            if (ability === 'dexterity' && !initiative.isOverridden) {
-              initiative = {
-                ...initiative,
-                value: calculateModifier(newAbilities.dexterity),
-              };
-            }
-
-            return {
-              ...character,
-              abilities: newAbilities,
-              initiative,
-            };
-          });
-        },
-
-        updateSkillProficiency: (skill, proficient) => {
-          mutate(character => ({
-            ...character,
-            skills: {
-              ...character.skills,
-              [skill]: {
-                ...character.skills[skill],
-                proficient,
-              },
-            },
-          }));
-        },
-
-        updateSkillExpertise: (skill, expertise) => {
-          mutate(character => ({
-            ...character,
-            skills: {
-              ...character.skills,
-              [skill]: {
-                ...character.skills[skill],
-                expertise,
-              },
-            },
-          }));
-        },
-
-        toggleSkillBonusAbility: (skill, ability) => {
-          mutate(character => {
-            const current = character.skills[skill].bonusAbilities || [];
-            const exists = current.includes(ability);
-            const bonusAbilities = exists
-              ? current.filter(a => a !== ability)
-              : [...current, ability];
-            return {
-              ...character,
-              skills: {
-                ...character.skills,
-                [skill]: {
-                  ...character.skills[skill],
-                  bonusAbilities:
-                    bonusAbilities.length > 0 ? bonusAbilities : undefined,
-                },
-              },
-            };
-          });
-        },
-
-        updateSavingThrowProficiency: (ability, proficient) => {
-          mutate(character => ({
-            ...character,
-            savingThrows: {
-              ...character.savingThrows,
-              [ability]: {
-                ...character.savingThrows[ability],
-                proficient,
-              },
-            },
-          }));
-        },
-
-        setCurrentHitPoints: value => {
-          if (!Number.isFinite(value)) return;
-          mutate(character => {
-            const hp = character.hitPoints;
-            const current = Math.max(0, Math.min(hp.max, value));
-            if (current === hp.current) return character;
-            const deathSaves =
-              current < hp.current
-                ? getDeathSavesAfterDamage(
-                    hp.deathSaves,
-                    hp.current,
-                    hp.current - current,
-                    hp.max
-                  )
-                : hp.current === 0
-                  ? undefined
-                  : hp.deathSaves;
-            return {
-              ...character,
-              hitPoints: { ...hp, current, deathSaves },
-            };
-          });
-        },
-
-        updateHitPoints: updates => {
-          mutate(character => ({
-            ...character,
-            hitPoints: {
-              ...character.hitPoints,
-              ...updates,
-            },
-          }));
-        },
-
-        updateInitiative: (value, isOverride) => {
-          mutate(character => ({
-            ...character,
-            initiative: {
-              value,
-              isOverridden: isOverride,
-            },
-          }));
-        },
-
-        resetInitiativeToDefault: () => {
-          mutate(character => ({
-            ...character,
-            initiative: {
-              value: calculateModifier(character.abilities.dexterity),
-              isOverridden: false,
-            },
-          }));
-        },
-
-        // Reaction management actions
-        toggleReaction: () => {
-          mutate(character => ({
-            ...character,
-            reaction: {
-              hasUsedReaction: !character.reaction.hasUsedReaction,
-            },
-          }));
-        },
-
-        resetReaction: () => {
-          mutate(character => ({
-            ...character,
-            reaction: {
-              hasUsedReaction: false,
-            },
-          }));
-        },
-
-        // Class Features actions
-        toggleJackOfAllTrades: () => {
-          mutate(character => ({
-            ...character,
-            jackOfAllTrades: !character.jackOfAllTrades,
-          }));
-        },
-
-        // Heroic inspiration management actions
-        updateHeroicInspiration: updates => {
-          mutate(character => {
-            const merged = {
-              ...character.heroicInspiration,
-              ...updates,
-            };
-            const stackable = character.stackableInspiration ?? false;
-            if (!stackable) {
-              merged.count = Math.min(merged.count, 1);
-            }
-            return { ...character, heroicInspiration: merged };
-          });
-        },
-
-        addHeroicInspiration: (amount = 1) => {
-          mutate(character => {
-            const current = character.heroicInspiration.count;
-            const stackable = character.stackableInspiration ?? false;
-            const userMax = character.heroicInspiration.maxCount;
-            // Classic rules cap at 1; stacking respects the optional user max.
-            const hardMax = stackable ? userMax : 1;
-            const target = current + amount;
-            const newCount =
-              hardMax != null ? Math.min(target, hardMax) : target;
-
-            return {
-              ...character,
-              heroicInspiration: {
-                ...character.heroicInspiration,
-                count: Math.max(0, newCount),
-              },
-            };
-          });
-        },
-
-        setStackableInspiration: enabled => {
-          mutate(character => {
-            const insp = character.heroicInspiration;
-            const count = enabled ? insp.count : Math.min(insp.count, 1);
-            return {
-              ...character,
-              stackableInspiration: enabled,
-              heroicInspiration: { ...insp, count },
-            };
-          });
-        },
-
-        useHeroicInspiration: () => {
-          mutate(character => ({
-            ...character,
-            heroicInspiration: {
-              ...character.heroicInspiration,
-              count: Math.max(0, character.heroicInspiration.count - 1),
-            },
-          }));
-        },
-
-        resetHeroicInspiration: () => {
-          mutate(character => ({
-            ...character,
-            heroicInspiration: {
-              ...character.heroicInspiration,
-              count: 0,
-            },
-          }));
-        },
+        // Heroic inspiration management
+        ...createInspirationSlice(set, get, mutate),
 
         // Generic class resource management
-        useClassResource: (id, amount = 1) => {
-          mutate(character => {
-            const active = getActiveClassResources(character).find(
-              r => r.definition.id === id
-            );
-            if (!active) return character;
-            const current = character.classResources?.[id]?.usesExpended ?? 0;
-            const next = Math.min(active.maxUses, current + amount);
-            if (next === current) return character;
-            return {
-              ...character,
-              classResources: {
-                ...character.classResources,
-                [id]: {
-                  ...character.classResources?.[id],
-                  usesExpended: next,
-                },
-              },
-            };
-          });
-        },
+        ...createClassResourcesSlice(set, get, mutate),
 
-        restoreClassResource: (id, amount = 1) => {
-          mutate(character => {
-            const current = character.classResources?.[id]?.usesExpended ?? 0;
-            const next = Math.max(0, current - amount);
-            if (next === current) return character;
-            return {
-              ...character,
-              classResources: {
-                ...character.classResources,
-                [id]: {
-                  ...character.classResources?.[id],
-                  usesExpended: next,
-                },
-              },
-            };
-          });
-        },
-
-        resetClassResource: id => {
-          mutate(character => ({
-            ...character,
-            classResources: {
-              ...character.classResources,
-              [id]: {
-                ...character.classResources?.[id],
-                usesExpended: 0,
-              },
-            },
-          }));
-        },
-
-        backfillCantripScaling: entries => {
-          mutate(character => {
-            const tableById = new Map(entries.map(e => [e.spellId, e.scaling]));
-            let changed = false;
-            const spells = character.spells.map(spell => {
-              const scaling = tableById.get(spell.id);
-              if (
-                !scaling ||
-                spell.level !== 0 ||
-                spell.damageScaling !== undefined
-              ) {
-                return spell;
-              }
-              changed = true;
-              return { ...spell, damageScaling: scaling };
-            });
-            if (!changed) return character;
-            return { ...character, spells };
-          });
-        },
-
-        // Armor Class management
-        updateTempArmorClass: tempAC => {
-          mutate(character => ({
-            ...character,
-            tempArmorClass: tempAC,
-          }));
-        },
-
-        toggleShield: () => {
-          mutate(character => ({
-            ...character,
-            isWearingShield: !character.isWearingShield,
-          }));
-        },
-
-        setShieldEquipped: equipped =>
-          mutate(character => {
-            if (character.isWearingShield === equipped) return character;
-            return { ...character, isWearingShield: equipped };
-          }),
-
-        setTempACActive: active =>
-          mutate(character => {
-            if (character.isTempACActive === active) return character;
-            return { ...character, isTempACActive: active };
-          }),
-
-        updateShieldBonus: bonus => {
-          mutate(character => ({
-            ...character,
-            shieldBonus: bonus,
-          }));
-        },
+        // Initiative, reaction and Armor Class management
+        ...createCombatStatsSlice(set, get, mutate),
 
         // HP management actions
-        applyDamageToCharacter: damage => {
-          const state = get();
-          const newHitPoints = applyDamage(state.character.hitPoints, damage);
-
-          set({
-            character: {
-              ...state.character,
-              hitPoints: newHitPoints,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          });
-        },
-
-        applyHealingToCharacter: healing => {
-          mutate(character => ({
-            ...character,
-            hitPoints: applyHealing(character.hitPoints, healing),
-          }));
-        },
-
-        addTemporaryHPToCharacter: tempHP => {
-          mutate(character => ({
-            ...character,
-            hitPoints: addTemporaryHP(character.hitPoints, tempHP),
-          }));
-        },
-
-        makeDeathSavingThrow: (isSuccess, isCritical = false) => {
-          const state = get();
-          const newHitPoints = makeDeathSave(
-            state.character.hitPoints,
-            isSuccess,
-            isCritical
-          );
-
-          set({
-            character: {
-              ...state.character,
-              hitPoints: newHitPoints,
-            },
-            hasUnsavedChanges: true,
-            saveStatus: 'saving',
-          });
-        },
-
-        resetDeathSavingThrows: () => {
-          mutate(character => ({
-            ...character,
-            hitPoints: resetDeathSaves(character.hitPoints),
-          }));
-        },
-
-        clearDeathAnimation: () => {
-          set({ showDeathAnimation: false });
-        },
-
-        clearLevelUpAnimation: () => {
-          set({ showLevelUpAnimation: false });
-        },
-
-        triggerDeathAnimation: () => {
-          set({ showDeathAnimation: true });
-          setTimeout(() => {
-            set({ showDeathAnimation: false });
-          }, 8500);
-        },
-
-        triggerLevelUpAnimation: level => {
-          set({ showLevelUpAnimation: true, levelUpAnimationLevel: level });
-          setTimeout(() => {
-            set({ showLevelUpAnimation: false });
-          }, 6000);
-        },
-
-        toggleHPCalculationMode: () => {
-          mutate(character => {
-            const newMode =
-              character.hitPoints.calculationMode === 'auto'
-                ? 'manual'
-                : 'auto';
-            let newMaxHP = character.hitPoints.max;
-
-            // If switching to auto mode, recalculate max HP
-            if (newMode === 'auto') {
-              const hitDie = getClassHitDie(
-                character.class.name,
-                character.class.hitDie
-              );
-              newMaxHP = calculateMaxHP(
-                { ...character.class, hitDie },
-                character.level,
-                character.abilities.constitution
-              );
-            }
-
-            return {
-              ...character,
-              hitPoints: {
-                ...character.hitPoints,
-                calculationMode: newMode,
-                max: newMaxHP,
-                manualMaxOverride:
-                  newMode === 'manual' ? character.hitPoints.max : undefined,
-              },
-            };
-          });
-        },
-
-        recalculateMaxHP: () => {
-          mutate(character => {
-            if (character.hitPoints.calculationMode === 'manual') {
-              return character; // Don't recalculate in manual mode
-            }
-
-            const hitDie = getClassHitDie(
-              character.class.name,
-              character.class.hitDie
-            );
-            const newMaxHP = calculateMaxHP(
-              { ...character.class, hitDie },
-              character.level,
-              character.abilities.constitution
-            );
-
-            // No-op guard: recalculation runs unconditionally on every
-            // sheet mount, so when the recalculated max matches the current
-            // max, return the untouched character. Otherwise
-            // `withCanonicalMutation` sees a fresh (but content-identical)
-            // character object on every mount and mints a revision bump with
-            // zero real change, which degrades every revision-comparison site
-            // (roster merge, cross-tab apply, server 409 gate).
-            if (newMaxHP === character.hitPoints.max) {
-              return character;
-            }
-
-            return {
-              ...character,
-              hitPoints: {
-                ...character.hitPoints,
-                max: newMaxHP,
-              },
-            };
-          });
-        },
+        ...createHitPointsSlice(set, get, mutate),
 
         // Class and spell management
         ...createClassLevelSlice(set, get, mutate),
@@ -697,610 +294,20 @@ export const useCharacterStore = create<CharacterStore>()(
         // Extended feature management actions
         ...createExtendedFeaturesSlice(set, get, mutate),
 
-        // Language management
-        addLanguage: (
-          language: Omit<Language, 'id' | 'createdAt' | 'updatedAt'>
-        ) => {
-          mutate(character => {
-            const newLanguage: Language = {
-              ...language,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
+        // Language and tool proficiency management
+        ...createProficienciesSlice(set, get, mutate),
 
-            return {
-              ...character,
-              languages: [...(character.languages || []), newLanguage],
-            };
-          });
-        },
-
-        deleteLanguage: (id: string) => {
-          mutate(character => ({
-            ...character,
-            languages: (character.languages || []).filter(
-              lang => lang.id !== id
-            ),
-          }));
-        },
-
-        // Tool proficiency management
-        addToolProficiency: (
-          tool: Omit<ToolProficiency, 'id' | 'createdAt' | 'updatedAt'>
-        ) => {
-          mutate(character => {
-            const newTool: ToolProficiency = {
-              ...tool,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-
-            return {
-              ...character,
-              toolProficiencies: [
-                ...(character.toolProficiencies || []),
-                newTool,
-              ],
-            };
-          });
-        },
-
-        updateToolProficiency: (
-          id: string,
-          updates: Partial<ToolProficiency>
-        ) => {
-          mutate(character => ({
-            ...character,
-            toolProficiencies: (character.toolProficiencies || []).map(tool =>
-              tool.id === id
-                ? {
-                    ...tool,
-                    ...updates,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : tool
-            ),
-          }));
-        },
-
-        deleteToolProficiency: (id: string) => {
-          mutate(character => ({
-            ...character,
-            toolProficiencies: (character.toolProficiencies || []).filter(
-              tool => tool.id !== id
-            ),
-          }));
-        },
-
-        // Damage immunities
-        addDamageImmunity: (type: string) => {
-          mutate(character => {
-            const current = character.damageImmunities || [];
-            if (current.includes(type)) return character;
-            return {
-              ...character,
-              damageImmunities: [...current, type],
-            };
-          });
-        },
-        removeDamageImmunity: (type: string) => {
-          mutate(character => ({
-            ...character,
-            damageImmunities: (character.damageImmunities || []).filter(
-              t => t !== type
-            ),
-          }));
-        },
-
-        // Damage resistances
-        addDamageResistance: (type: string) => {
-          mutate(character => {
-            const current = character.damageResistances || [];
-            if (current.includes(type)) return character;
-            return {
-              ...character,
-              damageResistances: [...current, type],
-            };
-          });
-        },
-        removeDamageResistance: (type: string) => {
-          mutate(character => ({
-            ...character,
-            damageResistances: (character.damageResistances || []).filter(
-              t => t !== type
-            ),
-          }));
-        },
-
-        // Condition immunities
-        addConditionImmunity: (condition: string) => {
-          mutate(character => {
-            const current = character.conditionImmunities || [];
-            if (current.includes(condition)) return character;
-            return {
-              ...character,
-              conditionImmunities: [...current, condition],
-            };
-          });
-        },
-        removeConditionImmunity: (condition: string) => {
-          mutate(character => ({
-            ...character,
-            conditionImmunities: (character.conditionImmunities || []).filter(
-              c => c !== condition
-            ),
-          }));
-        },
-
-        // Senses management
-        addSense: (
-          sense: Omit<
-            import('@/types/character').CharacterSense,
-            'id' | 'createdAt' | 'updatedAt'
-          >
-        ) => {
-          mutate(character => {
-            const newSense: import('@/types/character').CharacterSense = {
-              ...sense,
-              id: generateId(),
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            };
-            return {
-              ...character,
-              senses: [...(character.senses || []), newSense],
-            };
-          });
-        },
-        removeSense: (id: string) => {
-          mutate(character => ({
-            ...character,
-            senses: (character.senses || []).filter(s => s.id !== id),
-          }));
-        },
+        // Damage immunities, damage resistances, condition immunities and senses
+        ...createDefensesSlice(set, get, mutate),
 
         // Temporary buffs management
-        addBuff: buff => {
-          const now = new Date().toISOString();
-          const newBuff: TemporaryBuff = {
-            ...buff,
-            id: `buff-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            createdAt: now,
-            updatedAt: now,
-          };
-          mutate(character => ({
-            ...character,
-            temporaryBuffs: [...(character.temporaryBuffs || []), newBuff],
-          }));
-        },
-
-        updateBuff: (id, updates) => {
-          mutate(character => ({
-            ...character,
-            temporaryBuffs: (character.temporaryBuffs || []).map(b =>
-              b.id === id
-                ? { ...b, ...updates, updatedAt: new Date().toISOString() }
-                : b
-            ),
-          }));
-        },
-
-        deleteBuff: id => {
-          mutate(character => ({
-            ...character,
-            temporaryBuffs: (character.temporaryBuffs || []).filter(
-              b => b.id !== id
-            ),
-          }));
-        },
-
-        toggleBuff: id => {
-          mutate(character => {
-            const buffs = character.temporaryBuffs || [];
-            const buff = buffs.find(b => b.id === id);
-            if (!buff) return character;
-
-            const nowActive = !buff.isActive;
-            const updatedBuffs = buffs.map(b =>
-              b.id === id
-                ? {
-                    ...b,
-                    isActive: nowActive,
-                    updatedAt: new Date().toISOString(),
-                  }
-                : b
-            );
-
-            // Handle side effects of toggling
-            let hitPoints = { ...character.hitPoints };
-            let damageResistances = [...(character.damageResistances || [])];
-            let damageImmunities = [...(character.damageImmunities || [])];
-            let conditionImmunities = [
-              ...(character.conditionImmunities || []),
-            ];
-
-            for (const effect of buff.effects) {
-              if (effect.targetStat === 'tempHp' && effect.mode === 'grant') {
-                if (nowActive) {
-                  hitPoints = {
-                    ...hitPoints,
-                    temporary: Math.max(hitPoints.temporary, effect.value),
-                  };
-                } else {
-                  hitPoints = {
-                    ...hitPoints,
-                    temporary: Math.max(0, hitPoints.temporary - effect.value),
-                  };
-                }
-              }
-
-              if (
-                effect.targetStat === 'damageResistance' &&
-                effect.targetDamageType
-              ) {
-                if (nowActive) {
-                  if (!damageResistances.includes(effect.targetDamageType)) {
-                    damageResistances.push(effect.targetDamageType);
-                  }
-                } else {
-                  damageResistances = damageResistances.filter(
-                    r => r !== effect.targetDamageType
-                  );
-                }
-              }
-
-              if (
-                effect.targetStat === 'damageImmunity' &&
-                effect.targetDamageType
-              ) {
-                if (nowActive) {
-                  if (!damageImmunities.includes(effect.targetDamageType)) {
-                    damageImmunities.push(effect.targetDamageType);
-                  }
-                } else {
-                  damageImmunities = damageImmunities.filter(
-                    r => r !== effect.targetDamageType
-                  );
-                }
-              }
-
-              if (
-                effect.targetStat === 'conditionImmunity' &&
-                effect.targetCondition
-              ) {
-                if (nowActive) {
-                  if (!conditionImmunities.includes(effect.targetCondition)) {
-                    conditionImmunities.push(effect.targetCondition);
-                  }
-                } else {
-                  conditionImmunities = conditionImmunities.filter(
-                    c => c !== effect.targetCondition
-                  );
-                }
-              }
-            }
-
-            return {
-              ...character,
-              temporaryBuffs: updatedBuffs,
-              hitPoints,
-              damageResistances,
-              damageImmunities,
-              conditionImmunities,
-            };
-          });
-        },
-
-        clearAllBuffs: () => {
-          mutate(character => ({
-            ...character,
-            temporaryBuffs: [],
-          }));
-        },
+        ...createBuffsSlice(set, get, mutate),
 
         // Rest management (centralized)
-        takeShortRest: () => {
-          mutate(character => {
-            // Reset short rest abilities (trackableTraits and extendedFeatures)
-            const resetTrackableTraits = character.trackableTraits.map(trait =>
-              trait.restType === 'short' ? { ...trait, usedUses: 0 } : trait
-            );
-
-            const resetExtendedFeatures = character.extendedFeatures.map(
-              feature =>
-                feature.restType === 'short' && !feature.isPassive
-                  ? { ...feature, usedUses: 0 }
-                  : feature
-            );
-
-            // Reset short rest weapon charges
-            const resetWeapons = character.weapons.map(weapon => {
-              if (!weapon.charges || weapon.charges.length === 0) return weapon;
-
-              const resetCharges = weapon.charges.map(charge =>
-                charge.restType === 'short'
-                  ? { ...charge, usedCharges: 0 }
-                  : charge
-              );
-
-              // Only update weapon if any charges were reset
-              const hasResetCharges = weapon.charges.some(
-                c => c.restType === 'short'
-              );
-              if (!hasResetCharges) return weapon;
-
-              return {
-                ...weapon,
-                charges: resetCharges,
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            // Reset short rest magic item charges
-            const resetMagicItems = character.magicItems.map(item => {
-              if (!item.charges || item.charges.length === 0) return item;
-
-              const resetCharges = item.charges.map(charge =>
-                charge.restType === 'short'
-                  ? { ...charge, usedCharges: 0 }
-                  : charge
-              );
-
-              // Only update item if any charges were reset
-              const hasResetCharges = item.charges.some(
-                c => c.restType === 'short'
-              );
-              if (!hasResetCharges) return item;
-
-              return {
-                ...item,
-                charges: resetCharges,
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            // Reset Pact Magic slots (if Warlock)
-            let resetPactMagic = character.pactMagic;
-            if (resetPactMagic) {
-              resetPactMagic = {
-                ...resetPactMagic,
-                slots: {
-                  ...resetPactMagic.slots,
-                  used: 0,
-                },
-              };
-            }
-
-            // Reset reaction
-            const resetReaction = {
-              hasUsedReaction: false,
-            };
-
-            // Reset class resources per each resource's short-rest rule
-            const resetClassResources = {
-              ...(character.classResources ?? {}),
-            };
-            for (const active of getActiveClassResources(character)) {
-              const rule = active.definition.getShortRestReset(
-                active.classLevel
-              );
-              if (rule === 0) continue;
-              const current =
-                resetClassResources[active.definition.id]?.usesExpended ?? 0;
-              resetClassResources[active.definition.id] = {
-                ...resetClassResources[active.definition.id],
-                usesExpended: rule === 'all' ? 0 : Math.max(0, current - 1),
-              };
-            }
-
-            return {
-              ...character,
-              trackableTraits: resetTrackableTraits,
-              extendedFeatures: resetExtendedFeatures,
-              weapons: resetWeapons,
-              magicItems: resetMagicItems,
-              pactMagic: resetPactMagic,
-              reaction: resetReaction,
-              classResources: resetClassResources,
-            };
-          });
-        },
-
-        takeLongRest: () => {
-          mutate(character => {
-            // Reset ALL abilities (both short and long rest)
-            const resetTrackableTraits = character.trackableTraits.map(
-              trait => ({
-                ...trait,
-                usedUses: 0,
-              })
-            );
-
-            const resetExtendedFeatures = character.extendedFeatures.map(
-              feature =>
-                feature.isPassive ? feature : { ...feature, usedUses: 0 }
-            );
-
-            // Reset ALL weapon charges (both short and long rest)
-            const resetWeapons = character.weapons.map(weapon => {
-              if (!weapon.charges || weapon.charges.length === 0) return weapon;
-
-              return {
-                ...weapon,
-                charges: weapon.charges.map(charge => ({
-                  ...charge,
-                  usedCharges: 0,
-                })),
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            // Reset ALL magic item charges (short, long, and dawn rest types)
-            const resetMagicItems = character.magicItems.map(item => {
-              if (!item.charges || item.charges.length === 0) return item;
-
-              return {
-                ...item,
-                charges: item.charges.map(charge => ({
-                  ...charge,
-                  usedCharges: 0,
-                })),
-                updatedAt: new Date().toISOString(),
-              };
-            });
-
-            // Reset free casts on all spells (innate / at-will tracking)
-            const resetSpells = character.spells.map(spell =>
-              spell.freeCastsUsed ? { ...spell, freeCastsUsed: 0 } : spell
-            );
-
-            // Reset ALL spell slots
-            const resetSpellSlots = { ...character.spellSlots };
-            for (let level = 1; level <= 9; level++) {
-              const slot = character.spellSlots[level as keyof SpellSlots];
-              if (slot) {
-                resetSpellSlots[level as keyof SpellSlots] = {
-                  ...slot,
-                  used: 0,
-                };
-              }
-            }
-
-            // Reset Pact Magic slots (if Warlock)
-            let resetPactMagic = character.pactMagic;
-            if (resetPactMagic) {
-              resetPactMagic = {
-                ...resetPactMagic,
-                slots: {
-                  ...resetPactMagic.slots,
-                  used: 0,
-                },
-              };
-            }
-
-            // Reset ALL hit dice
-            const resetHitDicePools = { ...character.hitDicePools };
-            Object.keys(resetHitDicePools).forEach(dieType => {
-              resetHitDicePools[dieType] = {
-                ...resetHitDicePools[dieType],
-                used: 0,
-              };
-            });
-
-            // Reset HP to max (remove temp HP, heal to full)
-            const resetHitPoints = {
-              ...character.hitPoints,
-              current: character.hitPoints.max,
-              temporary: 0,
-              deathSaves: undefined, // Clear death saves
-            };
-
-            // Reset reaction
-            const resetReaction = {
-              hasUsedReaction: false,
-            };
-
-            // Reset temp AC (deactivate but preserve saved value)
-            const resetIsTempACActive = false;
-
-            // Reset all class resources (long rest restores everything)
-            const resetClassResources = Object.fromEntries(
-              Object.entries(character.classResources ?? {}).map(
-                ([id, usage]) => [id, { ...usage, usesExpended: 0 }]
-              )
-            );
-
-            // Deactivate all temporary buffs (preserve them for re-enabling)
-            const deactivatedBuffs = (character.temporaryBuffs || []).map(
-              buff =>
-                buff.isActive
-                  ? {
-                      ...buff,
-                      isActive: false,
-                      updatedAt: new Date().toISOString(),
-                    }
-                  : buff
-            );
-
-            // Reset summons HP to max, clear temp HP and conditions
-            const resetSummons = character.summons?.map(summon => ({
-              ...summon,
-              entity: {
-                ...summon.entity,
-                currentHp: summon.entity.maxHp,
-                tempHp: 0,
-                conditions: summon.entity.conditions.filter(
-                  c => c.source === 'dm'
-                ),
-              },
-            }));
-
-            return {
-              ...character,
-              trackableTraits: resetTrackableTraits,
-              extendedFeatures: resetExtendedFeatures,
-              weapons: resetWeapons,
-              magicItems: resetMagicItems,
-              spells: resetSpells,
-              spellSlots: resetSpellSlots,
-              pactMagic: resetPactMagic,
-              hitDicePools: resetHitDicePools,
-              hitPoints: resetHitPoints,
-              reaction: resetReaction,
-              isTempACActive: resetIsTempACActive,
-              classResources: resetClassResources,
-              temporaryBuffs: deactivatedBuffs,
-              summons: resetSummons,
-              daysSpent: (character.daysSpent || 0) + 1,
-            };
-          });
-        },
+        ...createRestSlice(set, get, mutate),
 
         // Campaign tracking
-        updateDaysSpent: (days: number) => {
-          if (!Number.isFinite(days)) return;
-          mutate(character => ({
-            ...character,
-            daysSpent: Math.max(0, days),
-          }));
-        },
-
-        incrementDaysSpent: (amount = 1) => {
-          // Callers may hand this straight to an onClick, so the argument can
-          // be an event object; never let that turn daysSpent into NaN.
-          const step = Number.isFinite(amount) ? amount : 1;
-          mutate(character => ({
-            ...character,
-            daysSpent: Math.max(0, (character.daysSpent || 0) + step),
-          }));
-        },
-
-        toggleShareHpWithParty: () => {
-          mutate(character => ({
-            ...character,
-            shareHpWithParty: !(character.shareHpWithParty ?? true),
-          }));
-        },
-
-        setSharePartyView: enabled =>
-          mutate(character => {
-            if ((character.sharePartyView ?? true) === enabled) {
-              return character;
-            }
-            return { ...character, sharePartyView: enabled };
-          }),
-
-        updateCharacterBackground: updates => {
-          mutate(character => ({
-            ...character,
-            characterBackground: {
-              ...character.characterBackground,
-              ...updates,
-            },
-          }));
-        },
+        ...createCampaignSlice(set, get, mutate),
 
         // Weapon management actions
         ...createWeaponsSlice(set, get, mutate),
@@ -1321,138 +328,9 @@ export const useCharacterStore = create<CharacterStore>()(
         ...createSummonsSlice(set, get, mutate),
 
         // Persistence actions
-        saveCharacter: () => {
-          try {
-            // Save to localStorage (handled by persist middleware)
-            set({
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-              hasUnsavedChanges: false,
-            });
-          } catch (error) {
-            console.error('Failed to save character:', error);
-            set({ saveStatus: 'error' });
-          }
-        },
-
-        loadCharacter: character => {
-          armCanonicalPersistence(character.id);
-          withExternalApply(() =>
-            set({
-              character,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-              hasUnsavedChanges: false,
-            })
-          );
-        },
-
-        // Clears the sheet in place. Keeps the id (roster entry, URL,
-        // envelope key, campaign playerId) and passes the current revision
-        // through so withCanonicalMutation bumps it: every revision-gated
-        // reader (roster write-back, load arbitration, other tabs, campaign
-        // sync) then accepts the reset as newer. The DM XP award ledger is
-        // dedup state, not sheet content, so awards never apply twice.
-        resetCharacter: () => {
-          const { id, revision, appliedDmXpAwardIds } = get().character;
-          set({
-            character: {
-              ...DEFAULT_CHARACTER_STATE,
-              id,
-              revision,
-              appliedDmXpAwardIds,
-            },
-            saveStatus: 'saved',
-            lastSaved: new Date(),
-            hasUnsavedChanges: false,
-          });
-        },
-
-        exportCharacter: () => {
-          const state = get();
-          return {
-            version: APP_VERSION,
-            exportDate: new Date().toISOString(),
-            character: state.character,
-          };
-        },
-
-        importCharacter: exportData => {
-          try {
-            // Basic validation
-            if (
-              !exportData.character ||
-              typeof exportData.character !== 'object'
-            ) {
-              throw new Error('Invalid character data');
-            }
-
-            // Version compatibility check (for future use)
-            if (exportData.version && exportData.version !== APP_VERSION) {
-              console.warn(
-                `Version mismatch: expected ${APP_VERSION}, got ${exportData.version}`
-              );
-            }
-
-            armCanonicalPersistence(exportData.character.id);
-            set({
-              character: exportData.character,
-              saveStatus: 'saved',
-              lastSaved: new Date(),
-              hasUnsavedChanges: false,
-            });
-
-            return true;
-          } catch (error) {
-            console.error('Failed to import character:', error);
-            set({ saveStatus: 'error' });
-            return false;
-          }
-        },
-
-        // Auto-save control
-        setSaveStatus: status => {
-          set({ saveStatus: status });
-        },
-
-        markSaved: () => {
-          set({
-            saveStatus: 'saved',
-            lastSaved: new Date(),
-            hasUnsavedChanges: false,
-          });
-        },
-
-        noteIntentApplied: (tabId, seq) =>
-          set(state => ({
-            intentWatermarks: advanceWatermark(state.intentWatermarks, {
-              tabId,
-              seq,
-            }),
-          })),
-
-        recordAppliedTransfer: transferId =>
-          set(state =>
-            state.appliedTransferIds.includes(transferId)
-              ? {}
-              : {
-                  appliedTransferIds: capAppliedTransferIds([
-                    ...state.appliedTransferIds,
-                    transferId,
-                  ]),
-                }
-          ),
-
-        clearAppliedTransfer: transferId =>
-          set(state =>
-            state.appliedTransferIds.includes(transferId)
-              ? {
-                  appliedTransferIds: state.appliedTransferIds.filter(
-                    id => id !== transferId
-                  ),
-                }
-              : {}
-          ),
+        ...createPersistenceSlice(set, get, mutate),
+        ...createLoadActions(set, get, mutate),
+        ...createIntentLedgerActions(set, get, mutate),
       }))
     ),
     {
