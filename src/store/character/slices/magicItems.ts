@@ -1,9 +1,16 @@
 // Magic item actions of the character store.
 import type { MagicItem } from '@/types/character';
-import { calculateMagicItemChargeMax } from '@/utils/calculations';
 import { generateId } from '@/store/character/migrate';
 import { reorderEquipmentById } from '@/store/character/equipment';
+import { ruleEnv } from '@/store/character/ruleEnv';
 import type { CharacterSlice } from '@/store/character/types';
+import {
+  expendChargePoolAbility,
+  expendMagicItemCharge,
+  restoreChargePool,
+  restoreMagicItemCharge,
+  setChargePoolUsed,
+} from '@/domain/character/magicItemCharges';
 
 const createMagicItemListSlice: CharacterSlice<
   | 'addMagicItem'
@@ -82,73 +89,15 @@ const createMagicItemChargesSlice: CharacterSlice<
   'expendMagicItemCharge' | 'restoreMagicItemCharge'
 > = (set, get, mutate) => ({
   expendMagicItemCharge: (itemId, chargeId) => {
-    mutate(character => {
-      const updatedMagicItems = character.magicItems.map(item => {
-        if (item.id !== itemId || !item.charges) return item;
-
-        const updatedCharges = item.charges.map(charge => {
-          if (charge.id !== chargeId) return charge;
-
-          const maxCharges = calculateMagicItemChargeMax(
-            charge,
-            character.level
-          );
-          const currentUsed = charge.usedCharges || 0;
-
-          // Don't exceed max charges
-          if (currentUsed >= maxCharges) return charge;
-
-          return {
-            ...charge,
-            usedCharges: currentUsed + 1,
-          };
-        });
-
-        return {
-          ...item,
-          charges: updatedCharges,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        magicItems: updatedMagicItems,
-      };
-    });
+    mutate(character =>
+      expendMagicItemCharge(character, { itemId, chargeId }, ruleEnv())
+    );
   },
 
   restoreMagicItemCharge: (itemId, chargeId) => {
-    mutate(character => {
-      const updatedMagicItems = character.magicItems.map(item => {
-        if (item.id !== itemId || !item.charges) return item;
-
-        const updatedCharges = item.charges.map(charge => {
-          if (charge.id !== chargeId) return charge;
-
-          const currentUsed = charge.usedCharges || 0;
-
-          // Don't go below 0
-          if (currentUsed <= 0) return charge;
-
-          return {
-            ...charge,
-            usedCharges: currentUsed - 1,
-          };
-        });
-
-        return {
-          ...item,
-          charges: updatedCharges,
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        magicItems: updatedMagicItems,
-      };
-    });
+    mutate(character =>
+      restoreMagicItemCharge(character, { itemId, chargeId }, ruleEnv())
+    );
   },
 });
 
@@ -156,83 +105,21 @@ const createMagicItemChargePoolSlice: CharacterSlice<
   'expendChargePoolAbility' | 'restoreChargePool' | 'setChargePoolUsed'
 > = (set, get, mutate) => ({
   expendChargePoolAbility: (itemId, abilityId) => {
-    mutate(character => {
-      const updatedMagicItems = character.magicItems.map(item => {
-        if (item.id !== itemId || !item.chargePool) return item;
-
-        const ability = item.chargePool.abilities.find(a => a.id === abilityId);
-        if (!ability) return item;
-
-        const remaining =
-          item.chargePool.maxCharges - item.chargePool.usedCharges;
-        if (ability.cost > remaining) return item;
-
-        return {
-          ...item,
-          chargePool: {
-            ...item.chargePool,
-            usedCharges: item.chargePool.usedCharges + ability.cost,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        magicItems: updatedMagicItems,
-      };
-    });
+    mutate(character =>
+      expendChargePoolAbility(character, { itemId, abilityId }, ruleEnv())
+    );
   },
 
   restoreChargePool: (itemId, amount) => {
-    mutate(character => {
-      const updatedMagicItems = character.magicItems.map(item => {
-        if (item.id !== itemId || !item.chargePool) return item;
-
-        const newUsed = Math.max(0, item.chargePool.usedCharges - amount);
-
-        return {
-          ...item,
-          chargePool: {
-            ...item.chargePool,
-            usedCharges: newUsed,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        magicItems: updatedMagicItems,
-      };
-    });
+    mutate(character =>
+      restoreChargePool(character, { itemId, amount }, ruleEnv())
+    );
   },
 
   setChargePoolUsed: (itemId, usedCount) => {
-    mutate(character => {
-      const updatedMagicItems = character.magicItems.map(item => {
-        if (item.id !== itemId || !item.chargePool) return item;
-
-        const clamped = Math.max(
-          0,
-          Math.min(usedCount, item.chargePool.maxCharges)
-        );
-
-        return {
-          ...item,
-          chargePool: {
-            ...item.chargePool,
-            usedCharges: clamped,
-          },
-          updatedAt: new Date().toISOString(),
-        };
-      });
-
-      return {
-        ...character,
-        magicItems: updatedMagicItems,
-      };
-    });
+    mutate(character =>
+      setChargePoolUsed(character, { itemId, usedCount }, ruleEnv())
+    );
   },
 });
 
