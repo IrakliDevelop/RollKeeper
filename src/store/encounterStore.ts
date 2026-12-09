@@ -41,6 +41,7 @@ import { createHitPointsSlice } from '@/store/encounter/slices/hitPoints';
 import { createConditionsSlice } from '@/store/encounter/slices/conditions';
 import { createAbilityUsesSlice } from '@/store/encounter/slices/abilityUses';
 import { createResourcesSlice } from '@/store/encounter/slices/resources';
+import { createConcentrationSlice } from '@/store/encounter/slices/concentration';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -186,19 +187,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
 
       // Concentration
 
-      setConcentration: (encounterId, entityId, spellName) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              concentrationSpell: spellName ?? undefined,
-            })
-          ),
-        }));
-      },
+      ...createConcentrationSlice(set, get),
 
       // Lair actions
 
