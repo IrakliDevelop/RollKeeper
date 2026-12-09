@@ -66,6 +66,7 @@ import { createMulticlassSlice } from '@/store/character/slices/multiclass';
 import { createSpellSlotsSlice } from '@/store/character/slices/spellSlots';
 import { createClassLevelSlice } from '@/store/character/slices/classLevel';
 import { createPersistenceSlice } from '@/store/character/slices/persistence';
+import { createCampaignSlice } from '@/store/character/slices/campaign';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -1260,48 +1261,7 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         // Campaign tracking
-        updateDaysSpent: (days: number) => {
-          if (!Number.isFinite(days)) return;
-          mutate(character => ({
-            ...character,
-            daysSpent: Math.max(0, days),
-          }));
-        },
-
-        incrementDaysSpent: (amount = 1) => {
-          // Callers may hand this straight to an onClick, so the argument can
-          // be an event object; never let that turn daysSpent into NaN.
-          const step = Number.isFinite(amount) ? amount : 1;
-          mutate(character => ({
-            ...character,
-            daysSpent: Math.max(0, (character.daysSpent || 0) + step),
-          }));
-        },
-
-        toggleShareHpWithParty: () => {
-          mutate(character => ({
-            ...character,
-            shareHpWithParty: !(character.shareHpWithParty ?? true),
-          }));
-        },
-
-        setSharePartyView: enabled =>
-          mutate(character => {
-            if ((character.sharePartyView ?? true) === enabled) {
-              return character;
-            }
-            return { ...character, sharePartyView: enabled };
-          }),
-
-        updateCharacterBackground: updates => {
-          mutate(character => ({
-            ...character,
-            characterBackground: {
-              ...character.characterBackground,
-              ...updates,
-            },
-          }));
-        },
+        ...createCampaignSlice(set, get, mutate),
 
         // Weapon management actions
         ...createWeaponsSlice(set, get, mutate),
