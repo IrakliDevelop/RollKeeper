@@ -1663,11 +1663,6 @@
       "count": 1
     }
   },
-  "src/store/encounterStore.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/store/npcStore.ts": {
     "complexity": {
       "count": 2
