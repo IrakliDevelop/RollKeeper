@@ -30,7 +30,6 @@ import {
   getClassHitDie,
 } from '@/utils/hpCalculations';
 import { generateId, migrateCharacterData } from '@/store/character/migrate';
-import { getActiveClassResources } from '@/utils/classResources';
 import { withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
@@ -65,6 +64,7 @@ import { createRestSlice } from '@/store/character/slices/rest';
 import { createBuffsSlice } from '@/store/character/slices/buffs';
 import { createDefensesSlice } from '@/store/character/slices/defenses';
 import { createProficienciesSlice } from '@/store/character/slices/proficiencies';
+import { createClassResourcesSlice } from '@/store/character/slices/classResources';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -417,79 +417,7 @@ export const useCharacterStore = create<CharacterStore>()(
         },
 
         // Generic class resource management
-        useClassResource: (id, amount = 1) => {
-          mutate(character => {
-            const active = getActiveClassResources(character).find(
-              r => r.definition.id === id
-            );
-            if (!active) return character;
-            const current = character.classResources?.[id]?.usesExpended ?? 0;
-            const next = Math.min(active.maxUses, current + amount);
-            if (next === current) return character;
-            return {
-              ...character,
-              classResources: {
-                ...character.classResources,
-                [id]: {
-                  ...character.classResources?.[id],
-                  usesExpended: next,
-                },
-              },
-            };
-          });
-        },
-
-        restoreClassResource: (id, amount = 1) => {
-          mutate(character => {
-            const current = character.classResources?.[id]?.usesExpended ?? 0;
-            const next = Math.max(0, current - amount);
-            if (next === current) return character;
-            return {
-              ...character,
-              classResources: {
-                ...character.classResources,
-                [id]: {
-                  ...character.classResources?.[id],
-                  usesExpended: next,
-                },
-              },
-            };
-          });
-        },
-
-        resetClassResource: id => {
-          mutate(character => ({
-            ...character,
-            classResources: {
-              ...character.classResources,
-              [id]: {
-                ...character.classResources?.[id],
-                usesExpended: 0,
-              },
-            },
-          }));
-        },
-
-        backfillCantripScaling: entries => {
-          mutate(character => {
-            const tableById = new Map(entries.map(e => [e.spellId, e.scaling]));
-            let changed = false;
-            const spells = character.spells.map(spell => {
-              const scaling = tableById.get(spell.id);
-              if (
-                !scaling ||
-                spell.level !== 0 ||
-                spell.damageScaling !== undefined
-              ) {
-                return spell;
-              }
-              changed = true;
-              return { ...spell, damageScaling: scaling };
-            });
-            if (!changed) return character;
-            return { ...character, spells };
-          });
-        },
+        ...createClassResourcesSlice(set, get, mutate),
 
         // Armor Class management
         updateTempArmorClass: tempAC => {
