@@ -4,7 +4,6 @@ import { createSafeStorage } from '@/lib/safeStorage';
 import {
   Encounter,
   EncounterEntity,
-  EncounterCondition,
   CombatConfig,
   DEFAULT_COMBAT_CONFIG,
   MonsterStatBlock,
@@ -33,6 +32,12 @@ import { buildNpcLibraryPatch } from '@/utils/npcLibrarySync';
 import { queueNpcLibrarySync } from '@/store/npcLibrarySyncQueue';
 import { getDeathSavesAfterDamage } from '@/utils/hpCalculations';
 import type { CampaignNPC, NpcResource } from '@/types/encounter';
+import type {
+  EncounterStoreState,
+  EncounterDeletionTombstone,
+} from '@/store/encounter/types';
+
+export type { EncounterDeletionTombstone };
 
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
@@ -143,152 +148,6 @@ function queueLibraryWriteBack(
       ),
     }));
   });
-}
-
-interface EncounterStoreState {
-  encounters: Encounter[];
-  encounterTombstones: Record<string, EncounterDeletionTombstone>;
-  activeEncounterId: string | null;
-
-  // Global combat settings (shared across encounters)
-  combatConfig: CombatConfig;
-  setCombatConfig: (updates: Partial<CombatConfig>) => void;
-
-  // Encounter CRUD
-  createEncounter: (name: string, campaignCode?: string) => string;
-  deleteEncounter: (id: string) => void;
-  updateEncounter: (id: string, updates: Partial<Encounter>) => void;
-  getEncounter: (id: string) => Encounter | undefined;
-
-  // Entity management
-  addEntity: (
-    encounterId: string,
-    entity: Omit<EncounterEntity, 'id'>
-  ) => string;
-  removeEntity: (encounterId: string, entityId: string) => void;
-  updateEntity: (
-    encounterId: string,
-    entityId: string,
-    updates: Partial<EncounterEntity>
-  ) => void;
-
-  // Combat flow
-  startCombat: (encounterId: string) => void;
-  endCombat: (encounterId: string) => void;
-  nextTurn: (encounterId: string) => void;
-  prevTurn: (encounterId: string) => void;
-
-  // Initiative
-  setInitiative: (encounterId: string, entityId: string, value: number) => void;
-  rollInitiative: (encounterId: string, entityId: string) => number;
-  rollAllInitiatives: (encounterId: string) => void;
-  setPendingInitiativeRequest: (
-    encounterId: string,
-    req: { requestId: string; requestedAt: number } | null
-  ) => void;
-
-  // HP management
-  damageEntity: (encounterId: string, entityId: string, amount: number) => void;
-  healEntity: (encounterId: string, entityId: string, amount: number) => void;
-  setEntityHp: (
-    encounterId: string,
-    entityId: string,
-    current: number,
-    max?: number
-  ) => void;
-  addTempHp: (encounterId: string, entityId: string, amount: number) => void;
-
-  // Conditions
-  addCondition: (
-    encounterId: string,
-    entityId: string,
-    condition: Omit<EncounterCondition, 'id'>
-  ) => void;
-  removeCondition: (
-    encounterId: string,
-    entityId: string,
-    conditionId: string
-  ) => void;
-  updateCondition: (
-    encounterId: string,
-    entityId: string,
-    conditionId: string,
-    updates: Partial<EncounterCondition>
-  ) => void;
-  setConditionRounds: (
-    encounterId: string,
-    entityId: string,
-    conditionId: string,
-    rounds: number | null
-  ) => void;
-
-  // Abilities/Charges
-  useAbility: (
-    encounterId: string,
-    entityId: string,
-    abilityId: string
-  ) => void;
-  useInventoryEntry: (
-    encounterId: string,
-    entityId: string,
-    entryId: string
-  ) => boolean;
-  restoreAbility: (
-    encounterId: string,
-    entityId: string,
-    abilityId: string
-  ) => void;
-
-  // Class resources
-  /** Atomic all-or-nothing resource spend (NPC-authoritative when linked). */
-  spendEntityResource: (
-    encounterId: string,
-    entityId: string,
-    resourceId: string,
-    amount: number
-  ) => boolean;
-  restoreEntityResource: (
-    encounterId: string,
-    entityId: string,
-    resourceId: string,
-    amount: number
-  ) => void;
-  useLegendaryAction: (
-    encounterId: string,
-    entityId: string,
-    actionId: string
-  ) => void;
-  resetLegendaryActions: (encounterId: string, entityId: string) => void;
-
-  // Concentration
-  setConcentration: (
-    encounterId: string,
-    entityId: string,
-    spellName: string | null
-  ) => void;
-
-  // Lair actions
-  useLairAction: (
-    encounterId: string,
-    entityId: string,
-    actionId: string
-  ) => void;
-
-  // Long rest
-  longRestEntity: (encounterId: string, entityId: string) => void;
-
-  // Short rest
-  /** Restores resources per shortRestReset + resets restType==='short' abilities. */
-  shortRestEntity: (encounterId: string, entityId: string) => void;
-
-  // Queries
-  getEncountersByCampaign: (campaignCode: string) => Encounter[];
-}
-
-export interface EncounterDeletionTombstone {
-  id: string;
-  deletedAt: string;
-  beforeImage: Encounter;
 }
 
 // Helper to update an entity within an encounter
