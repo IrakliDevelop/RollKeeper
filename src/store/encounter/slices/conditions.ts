@@ -1,25 +1,30 @@
-// Conditions on combatants.
+// Conditions on combatants. The rules live in @/domain/encounter/conditions.
+import {
+  addCondition,
+  removeCondition,
+  setConditionRounds,
+  updateCondition,
+} from '@/domain/encounter/conditions';
 import { generateId } from '@/store/encounter/ids';
 import {
   updateEntityInEncounter,
   updateEncounterById,
 } from '@/store/encounter/entities';
+import { createEncounterRuleEnv } from '@/store/encounter/ruleEnv';
 import type { EncounterSlice } from '@/store/encounter/types';
 
 export const createConditionsSlice: EncounterSlice<
   'addCondition' | 'removeCondition' | 'updateCondition' | 'setConditionRounds'
 > = set => ({
   addCondition: (encounterId, entityId, condition) => {
+    // Minted once per call, before the update, even when nothing matches.
     const conditionId = generateId();
     set(state => ({
       encounters: updateEntityInEncounter(
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          conditions: [...e.conditions, { ...condition, id: conditionId }],
-        })
+        e => addCondition(e, condition, conditionId)
       ),
     }));
   },
@@ -30,10 +35,7 @@ export const createConditionsSlice: EncounterSlice<
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          conditions: e.conditions.filter(c => c.id !== conditionId),
-        })
+        e => removeCondition(e, conditionId)
       ),
     }));
   },
@@ -44,35 +46,17 @@ export const createConditionsSlice: EncounterSlice<
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          conditions: e.conditions.map(c =>
-            c.id === conditionId ? { ...c, ...updates } : c
-          ),
-        })
+        e => updateCondition(e, conditionId, updates)
       ),
     }));
   },
 
   setConditionRounds: (encounterId, entityId, conditionId, rounds) => {
+    const env = createEncounterRuleEnv();
     set(state => ({
-      encounters: updateEncounterById(state.encounters, encounterId, enc => ({
-        ...enc,
-        entities: enc.entities.map(e =>
-          e.id !== entityId
-            ? e
-            : {
-                ...e,
-                conditions:
-                  rounds === 0
-                    ? e.conditions.filter(c => c.id !== conditionId)
-                    : e.conditions.map(c =>
-                        c.id === conditionId ? { ...c, rounds } : c
-                      ),
-              }
-        ),
-        updatedAt: new Date().toISOString(),
-      })),
+      encounters: updateEncounterById(state.encounters, encounterId, enc =>
+        setConditionRounds(enc, { entityId, conditionId, rounds }, env)
+      ),
     }));
   },
 });
