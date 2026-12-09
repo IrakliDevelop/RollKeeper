@@ -16,7 +16,6 @@ import {
   calculateCharacterPactMagic,
   hasSpellcasting,
   updateSpellSlotsPreservingUsed,
-  calculateModifier,
 } from '@/utils/calculations';
 import { migrateToMulticlass } from '@/utils/multiclass';
 import { generateId, migrateCharacterData } from '@/store/character/migrate';
@@ -58,6 +57,7 @@ import { createClassResourcesSlice } from '@/store/character/slices/classResourc
 import { createInspirationSlice } from '@/store/character/slices/inspiration';
 import { createCombatStatsSlice } from '@/store/character/slices/combatStats';
 import { createHitPointsSlice } from '@/store/character/slices/hitPoints';
+import { createAbilitiesSlice } from '@/store/character/slices/abilities';
 import {
   characterIntentBus,
   onPromotedToLeader,
@@ -126,9 +126,7 @@ export const useCharacterStore = create<CharacterStore>()(
         levelUpAnimationLevel: 1,
 
         // Character update actions
-        updateCharacter: updates => {
-          mutate(character => ({ ...character, ...updates }));
-        },
+        ...createAbilitiesSlice(set, get, mutate),
 
         loadCharacterState: characterState => {
           const migratedCharacter = migrateCharacterData(characterState);
@@ -174,98 +172,6 @@ export const useCharacterStore = create<CharacterStore>()(
               lastSaved: new Date(),
             })
           );
-        },
-
-        updateAbilityScore: (ability, value) => {
-          mutate(character => {
-            const newAbilities = {
-              ...character.abilities,
-              [ability]: Math.max(1, Math.min(30, value)),
-            };
-
-            // Auto-update initiative if it's not overridden and dexterity changed
-            let initiative = character.initiative;
-            if (ability === 'dexterity' && !initiative.isOverridden) {
-              initiative = {
-                ...initiative,
-                value: calculateModifier(newAbilities.dexterity),
-              };
-            }
-
-            return {
-              ...character,
-              abilities: newAbilities,
-              initiative,
-            };
-          });
-        },
-
-        updateSkillProficiency: (skill, proficient) => {
-          mutate(character => ({
-            ...character,
-            skills: {
-              ...character.skills,
-              [skill]: {
-                ...character.skills[skill],
-                proficient,
-              },
-            },
-          }));
-        },
-
-        updateSkillExpertise: (skill, expertise) => {
-          mutate(character => ({
-            ...character,
-            skills: {
-              ...character.skills,
-              [skill]: {
-                ...character.skills[skill],
-                expertise,
-              },
-            },
-          }));
-        },
-
-        toggleSkillBonusAbility: (skill, ability) => {
-          mutate(character => {
-            const current = character.skills[skill].bonusAbilities || [];
-            const exists = current.includes(ability);
-            const bonusAbilities = exists
-              ? current.filter(a => a !== ability)
-              : [...current, ability];
-            return {
-              ...character,
-              skills: {
-                ...character.skills,
-                [skill]: {
-                  ...character.skills[skill],
-                  bonusAbilities:
-                    bonusAbilities.length > 0 ? bonusAbilities : undefined,
-                },
-              },
-            };
-          });
-        },
-
-        updateSavingThrowProficiency: (ability, proficient) => {
-          mutate(character => ({
-            ...character,
-            savingThrows: {
-              ...character.savingThrows,
-              [ability]: {
-                ...character.savingThrows[ability],
-                proficient,
-              },
-            },
-          }));
-        },
-
-        // Class Features actions
-        toggleJackOfAllTrades: () => {
-          mutate(character => ({
-            ...character,
-            jackOfAllTrades: !character.jackOfAllTrades,
-          }));
         },
 
         // Heroic inspiration management
