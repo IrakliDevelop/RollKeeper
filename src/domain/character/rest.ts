@@ -1,6 +1,7 @@
 // Short and long rest rules: what a rest restores on a character.
 import type { CharacterState, SpellSlots } from '@/types/character';
 import { getActiveClassResources } from '@/utils/classResources';
+import { toggleBuff } from '@/domain/character/buffs';
 import type { RuleEnv } from '@/domain/character/env';
 
 type RestType = 'short' | 'long' | 'dawn';
@@ -139,11 +140,18 @@ function restoreHitPoints(character: CharacterState) {
   };
 }
 
-// Buffs end on a long rest but stay on the sheet to switch on again.
-function deactivateBuffs(character: CharacterState, now: string) {
-  return (character.temporaryBuffs || []).map(buff =>
-    buff.isActive ? { ...buff, isActive: false, updatedAt: now } : buff
-  );
+// Buffs end on a long rest but stay on the sheet to switch on again. Each
+// active buff switches off through the toggle, which also removes its effects.
+function endActiveBuffs(
+  character: CharacterState,
+  env: RuleEnv
+): CharacterState {
+  return (character.temporaryBuffs || [])
+    .filter(buff => buff.isActive)
+    .reduce(
+      (current, buff) => toggleBuff(current, { id: buff.id }, env),
+      character
+    );
 }
 
 // Summons heal to full and lose temp HP and every condition the DM did not set.
@@ -179,10 +187,12 @@ export function takeShortRest(
 }
 
 export function takeLongRest(
-  character: CharacterState,
+  restingCharacter: CharacterState,
   _args: undefined,
   env: RuleEnv
 ): CharacterState {
+  // Buffs end first, so the rest's hit point rule has the last word.
+  const character = endActiveBuffs(restingCharacter, env);
   return {
     ...character,
     trackableTraits: resetAllTraits(character),
@@ -198,7 +208,7 @@ export function takeLongRest(
     // Temp AC switches off but keeps its saved value.
     isTempACActive: false,
     classResources: resetAllClassResources(character),
-    temporaryBuffs: deactivateBuffs(character, env.now),
+    temporaryBuffs: [...(character.temporaryBuffs || [])],
     summons: restoreSummons(character),
     daysSpent: (character.daysSpent || 0) + 1,
   };

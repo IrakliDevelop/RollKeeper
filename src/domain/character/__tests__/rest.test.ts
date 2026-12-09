@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeCharacter } from '@/utils/__tests__/test-utils';
 import type {
+  BuffEffect,
   CharacterState,
   ExtendedFeature,
   MagicItem,
@@ -11,6 +12,7 @@ import type {
 } from '@/types/character';
 import type { Summon } from '@/types/summon';
 import type { RuleEnv } from '@/domain/character/env';
+import { toggleBuff } from '@/domain/character/buffs';
 import { takeLongRest, takeShortRest } from '@/domain/character/rest';
 
 const OLD = '2026-01-01T00:00:00.000Z';
@@ -338,6 +340,181 @@ describe('takeLongRest', () => {
 
   it('does not mutate the input character', () => {
     const before = tired();
+    const copy = snapshot(before);
+    takeLongRest(before, undefined, env);
+    expect(snapshot(before)).toEqual(copy);
+  });
+});
+
+describe('takeLongRest buff effects', () => {
+  const effect = (
+    targetStat: BuffEffect['targetStat'],
+    extra: Partial<BuffEffect> = {}
+  ): BuffEffect => ({
+    id: `${targetStat}-effect`,
+    targetStat,
+    mode: 'add',
+    value: 0,
+    ...extra,
+  });
+
+  const withEffects = (
+    id: string,
+    isActive: boolean,
+    effects: BuffEffect[]
+  ): TemporaryBuff => ({ ...buff(id, isActive), effects });
+
+  const rage = (isActive = true) =>
+    withEffects(
+      'rage',
+      isActive,
+      ['bludgeoning', 'piercing', 'slashing'].map(type =>
+        effect('damageResistance', { targetDamageType: type })
+      )
+    );
+  const fireWard = (isActive = true) =>
+    withEffects('fire-ward', isActive, [
+      effect('damageImmunity', { targetDamageType: 'fire' }),
+    ]);
+  const fearless = (isActive = true) =>
+    withEffects('fearless', isActive, [
+      effect('conditionImmunity', { targetCondition: 'frightened' }),
+    ]);
+  const wildShape = (isActive = true) =>
+    withEffects('wild-shape', isActive, [
+      effect('tempHp', { mode: 'grant', value: 12 }),
+    ]);
+  const haste = (isActive = true) =>
+    withEffects('haste', isActive, [effect('ac', { value: 2 })]);
+
+  // A character whose active buffs were switched on through the toggle, so
+  // the defense lists and temp HP carry their effects.
+  const buffed = (buffs: TemporaryBuff[]): CharacterState => {
+    const base = makeCharacter({
+      hitPoints: {
+        current: 20,
+        max: 44,
+        temporary: 3,
+        calculationMode: 'auto',
+      },
+      damageResistances: ['cold'],
+      damageImmunities: ['poison'],
+      conditionImmunities: ['charmed'],
+      temporaryBuffs: buffs.map(b => ({ ...b, isActive: false })),
+    });
+    const switchedOn = buffs
+      .filter(b => b.isActive)
+      .reduce((c, b) => toggleBuff(c, { id: b.id }, env), base);
+    // Put the original buff objects back so inactive ones carry known refs.
+    return { ...switchedOn, temporaryBuffs: buffs };
+  };
+
+  // What the player gets by switching every active buff off, then resting.
+  const toggledOffThenRested = (character: CharacterState) =>
+    takeLongRest(
+      (character.temporaryBuffs || [])
+        .filter(b => b.isActive)
+        .reduce((c, b) => toggleBuff(c, { id: b.id }, env), character),
+      undefined,
+      env
+    );
+
+  it('removes an active damage resistance buff', () => {
+    const before = buffed([rage()]);
+    expect(before.damageResistances).toEqual([
+      'cold',
+      'bludgeoning',
+      'piercing',
+      'slashing',
+    ]);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.damageResistances).toEqual(['cold']);
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  it('removes an active damage immunity buff', () => {
+    const before = buffed([fireWard()]);
+    expect(before.damageImmunities).toEqual(['poison', 'fire']);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.damageImmunities).toEqual(['poison']);
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  it('removes an active condition immunity buff', () => {
+    const before = buffed([fearless()]);
+    expect(before.conditionImmunities).toEqual(['charmed', 'frightened']);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.conditionImmunities).toEqual(['charmed']);
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  it('still ends a temp HP buff at full HP and no temp HP', () => {
+    const before = buffed([wildShape()]);
+    expect(before.hitPoints.temporary).toBe(12);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.hitPoints).toMatchObject({ current: 44, temporary: 0 });
+    expect(next.temporaryBuffs?.[0]).toMatchObject({ isActive: false });
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  it('switches a plain stat bonus buff off and leaves the lists alone', () => {
+    const before = buffed([haste()]);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.temporaryBuffs?.[0]).toMatchObject({
+      isActive: false,
+      updatedAt: NOW,
+    });
+    expect(next.damageResistances).toEqual(['cold']);
+    expect(next.damageImmunities).toEqual(['poison']);
+    expect(next.conditionImmunities).toEqual(['charmed']);
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  it('leaves inactive buffs and their entries alone', () => {
+    const before = buffed([fireWard(false), rage(), fearless(false)]);
+    // An inactive buff whose entry is on the sheet for another reason.
+    const withEntry = { ...before, damageImmunities: ['poison', 'fire'] };
+    const next = takeLongRest(withEntry, undefined, env);
+    expect(next.temporaryBuffs?.[0]).toBe(before.temporaryBuffs?.[0]);
+    expect(next.temporaryBuffs?.[2]).toBe(before.temporaryBuffs?.[2]);
+    expect(next.temporaryBuffs?.map(b => b.id)).toEqual([
+      'fire-ward',
+      'rage',
+      'fearless',
+    ]);
+    expect(next.temporaryBuffs?.[1]).toMatchObject({
+      isActive: false,
+      updatedAt: NOW,
+    });
+    expect(next.damageResistances).toEqual(['cold']);
+    expect(next.damageImmunities).toEqual(['poison', 'fire']);
+    expect(next.conditionImmunities).toEqual(['charmed']);
+    expect(next).toEqual(toggledOffThenRested(withEntry));
+  });
+
+  it('removes the effects of two active buffs', () => {
+    const before = buffed([rage(), wildShape(false), fearless()]);
+    const next = takeLongRest(before, undefined, env);
+    expect(next.damageResistances).toEqual(['cold']);
+    expect(next.conditionImmunities).toEqual(['charmed']);
+    expect(next.temporaryBuffs?.every(b => !b.isActive)).toBe(true);
+    expect(next.temporaryBuffs?.[1]).toBe(before.temporaryBuffs?.[1]);
+    expect(next).toEqual(toggledOffThenRested(before));
+  });
+
+  // Known limit, same as the toggle: an entry is removed by value, even if
+  // the character also has it for another reason.
+  it('removes a buff entry the character also had on its own', () => {
+    const before = {
+      ...buffed([rage()]),
+      damageResistances: ['bludgeoning', 'piercing', 'slashing'],
+    };
+    const next = takeLongRest(before, undefined, env);
+    expect(next.damageResistances).toEqual([]);
+  });
+
+  it('does not mutate the input character', () => {
+    const before = buffed([rage(), fireWard(), wildShape()]);
     const copy = snapshot(before);
     takeLongRest(before, undefined, env);
     expect(snapshot(before)).toEqual(copy);

@@ -176,6 +176,10 @@ describeMutateActions(
         'isTempACActive',
         'classResources',
         'temporaryBuffs',
+        // Ending an active buff goes through the toggle, which writes these.
+        'damageResistances',
+        'damageImmunities',
+        'conditionImmunities',
         'summons',
         'daysSpent',
       ],
