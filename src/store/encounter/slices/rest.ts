@@ -1,9 +1,16 @@
-// Short and long rests for a combatant, mirrored from the linked NPC.
+// Short and long rests for a combatant, mirrored from the linked NPC. The
+// rules live in @/domain/encounter/rest; the NPC rest calls stay here.
 import { useNPCStore } from '@/store/npcStore';
-import { applyShortRest, applyLongRest } from '@/utils/npcResources';
+import {
+  applyEntityLongRest,
+  applyEntityShortRest,
+  longRestMirror,
+  shortRestMirror,
+  type LongRestMirror,
+  type ShortRestMirror,
+} from '@/domain/encounter/rest';
 import { updateEntityInEncounter } from '@/store/encounter/entities';
-import { isLiveNpcEntry, resolveLinkedNpc } from '@/store/encounter/npcLink';
-import type { MonsterStatBlock, NpcResource } from '@/types/encounter';
+import { resolveLinkedNpc } from '@/store/encounter/npcLink';
 import type { EncounterSlice } from '@/store/encounter/types';
 
 const createShortRestAction: EncounterSlice<'shortRestEntity'> = (
@@ -17,17 +24,13 @@ const createShortRestAction: EncounterSlice<'shortRestEntity'> = (
 
     // Single-calculation rule: when linked, npcStore.shortRestNPC is the
     // one place the resource math runs; the entity copies the results.
-    let npcResources: NpcResource[] | null = null;
-    let npcUsage: Record<string, number> | null = null;
-    let npcBlock: MonsterStatBlock | undefined;
+    let mirror: ShortRestMirror | null = null;
     const linked = resolveLinkedNpc(entity);
     if (linked?.npc) {
       const npc = linked.npc;
       useNPCStore.getState().shortRestNPC(npc.campaignCode, npc.id);
       const fresh = useNPCStore.getState().getNPC(npc.campaignCode, npc.id);
-      npcResources = fresh?.resources ?? [];
-      npcUsage = fresh?.abilityUsage ?? {};
-      npcBlock = fresh?.monsterStatBlock;
+      mirror = shortRestMirror(fresh);
     }
 
     set(state => ({
@@ -35,52 +38,7 @@ const createShortRestAction: EncounterSlice<'shortRestEntity'> = (
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          ...(e.resources
-            ? {
-                resources:
-                  npcResources !== null
-                    ? // Copy authoritative results; deletion is authoritative,
-                      // so ids missing on the NPC are dropped, not rested.
-                      e.resources
-                        .filter(r => npcResources!.some(nr => nr.id === r.id))
-                        .map(r => {
-                          const nr = npcResources!.find(n => n.id === r.id)!;
-                          return { ...r, usesExpended: nr.usesExpended };
-                        })
-                    : applyShortRest(e.resources),
-              }
-            : {}),
-          ...(e.abilities
-            ? {
-                abilities:
-                  npcUsage !== null
-                    ? e.abilities
-                        // Provenance decides: an 'npc'-sourced ability whose
-                        // entry vanished from the NPC was deleted → dropped.
-                        // 'entity'-sourced (combat-added) abilities survive.
-                        .filter(
-                          a =>
-                            a.source !== 'npc' || isLiveNpcEntry(npcBlock, a.id)
-                        )
-                        .map(a => {
-                          if (
-                            a.source === 'npc' &&
-                            isLiveNpcEntry(npcBlock, a.id)
-                          ) {
-                            return { ...a, usedUses: npcUsage![a.id] ?? 0 };
-                          }
-                          return a.restType === 'short'
-                            ? { ...a, usedUses: 0 }
-                            : a;
-                        })
-                    : e.abilities.map(a =>
-                        a.restType === 'short' ? { ...a, usedUses: 0 } : a
-                      ),
-              }
-            : {}),
-        })
+        e => applyEntityShortRest(e, mirror)
       ),
     }));
   },
@@ -93,15 +51,13 @@ const createLongRestAction: EncounterSlice<'longRestEntity'> = (set, get) => ({
     if (!entityBefore) return;
 
     // Mirror first — longRestNPC is where NPC-side math (incl. resources) runs.
-    let npcResources: NpcResource[] | null = null;
-    let npcBlockForLongRest: MonsterStatBlock | undefined;
+    let mirror: LongRestMirror | null = null;
     const linked = resolveLinkedNpc(entityBefore);
     if (linked?.npc) {
       const npc = linked.npc;
       useNPCStore.getState().longRestNPC(npc.campaignCode, npc.id);
       const fresh = useNPCStore.getState().getNPC(npc.campaignCode, npc.id);
-      npcResources = fresh?.resources ?? [];
-      npcBlockForLongRest = fresh?.monsterStatBlock;
+      mirror = longRestMirror(fresh);
     }
 
     set(state => ({
@@ -109,65 +65,7 @@ const createLongRestAction: EncounterSlice<'longRestEntity'> = (set, get) => ({
         state.encounters,
         encounterId,
         entityId,
-        e => ({
-          ...e,
-          currentHp: e.maxHp,
-          tempHp: 0,
-          deathSaves: undefined,
-          hasUsedReaction: false,
-          concentrationSpell: undefined,
-          ...(e.spellcasting
-            ? {
-                spellcasting: {
-                  ...e.spellcasting,
-                  slots: e.spellcasting.slots
-                    ? Object.fromEntries(
-                        Object.entries(e.spellcasting.slots).map(
-                          ([level, slot]) => [level, { ...slot, used: 0 }]
-                        )
-                      )
-                    : undefined,
-                  usedSpells: {},
-                },
-              }
-            : {}),
-          ...(e.hitDice
-            ? { hitDice: { ...e.hitDice, current: e.hitDice.max } }
-            : {}),
-          ...(e.abilities
-            ? {
-                abilities: (npcBlockForLongRest !== undefined
-                  ? e.abilities.filter(
-                      a =>
-                        a.source !== 'npc' ||
-                        isLiveNpcEntry(npcBlockForLongRest, a.id)
-                    )
-                  : e.abilities
-                ).map(a => ({ ...a, usedUses: 0 })),
-              }
-            : {}),
-          ...(e.legendaryActions
-            ? {
-                legendaryActions: {
-                  ...e.legendaryActions,
-                  usedActions: 0,
-                },
-              }
-            : {}),
-          ...(e.resources
-            ? {
-                resources:
-                  npcResources !== null
-                    ? e.resources
-                        .filter(r => npcResources!.some(nr => nr.id === r.id))
-                        .map(r => {
-                          const nr = npcResources!.find(n => n.id === r.id)!;
-                          return { ...r, usesExpended: nr.usesExpended };
-                        })
-                    : applyLongRest(e.resources),
-              }
-            : {}),
-        })
+        e => applyEntityLongRest(e, mirror)
       ),
     }));
   },

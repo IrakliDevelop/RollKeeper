@@ -1,18 +1,16 @@
 // Links between encounter entities and their campaign NPC records in the
 // NPC store: HP write-back, stat-edit write-back, ability reconcile and the
-// linked-NPC lookups the ability, resource and rest actions route through.
+// linked-NPC lookup the ability, resource and rest actions route through.
 import { useNPCStore } from '@/store/npcStore';
 import {
   reconcileEntityAbilities,
   findEntryById,
-  getEntryAbilityConfig,
 } from '@/utils/statBlockAbilities';
 import { buildNpcLibraryPatch } from '@/utils/npcLibrarySync';
 import type {
   CampaignNPC,
   Encounter,
   EncounterEntity,
-  MonsterStatBlock,
 } from '@/types/encounter';
 
 // Sync NPC entity HP/deathSaves back to persistent npcStore
@@ -77,20 +75,6 @@ export function reconcileAbilitiesWithNpc(
       ? { ...a, usedUses: Math.min(usage[a.id] ?? 0, a.maxUses ?? 0) }
       : a
   );
-}
-
-/**
- * True when `id` still resolves to a trackable entry on the linked NPC's
- * stat block — used to decide whether an 'npc'-sourced ability survives a
- * rest. An entry that was deleted, or whose config became untrackable
- * (e.g. its uses/recharge markup was edited away), is not "live".
- */
-export function isLiveNpcEntry(
-  npcBlock: MonsterStatBlock | undefined,
-  id: string
-): boolean {
-  const entry = findEntryById(npcBlock, id);
-  return entry != null && getEntryAbilityConfig(entry) != null;
 }
 
 /**
