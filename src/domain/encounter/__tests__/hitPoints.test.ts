@@ -5,6 +5,7 @@ import {
   applyDamage,
   applyHealing,
 } from '@/domain/encounter/hitPoints';
+import type { EncounterEntity } from '@/types/encounter';
 import { makeEntity } from './fixtures';
 
 describe('applyDamage', () => {
@@ -91,6 +92,57 @@ describe('applyDamage', () => {
   it('adds negative damage to hit points, past max, without temp HP', () => {
     const next = applyDamage(makeEntity({ currentHp: 9, maxHp: 10 }), -3);
     expect(next.currentHp).toBe(12);
+  });
+
+  describe('with temp HP missing or NaN', () => {
+    const withoutTempHp = (overrides: Partial<EncounterEntity> = {}) => {
+      const entity = makeEntity(overrides) as Partial<EncounterEntity>;
+      delete entity.tempHp;
+      return entity as EncounterEntity;
+    };
+
+    it('takes the full hit off a monster and leaves temp HP missing', () => {
+      const next = applyDamage(withoutTempHp({ currentHp: 10 }), 4);
+      expect(next.currentHp).toBe(6);
+      expect(next.tempHp).toBeUndefined();
+    });
+
+    it('takes the full hit off a monster and leaves temp HP NaN', () => {
+      const next = applyDamage(makeEntity({ currentHp: 10, tempHp: NaN }), 4);
+      expect(next.currentHp).toBe(6);
+      expect(next.tempHp).toBeNaN();
+    });
+
+    it('computes NPC death saves from the full hit when temp HP is missing', () => {
+      const next = applyDamage(withoutTempHp({ type: 'npc', currentHp: 3 }), 5);
+      expect(next.currentHp).toBe(0);
+      expect(next.tempHp).toBeUndefined();
+      expect(next.deathSaves).toEqual({
+        successes: 0,
+        failures: 0,
+        isStabilized: false,
+      });
+    });
+
+    it('computes NPC death saves from the full hit when temp HP is NaN', () => {
+      const next = applyDamage(
+        makeEntity({ type: 'npc', currentHp: 3, maxHp: 10, tempHp: NaN }),
+        13
+      );
+      expect(next.currentHp).toBe(0);
+      expect(next.tempHp).toBeNaN();
+      expect(next.deathSaves).toEqual({
+        successes: 0,
+        failures: 3,
+        isStabilized: false,
+      });
+    });
+
+    it('leaves hit points as they are on 0 damage with temp HP missing', () => {
+      const next = applyDamage(withoutTempHp({ currentHp: 7 }), 0);
+      expect(next.currentHp).toBe(7);
+      expect(next.tempHp).toBeUndefined();
+    });
   });
 
   it('does not mutate its input', () => {
