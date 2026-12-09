@@ -42,6 +42,7 @@ import { createConditionsSlice } from '@/store/encounter/slices/conditions';
 import { createAbilityUsesSlice } from '@/store/encounter/slices/abilityUses';
 import { createResourcesSlice } from '@/store/encounter/slices/resources';
 import { createConcentrationSlice } from '@/store/encounter/slices/concentration';
+import { createLairActionsSlice } from '@/store/encounter/slices/lairActions';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -191,21 +192,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
 
       // Lair actions
 
-      useLairAction: (encounterId, entityId, actionId) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              lairActions: e.lairActions?.map(la =>
-                la.id === actionId ? { ...la, usedThisRound: true } : la
-              ),
-            })
-          ),
-        }));
-      },
+      ...createLairActionsSlice(set, get),
 
       // Long rest
 
