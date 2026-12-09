@@ -36,6 +36,7 @@ import { createResourcesSlice } from '@/store/encounter/slices/resources';
 import { createConcentrationSlice } from '@/store/encounter/slices/concentration';
 import { createLairActionsSlice } from '@/store/encounter/slices/lairActions';
 import { createRestSlice } from '@/store/encounter/slices/rest';
+import { createQueriesSlice } from '@/store/encounter/slices/queries';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -193,9 +194,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
 
       // Queries
 
-      getEncountersByCampaign: campaignCode => {
-        return get().encounters.filter(e => e.campaignCode === campaignCode);
-      },
+      ...createQueriesSlice(set, get),
     }),
     {
       name: ENCOUNTER_STORAGE_KEY,
