@@ -22,7 +22,6 @@ import {
   getEntryAbilityConfig,
 } from '@/utils/statBlockAbilities';
 import { queueNpcLibrarySync } from '@/store/npcLibrarySyncQueue';
-import { getDeathSavesAfterDamage } from '@/utils/hpCalculations';
 import type { NpcResource } from '@/types/encounter';
 import { generateId } from '@/store/encounter/ids';
 import {
@@ -45,6 +44,7 @@ import { createEncountersSlice } from '@/store/encounter/slices/encounters';
 import { createEntityManagementSlice } from '@/store/encounter/slices/entityManagement';
 import { createCombatFlowSlice } from '@/store/encounter/slices/combatFlow';
 import { createInitiativeSlice } from '@/store/encounter/slices/initiative';
+import { createHitPointsSlice } from '@/store/encounter/slices/hitPoints';
 import type {
   EncounterStoreState,
   EncounterDeletionTombstone,
@@ -153,70 +153,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
 
       // HP management
 
-      damageEntity: (encounterId, entityId, amount) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => {
-              let remaining = amount;
-              let tempHp = e.tempHp;
-              let currentHp = e.currentHp;
-
-              // Temp HP absorbs damage first
-              if (tempHp > 0) {
-                if (remaining <= tempHp) {
-                  tempHp -= remaining;
-                  remaining = 0;
-                } else {
-                  remaining -= tempHp;
-                  tempHp = 0;
-                }
-              }
-
-              const prevHp = currentHp;
-              currentHp = Math.max(0, currentHp - remaining);
-
-              // Death saves only apply to persistent NPC/custom-monster creatures.
-              const deathSaves =
-                e.type === 'npc' || e.npcSourceId
-                  ? getDeathSavesAfterDamage(
-                      e.deathSaves,
-                      prevHp,
-                      remaining,
-                      e.maxHp
-                    )
-                  : e.deathSaves;
-
-              return { ...e, currentHp, tempHp, deathSaves };
-            }
-          ),
-        }));
-        syncNPCEntityToStore(get().encounters, encounterId, entityId);
-      },
-
-      healEntity: (encounterId, entityId, amount) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => {
-              const newHp = Math.min(e.maxHp, e.currentHp + amount);
-              // Clear death saves when a persistent creature is healed from 0.
-              const deathSaves =
-                e.currentHp <= 0 &&
-                newHp > 0 &&
-                (e.type === 'npc' || e.npcSourceId)
-                  ? undefined
-                  : e.deathSaves;
-              return { ...e, currentHp: newHp, deathSaves };
-            }
-          ),
-        }));
-        syncNPCEntityToStore(get().encounters, encounterId, entityId);
-      },
+      ...createHitPointsSlice(set, get),
 
       setEntityHp: (encounterId, entityId, current, max) => {
         const before = get()
@@ -239,21 +176,6 @@ export const useEncounterStore = create<EncounterStoreState>()(
           .encounters.find(e => e.id === encounterId)
           ?.entities.find(e => e.id === entityId);
         queueLibraryWriteBack(encounterId, before, after);
-      },
-
-      addTempHp: (encounterId, entityId, amount) => {
-        set(state => ({
-          encounters: updateEntityInEncounter(
-            state.encounters,
-            encounterId,
-            entityId,
-            e => ({
-              ...e,
-              // Temp HP doesn't stack — take the higher value
-              tempHp: Math.max(e.tempHp, amount),
-            })
-          ),
-        }));
       },
 
       // Conditions
