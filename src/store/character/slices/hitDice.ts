@@ -1,11 +1,8 @@
 // Hit dice actions of the character store.
 import type { CharacterSlice } from '@/store/character/types';
 
-// resetHalfHitDice is on the store object but not on the CharacterStore
-// interface (pre-existing), so it is typed here as an extra action.
 type HitDiceSlice = CharacterSlice<
-  'useHitDie' | 'restoreHitDice' | 'resetAllHitDice',
-  { resetHalfHitDice: () => void }
+  'useHitDie' | 'restoreHitDice' | 'resetAllHitDice' | 'resetHalfHitDice'
 >;
 
 export const createHitDiceSlice: HitDiceSlice = (set, get, mutate) => ({
