@@ -46,19 +46,21 @@ const FILTER_CONFIG: FilterConfig = {
 
 export function MagicItemsTab() {
   const { editing } = useSheetMode();
-  const {
-    character,
-    addMagicItem,
-    updateMagicItem,
-    deleteMagicItem,
-    attuneMagicItem,
-    reorderMagicItems,
-    expendMagicItemCharge,
-    restoreMagicItemCharge,
-    expendChargePoolAbility,
-    restoreChargePool,
-    setChargePoolUsed,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addMagicItem = useCharacterStore(s => s.addMagicItem);
+  const updateMagicItem = useCharacterStore(s => s.updateMagicItem);
+  const deleteMagicItem = useCharacterStore(s => s.deleteMagicItem);
+  const attuneMagicItem = useCharacterStore(s => s.attuneMagicItem);
+  const reorderMagicItems = useCharacterStore(s => s.reorderMagicItems);
+  const expendMagicItemCharge = useCharacterStore(s => s.expendMagicItemCharge);
+  const restoreMagicItemCharge = useCharacterStore(
+    s => s.restoreMagicItemCharge
+  );
+  const expendChargePoolAbility = useCharacterStore(
+    s => s.expendChargePoolAbility
+  );
+  const restoreChargePool = useCharacterStore(s => s.restoreChargePool);
+  const setChargePoolUsed = useCharacterStore(s => s.setChargePoolUsed);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MagicItem | null>(null);

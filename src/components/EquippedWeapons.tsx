@@ -53,14 +53,12 @@ export const EquippedWeapons: React.FC<EquippedWeaponsProps> = ({
   showDamageRoll,
   animateRoll,
 }) => {
-  const {
-    character,
-    equipWeapon,
-    reorderWeapons,
-    expendWeaponCharge,
-    restoreWeaponCharge,
-    setWeaponChargeUsed,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const equipWeapon = useCharacterStore(s => s.equipWeapon);
+  const reorderWeapons = useCharacterStore(s => s.reorderWeapons);
+  const expendWeaponCharge = useCharacterStore(s => s.expendWeaponCharge);
+  const restoreWeaponCharge = useCharacterStore(s => s.restoreWeaponCharge);
+  const setWeaponChargeUsed = useCharacterStore(s => s.setWeaponChargeUsed);
   const { switchToTab } = useNavigation();
   const weaponListId = useId();
 
