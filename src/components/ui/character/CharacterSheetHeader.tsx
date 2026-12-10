@@ -6,6 +6,7 @@ import { SaveIndicator } from '@/components/ui/feedback/SaveIndicator';
 import { InPlaceTextField } from '@/components/ui/forms/InPlaceTextField';
 import { CharacterActions } from './CharacterActions';
 import { AppHeader } from '@/components/ui/layout/AppHeader';
+import { readStoredCharacter } from '@/lib/storedCharacter';
 import { usePlayerStore } from '@/store/playerStore';
 import { useCharacterStore } from '@/store/characterStore';
 import type { SaveStatus } from '@/types/character';
@@ -66,9 +67,12 @@ export default function CharacterSheetHeader({
     updateCharacter({ avatar: newAvatar });
 
     // Also update the roster blob directly for immediate display feedback.
-    if (playerCharacter?.characterData) {
+    const storedCharacter = playerCharacter
+      ? readStoredCharacter(playerCharacter)
+      : null;
+    if (storedCharacter) {
       updateCharacterData(characterId, {
-        ...playerCharacter.characterData,
+        ...storedCharacter,
         avatar: newAvatar,
       });
     }
