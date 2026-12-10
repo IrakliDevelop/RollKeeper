@@ -18,13 +18,15 @@ import {
 
 interface StoreHandle {
   getState: () => object;
-  persist: { getOptions: () => { version?: number } };
+  persist: { getOptions: () => { version?: number; migrate?: unknown } };
 }
 
 interface MismatchCase {
   name: string;
   key: string;
   seed: Record<string, unknown>;
+  /** The store's persist `version`; bumping it needs a real migration. */
+  version: number;
   load: () => Promise<StoreHandle>;
 }
 
@@ -75,18 +77,21 @@ const CASES: MismatchCase[] = [
   {
     name: 'playerStore',
     key: 'rollkeeper-player-data',
+    version: 1,
     seed: stateOf(PLAYER_DATA_LEGACY),
     load: async () => (await import('@/store/playerStore')).usePlayerStore,
   },
   {
     name: 'dmStore',
     key: 'rollkeeper-dm-data',
+    version: 1,
     seed: stateOf(DM_DATA_LEGACY),
     load: async () => (await import('@/store/dmStore')).useDmStore,
   },
   {
     name: 'magicItemLibraryStore',
     key: 'rollkeeper-dm-magic-item-library',
+    version: 1,
     seed: stateOf(MAGIC_ITEM_LIBRARY_LEGACY),
     load: async () =>
       (await import('@/store/magicItemLibraryStore')).useMagicItemLibraryStore,
@@ -94,6 +99,7 @@ const CASES: MismatchCase[] = [
   {
     name: 'battleMapStore',
     key: 'rollkeeper-battlemap-data',
+    version: 0,
     seed: BATTLE_MAP_SEED,
     load: async () =>
       (await import('@/store/battleMapStore')).useBattleMapStore,
@@ -101,6 +107,7 @@ const CASES: MismatchCase[] = [
   {
     name: 'locationStore',
     key: 'rollkeeper-location-data',
+    version: 0,
     seed: LOCATION_SEED,
     load: async () => (await import('@/store/locationStore')).useLocationStore,
   },
@@ -148,6 +155,13 @@ describe.each(CASES)('$name rehydration across persist versions', c => {
     localStorage.clear();
   });
 
+  it('keeps its persist version and has a migrate', async () => {
+    expect(await versionOf(c.load)).toBe(c.version);
+    expect((await c.load()).persist.getOptions().migrate).toBeTypeOf(
+      'function'
+    );
+  });
+
   it('applies saved state stamped with its own version', async () => {
     const version = await versionOf(c.load);
     const store = await hydrateFrom(c, version);
@@ -161,22 +175,22 @@ describe.each(CASES)('$name rehydration across persist versions', c => {
   it.each([
     ['lower', -1],
     ['higher', 1],
-  ])(
-    'CURRENT BEHAVIOUR: drops saved state stamped with a %s version',
-    async (_label, offset) => {
-      const version = await versionOf(c.load);
-      const defaults = dataOf(await c.load());
+  ])('keeps saved state stamped with a %s version', async (_label, offset) => {
+    const version = await versionOf(c.load);
+    const sameVersion = dataOf(await hydrateFrom(c, version));
 
-      const store = await hydrateFrom(c, version + offset);
+    const store = await hydrateFrom(c, version + offset);
 
-      expect(dataOf(store)).toEqual(defaults);
-      expect(console.error).toHaveBeenCalledWith(
-        expect.stringContaining("couldn't be migrated")
-      );
-      // Still on disk, but the next write of the defaults replaces it.
-      expect(localStorage.getItem(c.key)).toBe(
-        JSON.stringify({ state: c.seed, version: version + offset })
-      );
-    }
-  );
+    expect(dataOf(store)).toEqual(sameVersion);
+    expect(dataOf(store)).toMatchObject(c.seed);
+    expect(console.error).not.toHaveBeenCalled();
+    // zustand writes a migrated result back, stamped with the store's own
+    // version; the saved data itself survives.
+    const stored = JSON.parse(localStorage.getItem(c.key)!) as {
+      state: unknown;
+      version: number;
+    };
+    expect(stored).toEqual({ state: sameVersion, version });
+    expect(stored.state).toMatchObject(c.seed);
+  });
 });

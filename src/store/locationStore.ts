@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
+import { keepPersistedState } from '@/store/persistMigrate';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import type { LocationMap } from '@/types/location';
 
@@ -165,6 +166,7 @@ export const useLocationStore = create<LocationStoreState>()(
     {
       name: LOCATION_STORAGE_KEY,
       storage: createJSONStorage(() => createSafeStorage()),
+      migrate: keepPersistedState,
     }
   )
 );

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
+import { keepPersistedState } from '@/store/persistMigrate';
 import type { CustomMagicItem } from '@/types/magicItemLibrary';
 
 interface MagicItemLibraryState {
@@ -108,6 +109,7 @@ export const useMagicItemLibraryStore = create<MagicItemLibraryState>()(
           : createSafeStorage(localStorage)
       ),
       version: 1,
+      migrate: keepPersistedState,
     }
   )
 );

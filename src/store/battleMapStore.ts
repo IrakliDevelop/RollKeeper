@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createSafeStorage } from '@/lib/safeStorage';
+import { keepPersistedState } from '@/store/persistMigrate';
 import type { BattleMap } from '@/types/battlemap';
 
 const BATTLEMAP_STORAGE_KEY = 'rollkeeper-battlemap-data';
@@ -199,6 +200,7 @@ export const useBattleMapStore = create<BattleMapStoreState>()(
     {
       name: BATTLEMAP_STORAGE_KEY,
       storage: createJSONStorage(() => createSafeStorage()),
+      migrate: keepPersistedState,
     }
   )
 );
