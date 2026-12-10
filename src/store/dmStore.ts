@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { CampaignInfo, type CampaignPageLayout } from '@/types/campaign';
 import { createSafeStorage } from '@/lib/safeStorage';
+import { keepPersistedState } from '@/store/persistMigrate';
 import { FOG_PRESET_LIMITS, parseFogPreset } from '@/lib/fogPreset';
 import type { FogPresetV1 } from '@/types/fogMaterial';
 
@@ -183,6 +184,7 @@ export const useDmStore = create<DmStoreState>()(
       name: DM_STORAGE_KEY,
       storage: createJSONStorage(() => createSafeStorage()),
       version: 1,
+      migrate: keepPersistedState,
     }
   )
 );
