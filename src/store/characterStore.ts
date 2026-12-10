@@ -22,14 +22,13 @@ import { generateId, migrateCharacterData } from '@/store/character/migrate';
 import { withExternalApply } from '@/lib/characterRevision';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
-import { CHARACTER_ACTION_CLASSIFICATION } from '@/store/characterActionClassification';
+import { CANONICAL_ACTION_NAMES } from '@/store/characterActionClassification';
 import { characterWriterLock } from '@/lib/characterWriterLock';
 import {
   advanceWatermark,
   FOLLOWER_RESULTS,
   type CharacterStoreCreator,
   type FollowerResult,
-  type FollowerResults,
 } from '@/store/character/middleware';
 import { withCanonicalMutate } from '@/store/character/mutate';
 import { createHitDiceSlice } from '@/store/character/slices/hitDice';
@@ -74,13 +73,8 @@ function withIntentForwarding(
 ): CharacterStoreCreator {
   return (set, get, store) => {
     const actions = creator(set, get, store);
-    const wrapped: Record<string, unknown> = {
-      ...(actions as unknown as Record<string, unknown>),
-    };
-    for (const [name, klass] of Object.entries(
-      CHARACTER_ACTION_CLASSIFICATION
-    )) {
-      if (klass !== 'CANONICAL') continue;
+    const wrapped: Record<string, unknown> = { ...actions };
+    for (const name of CANONICAL_ACTION_NAMES) {
       const original = wrapped[name];
       if (typeof original !== 'function') continue;
       wrapped[name] = (...args: unknown[]) => {
@@ -88,9 +82,9 @@ function withIntentForwarding(
         if (characterWriterLock.isLeader(characterId)) {
           return (original as (...a: unknown[]) => unknown)(...args);
         }
-        const followerResult = FOLLOWER_RESULTS[
-          name as keyof FollowerResults
-        ] as
+        // The wrapper forwards whatever arguments it was given, so the
+        // per-action signature is widened to unknown arguments here.
+        const followerResult = FOLLOWER_RESULTS[name] as
           | ((c: CharacterState, ...a: unknown[]) => FollowerResult<unknown>)
           | undefined;
         if (!followerResult) {
