@@ -198,117 +198,147 @@ export default function CharacterSheet() {
     }, [addToast])
   );
 
-  const {
-    character,
-    saveStatus,
-    lastSaved,
-    hasUnsavedChanges,
-    updateCharacter,
-    updateAbilityScore,
-    updateSkillProficiency,
-    updateSkillExpertise,
-    toggleSkillBonusAbility,
-    updateSavingThrowProficiency,
-    updateHitPoints,
-    setCurrentHitPoints,
-    updateInitiative,
-    resetInitiativeToDefault,
-    applyDamageToCharacter,
-    applyHealingToCharacter,
-    addTemporaryHPToCharacter,
-    makeDeathSavingThrow,
-    resetDeathSavingThrows,
-    toggleHPCalculationMode,
-    recalculateMaxHP,
-    updateClass,
-    updateLevel,
-    spendSpellSlot,
-    restoreSpellSlot,
-    spendPactMagicSlot,
-    restorePactMagicSlot,
-    resetSpellSlots,
-    resetPactMagicSlots,
-    addExperience,
-    setExperience,
-    applyDmXpAward,
-    addFeature,
-    updateFeature,
-    deleteFeature,
-    addTrait,
-    updateTrait,
-    deleteTrait,
-    addNote,
-    updateNote,
-    deleteNote,
-    reorderNotes,
-    addExtendedFeature,
-    updateExtendedFeature,
-    deleteExtendedFeature,
-    useExtendedFeature,
-    resetExtendedFeatures,
-    reorderExtendedFeatures,
-    toggleFavoriteFeature,
-    migrateTraitsToExtendedFeatures,
-    updateCharacterBackground,
-    exportCharacter,
-    resetCharacter,
-    addHeroicInspiration,
-    updateHeroicInspiration,
-    useHeroicInspiration: spendHeroicInspiration,
-    resetHeroicInspiration,
-    setStackableInspiration,
-    toggleReaction,
-    resetReaction,
-    // Class resource methods
-    useClassResource: expendClassResource,
-    restoreClassResource,
-    resetClassResource,
-    updateTempArmorClass,
-    setTempACActive,
-    toggleJackOfAllTrades,
-    setShieldEquipped,
-    updateShieldBonus,
-    stopConcentration,
-    loadCharacterState,
-    // Multiclass methods
-    addClassLevel,
-    removeClassLevel,
-    updateClassLevel,
-    getClassDisplayString,
-    // Hit dice methods
-    useHitDie,
-    restoreHitDice,
-    resetAllHitDice,
-    // Rest management (centralized)
-    takeShortRest,
-    takeLongRest,
-    // Language and tool proficiency methods
-    addLanguage,
-    deleteLanguage,
-    addToolProficiency,
-    updateToolProficiency,
-    deleteToolProficiency,
-    // Temporary buffs
-    toggleBuff,
-    // Campaign tracking
-    updateDaysSpent,
-    incrementDaysSpent,
-    toggleShareHpWithParty,
-    setSharePartyView,
-    // Easter egg animations
-    showDeathAnimation,
-    clearDeathAnimation,
-    showLevelUpAnimation,
-    levelUpAnimationLevel,
-    clearLevelUpAnimation,
-    addInventoryItem,
-    addMagicItem,
-    deleteInventoryItem,
-    appliedTransferIds,
-    recordAppliedTransfer,
-    clearAppliedTransfer,
-    updateCurrency,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const saveStatus = useCharacterStore(s => s.saveStatus);
+  const lastSaved = useCharacterStore(s => s.lastSaved);
+  const hasUnsavedChanges = useCharacterStore(s => s.hasUnsavedChanges);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
+  const updateAbilityScore = useCharacterStore(s => s.updateAbilityScore);
+  const updateSkillProficiency = useCharacterStore(
+    s => s.updateSkillProficiency
+  );
+  const updateSkillExpertise = useCharacterStore(s => s.updateSkillExpertise);
+  const toggleSkillBonusAbility = useCharacterStore(
+    s => s.toggleSkillBonusAbility
+  );
+  const updateSavingThrowProficiency = useCharacterStore(
+    s => s.updateSavingThrowProficiency
+  );
+  const updateHitPoints = useCharacterStore(s => s.updateHitPoints);
+  const setCurrentHitPoints = useCharacterStore(s => s.setCurrentHitPoints);
+  const updateInitiative = useCharacterStore(s => s.updateInitiative);
+  const resetInitiativeToDefault = useCharacterStore(
+    s => s.resetInitiativeToDefault
+  );
+  const applyDamageToCharacter = useCharacterStore(
+    s => s.applyDamageToCharacter
+  );
+  const applyHealingToCharacter = useCharacterStore(
+    s => s.applyHealingToCharacter
+  );
+  const addTemporaryHPToCharacter = useCharacterStore(
+    s => s.addTemporaryHPToCharacter
+  );
+  const makeDeathSavingThrow = useCharacterStore(s => s.makeDeathSavingThrow);
+  const resetDeathSavingThrows = useCharacterStore(
+    s => s.resetDeathSavingThrows
+  );
+  const toggleHPCalculationMode = useCharacterStore(
+    s => s.toggleHPCalculationMode
+  );
+  const recalculateMaxHP = useCharacterStore(s => s.recalculateMaxHP);
+  const updateClass = useCharacterStore(s => s.updateClass);
+  const updateLevel = useCharacterStore(s => s.updateLevel);
+  const spendSpellSlot = useCharacterStore(s => s.spendSpellSlot);
+  const restoreSpellSlot = useCharacterStore(s => s.restoreSpellSlot);
+  const spendPactMagicSlot = useCharacterStore(s => s.spendPactMagicSlot);
+  const restorePactMagicSlot = useCharacterStore(s => s.restorePactMagicSlot);
+  const resetSpellSlots = useCharacterStore(s => s.resetSpellSlots);
+  const resetPactMagicSlots = useCharacterStore(s => s.resetPactMagicSlots);
+  const addExperience = useCharacterStore(s => s.addExperience);
+  const setExperience = useCharacterStore(s => s.setExperience);
+  const applyDmXpAward = useCharacterStore(s => s.applyDmXpAward);
+  const addFeature = useCharacterStore(s => s.addFeature);
+  const updateFeature = useCharacterStore(s => s.updateFeature);
+  const deleteFeature = useCharacterStore(s => s.deleteFeature);
+  const addTrait = useCharacterStore(s => s.addTrait);
+  const updateTrait = useCharacterStore(s => s.updateTrait);
+  const deleteTrait = useCharacterStore(s => s.deleteTrait);
+  const addNote = useCharacterStore(s => s.addNote);
+  const updateNote = useCharacterStore(s => s.updateNote);
+  const deleteNote = useCharacterStore(s => s.deleteNote);
+  const reorderNotes = useCharacterStore(s => s.reorderNotes);
+  const addExtendedFeature = useCharacterStore(s => s.addExtendedFeature);
+  const updateExtendedFeature = useCharacterStore(s => s.updateExtendedFeature);
+  const deleteExtendedFeature = useCharacterStore(s => s.deleteExtendedFeature);
+  const spendExtendedFeature = useCharacterStore(s => s.useExtendedFeature);
+  const resetExtendedFeatures = useCharacterStore(s => s.resetExtendedFeatures);
+  const reorderExtendedFeatures = useCharacterStore(
+    s => s.reorderExtendedFeatures
+  );
+  const toggleFavoriteFeature = useCharacterStore(s => s.toggleFavoriteFeature);
+  const migrateTraitsToExtendedFeatures = useCharacterStore(
+    s => s.migrateTraitsToExtendedFeatures
+  );
+  const updateCharacterBackground = useCharacterStore(
+    s => s.updateCharacterBackground
+  );
+  const exportCharacter = useCharacterStore(s => s.exportCharacter);
+  const resetCharacter = useCharacterStore(s => s.resetCharacter);
+  const addHeroicInspiration = useCharacterStore(s => s.addHeroicInspiration);
+  const updateHeroicInspiration = useCharacterStore(
+    s => s.updateHeroicInspiration
+  );
+  const spendHeroicInspiration = useCharacterStore(s => s.useHeroicInspiration);
+  const resetHeroicInspiration = useCharacterStore(
+    s => s.resetHeroicInspiration
+  );
+  const setStackableInspiration = useCharacterStore(
+    s => s.setStackableInspiration
+  );
+  const toggleReaction = useCharacterStore(s => s.toggleReaction);
+  const resetReaction = useCharacterStore(s => s.resetReaction);
+  // Class resource methods
+  const expendClassResource = useCharacterStore(s => s.useClassResource);
+  const restoreClassResource = useCharacterStore(s => s.restoreClassResource);
+  const resetClassResource = useCharacterStore(s => s.resetClassResource);
+  const updateTempArmorClass = useCharacterStore(s => s.updateTempArmorClass);
+  const setTempACActive = useCharacterStore(s => s.setTempACActive);
+  const toggleJackOfAllTrades = useCharacterStore(s => s.toggleJackOfAllTrades);
+  const setShieldEquipped = useCharacterStore(s => s.setShieldEquipped);
+  const updateShieldBonus = useCharacterStore(s => s.updateShieldBonus);
+  const stopConcentration = useCharacterStore(s => s.stopConcentration);
+  const loadCharacterState = useCharacterStore(s => s.loadCharacterState);
+  // Multiclass methods
+  const addClassLevel = useCharacterStore(s => s.addClassLevel);
+  const removeClassLevel = useCharacterStore(s => s.removeClassLevel);
+  const updateClassLevel = useCharacterStore(s => s.updateClassLevel);
+  const getClassDisplayString = useCharacterStore(s => s.getClassDisplayString);
+  // Hit dice methods
+  const spendHitDie = useCharacterStore(s => s.useHitDie);
+  const restoreHitDice = useCharacterStore(s => s.restoreHitDice);
+  const resetAllHitDice = useCharacterStore(s => s.resetAllHitDice);
+  // Rest management (centralized)
+  const takeShortRest = useCharacterStore(s => s.takeShortRest);
+  const takeLongRest = useCharacterStore(s => s.takeLongRest);
+  // Language and tool proficiency methods
+  const addLanguage = useCharacterStore(s => s.addLanguage);
+  const deleteLanguage = useCharacterStore(s => s.deleteLanguage);
+  const addToolProficiency = useCharacterStore(s => s.addToolProficiency);
+  const updateToolProficiency = useCharacterStore(s => s.updateToolProficiency);
+  const deleteToolProficiency = useCharacterStore(s => s.deleteToolProficiency);
+  // Temporary buffs
+  const toggleBuff = useCharacterStore(s => s.toggleBuff);
+  // Campaign tracking
+  const updateDaysSpent = useCharacterStore(s => s.updateDaysSpent);
+  const incrementDaysSpent = useCharacterStore(s => s.incrementDaysSpent);
+  const toggleShareHpWithParty = useCharacterStore(
+    s => s.toggleShareHpWithParty
+  );
+  const setSharePartyView = useCharacterStore(s => s.setSharePartyView);
+  // Easter egg animations
+  const showDeathAnimation = useCharacterStore(s => s.showDeathAnimation);
+  const clearDeathAnimation = useCharacterStore(s => s.clearDeathAnimation);
+  const showLevelUpAnimation = useCharacterStore(s => s.showLevelUpAnimation);
+  const levelUpAnimationLevel = useCharacterStore(s => s.levelUpAnimationLevel);
+  const clearLevelUpAnimation = useCharacterStore(s => s.clearLevelUpAnimation);
+  const addInventoryItem = useCharacterStore(s => s.addInventoryItem);
+  const addMagicItem = useCharacterStore(s => s.addMagicItem);
+  const deleteInventoryItem = useCharacterStore(s => s.deleteInventoryItem);
+  const appliedTransferIds = useCharacterStore(s => s.appliedTransferIds);
+  const recordAppliedTransfer = useCharacterStore(s => s.recordAppliedTransfer);
+  const clearAppliedTransfer = useCharacterStore(s => s.clearAppliedTransfer);
+  const updateCurrency = useCharacterStore(s => s.updateCurrency);
 
   // Derive campaign days from local calendar (may be overridden by shared state below)
   const playerCalendar = useCalendarStore(state =>
@@ -1217,7 +1247,7 @@ export default function CharacterSheet() {
                   recalculateMaxHP={recalculateMaxHP}
                   updateHitPoints={updateHitPoints}
                   setCurrentHitPoints={setCurrentHitPoints}
-                  useHitDie={useHitDie}
+                  useHitDie={spendHitDie}
                   restoreHitDice={restoreHitDice}
                   resetAllHitDice={resetAllHitDice}
                   showAttackRoll={showAttackRoll}
@@ -1229,7 +1259,7 @@ export default function CharacterSheet() {
                   addExtendedFeature={addExtendedFeature}
                   updateExtendedFeature={updateExtendedFeature}
                   deleteExtendedFeature={deleteExtendedFeature}
-                  useExtendedFeature={useExtendedFeature}
+                  useExtendedFeature={spendExtendedFeature}
                   resetExtendedFeatures={resetExtendedFeatures}
                   reorderExtendedFeatures={reorderExtendedFeatures}
                   addSpellsFromFeat={handleAddSpellsFromFeat}
