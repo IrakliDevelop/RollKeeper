@@ -36,6 +36,16 @@ interface UseCharacterRosterSyncOptions {
   onLoad?: (loadedCharacterData: CharacterState) => void;
 }
 
+/** A character as compared for the roster write-back, without the
+ * `schemaVersion` stamp: loading a save from before versions existed stamps
+ * it in memory, and that alone must not write the save back. The stamp goes
+ * to the roster with the next real change. */
+function rosterComparable(character: CharacterState): string {
+  const comparable: Partial<CharacterState> = { ...character };
+  delete comparable.schemaVersion;
+  return JSON.stringify(comparable);
+}
+
 /**
  * Ports the sheet page's paired character-load / write-back effects
  * (`src/app/player/characters/[characterId]/page.tsx:387-442`) so both the
@@ -157,8 +167,8 @@ export function useCharacterRosterSync({
       // Deep comparison to prevent unnecessary updates and infinite loops
       const hasActualChanges =
         !lastSyncedCharacterRef.current ||
-        JSON.stringify(lastSyncedCharacterRef.current) !==
-          JSON.stringify(character);
+        rosterComparable(lastSyncedCharacterRef.current) !==
+          rosterComparable(character);
 
       if (hasActualChanges) {
         // Create a deep copy to avoid reference issues

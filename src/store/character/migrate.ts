@@ -49,18 +49,79 @@ function migrateWeaponDamage(weapon: Record<string, unknown>): Weapon {
   } as unknown as Weapon;
 }
 
-// Migration function to handle old character data
-export function migrateCharacterData(character: unknown): CharacterState {
+type CharacterRecord = Record<string, unknown>;
+
+/** One versioned change to the saved character shape. */
+export interface CharacterMigrationStep {
+  /** The schema version a character has after this step. */
+  to: number;
+  migrate: (character: CharacterRecord) => CharacterRecord;
+}
+
+/**
+ * Versioned steps, in ascending `to` order; the last `to` must equal
+ * CHARACTER_SCHEMA_VERSION. A step runs once for a character whose stamped
+ * version is below its `to`. A future shape change adds one step here and
+ * raises CHARACTER_SCHEMA_VERSION.
+ *
+ * 0 → 1 only introduces the stamp. Every repair written before versions
+ * existed stays in normaliseCharacter, which runs on every load, because
+ * none of them can be shown to fix data only once: partial imports, sync
+ * payloads, other tabs and older builds can hand a stamped character any of
+ * the gaps they repair.
+ */
+export const CHARACTER_MIGRATION_STEPS: readonly CharacterMigrationStep[] = [
+  { to: 1, migrate: character => character },
+];
+
+/** The stamped schema version; missing or not a finite number reads as 0. */
+function readSchemaVersion(character: CharacterRecord): number {
+  const version = character.schemaVersion;
+  return typeof version === 'number' && Number.isFinite(version) ? version : 0;
+}
+
+/**
+ * Runs `steps` above the character's stamped version, then the every-load
+ * normalisation, then stamps the version: the last step's `to`, or the
+ * character's own version when that is higher (a save from a newer build is
+ * loaded as it is and never stamped lower).
+ */
+export function migrateCharacterDataWithSteps(
+  character: unknown,
+  steps: readonly CharacterMigrationStep[]
+): CharacterState {
+  const targetVersion = steps[steps.length - 1]?.to ?? 0;
   // Type guard to check if character is an object
   if (!character || typeof character !== 'object') {
     return {
       ...DEFAULT_CHARACTER_STATE,
       id: generateId(),
+      schemaVersion: targetVersion,
     };
   }
 
-  const characterObj = structuredClone(character) as Record<string, unknown>;
+  const fromVersion = readSchemaVersion(character as CharacterRecord);
+  let migrated = structuredClone(character) as CharacterRecord;
+  for (const step of steps) {
+    if (step.to > fromVersion) migrated = step.migrate(migrated);
+  }
+  const result = normaliseCharacter(migrated);
+  result.schemaVersion = Math.max(fromVersion, targetVersion);
+  return result;
+}
 
+/** Migrates a saved character of any age to the current shape. Runs on
+ * every load. */
+export function migrateCharacterData(character: unknown): CharacterState {
+  return migrateCharacterDataWithSteps(character, CHARACTER_MIGRATION_STEPS);
+}
+
+/**
+ * Load-time repairs from before schema versions, unchanged: guesses the
+ * save's age from its shape and fills or fixes what is missing. Runs on
+ * every load, after the versioned steps. `characterObj` is already a copy.
+ */
+function normaliseCharacter(characterObj: CharacterRecord): CharacterState {
   // If it's already a new character with class object, return as-is
   if (characterObj.class && typeof characterObj.class === 'object') {
     const result = characterObj as unknown as CharacterState;

@@ -65,7 +65,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { useCharacterStore } from '@/store/characterStore';
-import { DEFAULT_CHARACTER_STATE } from '@/utils/constants';
+import {
+  CHARACTER_SCHEMA_VERSION,
+  DEFAULT_CHARACTER_STATE,
+} from '@/utils/constants';
 import type { CharacterState } from '@/types/character';
 
 import {
@@ -84,7 +87,14 @@ const DEFAULT_SNAPSHOT = structuredClone(DEFAULT_CHARACTER_STATE);
  * snapshot shows which keys exist). */
 function migrate(input: unknown): CharacterState {
   useCharacterStore.getState().loadCharacterState(input as CharacterState);
-  return structuredClone(useCharacterStore.getState().character);
+  const loaded = structuredClone(useCharacterStore.getState().character);
+  // The load stamps the schema version, the only change the versioning
+  // refactor made to these outputs. Stripped so the snapshots pinned before
+  // it stay as they were; no fixture carries a version of its own.
+  expect(loaded.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
+  const unstamped: Partial<CharacterState> = loaded;
+  delete unstamped.schemaVersion;
+  return loaded;
 }
 
 beforeEach(() => {
