@@ -53,6 +53,18 @@ export function armCanonicalPersistence(characterId: string): void {
   armedCharacterId = characterId;
 }
 
+/** Ids of deleted characters (an active roster tombstone), kept current by
+ * the envelope lifecycle (`src/store/characterEnvelopeLifecycle.ts`). A tab
+ * that still has a deleted character loaded keeps calling setItem; without
+ * this its envelope would come back after the deletion removed it. */
+let retiredCharacterIds: ReadonlySet<string> = new Set();
+export function setRetiredCharacterIds(ids: ReadonlySet<string>): void {
+  retiredCharacterIds = ids;
+}
+export function isCharacterRetired(characterId: string): boolean {
+  return retiredCharacterIds.has(characterId);
+}
+
 interface PersistedShape {
   state?: {
     character?: CharacterState;

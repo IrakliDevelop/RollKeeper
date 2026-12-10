@@ -4,7 +4,11 @@ export interface WriterLockCallbacks {
 
 const LOCK_PREFIX = 'rk-character-writer-';
 
-const locksSupported = (): boolean =>
+/** The Web Locks name of one character's writer lock. */
+export const characterWriterLockName = (characterId: string): string =>
+  LOCK_PREFIX + characterId;
+
+export const locksSupported = (): boolean =>
   typeof navigator !== 'undefined' &&
   typeof BroadcastChannel !== 'undefined' &&
   'locks' in navigator &&
@@ -51,7 +55,7 @@ export class CharacterWriterLock {
     this.abortQueued = abort;
     void navigator.locks
       .request(
-        LOCK_PREFIX + characterId,
+        characterWriterLockName(characterId),
         { mode: 'exclusive', signal: abort.signal },
         () =>
           new Promise<void>(resolve => {
