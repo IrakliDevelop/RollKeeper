@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { exportAllCharactersToFile } from '../fileOperations';
 import {
+  ENVELOPE_MARK,
   ROSTER_MARK,
   STORED_SCENARIOS,
   arrangeScenario,
@@ -16,7 +17,7 @@ import type { CharacterBackup } from '../fileOperations';
 
 const EXPECTED_MARK: Record<StoredScenario, string> = {
   'roster only': ROSTER_MARK,
-  'envelope fresher': ROSTER_MARK,
+  'envelope fresher': ENVELOPE_MARK,
   'envelope staler': ROSTER_MARK,
   'legacy slot holds another character': ROSTER_MARK,
 };
