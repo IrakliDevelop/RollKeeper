@@ -63,14 +63,14 @@ export default function SpellbookClient({
   const [sortBy, setSortBy] = useState<'name' | 'level'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
-  const {
-    character,
-    addSpellToSpellbook,
-    removeSpellFromSpellbook,
-    toggleSpellFavorite,
-    prepareSpell,
-    unprepareSpell,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addSpellToSpellbook = useCharacterStore(s => s.addSpellToSpellbook);
+  const removeSpellFromSpellbook = useCharacterStore(
+    s => s.removeSpellFromSpellbook
+  );
+  const toggleSpellFavorite = useCharacterStore(s => s.toggleSpellFavorite);
+  const prepareSpell = useCharacterStore(s => s.prepareSpell);
+  const unprepareSpell = useCharacterStore(s => s.unprepareSpell);
 
   const [filters, setFilters] = useState<SpellFilters>({
     levels: [],

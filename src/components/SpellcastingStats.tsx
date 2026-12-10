@@ -19,7 +19,8 @@ import { Section } from '@/components/ui/layout/section';
 import { AppIcon } from '@/components/ui/icons';
 
 export function SpellcastingStats({ editing = false }: { editing?: boolean }) {
-  const { character, updateCharacter } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
   const [showOverrides, setShowOverrides] = useState(false);
   const labelId = useId();
 

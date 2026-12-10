@@ -376,13 +376,11 @@ export function QuickSpells({
   showDamageRoll,
   animateRoll,
 }: QuickSpellsProps) {
-  const {
-    character,
-    toggleSpellFavorite,
-    toggleReaction,
-    spendSpellSlot,
-    restoreSpellSlot,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const toggleSpellFavorite = useCharacterStore(s => s.toggleSpellFavorite);
+  const toggleReaction = useCharacterStore(s => s.toggleReaction);
+  const spendSpellSlot = useCharacterStore(s => s.spendSpellSlot);
+  const restoreSpellSlot = useCharacterStore(s => s.restoreSpellSlot);
   const { castSpell } = useCastSpell();
   const totalLevel = getTotalLevel(character);
 

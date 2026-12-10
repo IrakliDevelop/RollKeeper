@@ -31,7 +31,7 @@ export default function SpellFiltersPanel({
   spellCount,
   totalSpells,
 }: SpellFiltersPanelProps) {
-  const { character } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
 
   const handleLevelToggle = (level: number) => {
     const newLevels = filters.levels.includes(level)
