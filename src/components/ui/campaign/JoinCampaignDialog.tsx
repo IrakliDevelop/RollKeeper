@@ -12,6 +12,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/feedback/dialog';
+import { readStoredCharacter } from '@/lib/storedCharacter';
 import { PlayerCharacter } from '@/store/playerStore';
 
 interface JoinCampaignDialogProps {
@@ -87,6 +88,7 @@ export function JoinCampaignDialog({
         return;
       }
 
+      const storedCharacter = readStoredCharacter(character);
       const joinRes = await fetch(`/api/campaign/${trimmedCode}/join`, {
         method: 'POST',
         headers: {
@@ -95,10 +97,10 @@ export function JoinCampaignDialog({
         },
         body: JSON.stringify({
           playerId: character.id,
-          playerName: character.characterData.playerName || character.name,
+          playerName: storedCharacter.playerName || character.name,
           characterId: character.id,
           characterName: character.name,
-          characterData: character.characterData,
+          characterData: storedCharacter,
         }),
       });
 
