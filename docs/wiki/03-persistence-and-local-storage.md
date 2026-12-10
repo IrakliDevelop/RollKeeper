@@ -30,8 +30,25 @@ started by `PersistedStores`) keeps envelopes in step with the roster. After
 the roster hydrates, and whenever it gains an entry, `ensureCharacterEnvelopes`
 (`src/lib/characterEnvelopeBackfill.ts`) writes a missing envelope from the
 stored character, under that character's writer lock and only if no tab holds
-it; it never overwrites a key and stops for the page's life at the first
-failed write, without the quota warning. When a character is deleted (here or
+it; it never overwrites a key. Before each seed it proves room for the seed
+plus `ENVELOPE_SEED_RESERVE_CHARS` (1,000,000 characters, about a fifth of the
+usual 5 MB budget) by writing and removing the scratch key
+`rk-envelope-headroom-probe`, which no backup or migration capture reads and
+which the lifecycle removes at start if a pass was interrupted. It stops for
+the page's life at the first failed probe or write, without the quota
+warning, so a background pass never takes the room the user's next save
+needs.
+
+Seeding cannot race a writer: while the seed is written the lock is held, so
+no tab is the leader, and a tab promoted afterwards adopts the envelope only
+if strictly fresher and merges watermarks by maximum. The one case where a
+seed can be strictly fresher than a loaded tab is a follower that loaded the
+character during the seed's lock hold from a roster copy one storage event
+older than the seeding tab's, which needs a roster blob newer than any
+envelope (a quota-failed envelope write, a device restore, or an older build).
+That follower then adopts what the roster already holds and its watermarks
+are replaced by the seed's empty map; no envelope or leader for the character
+existed to hold watermarks worth keeping, so this is harmless. When a character is deleted (here or
 by an adopted tombstone) its id is refused by the write adapter and its
 envelope is removed once the saved roster records the deletion
 (`src/lib/characterEnvelopeRemoval.ts`). Envelopes without an active
