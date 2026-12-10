@@ -1053,9 +1053,6 @@
     }
   },
   "src/components/ui/character/equipment/WeaponsTab.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }

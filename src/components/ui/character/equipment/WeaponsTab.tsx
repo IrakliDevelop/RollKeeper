@@ -18,10 +18,7 @@ import { useEquipmentFilters } from '@/hooks/useEquipmentFilters';
 import { useSheetMode } from '@/components/ui/character/SheetMode';
 import { EquipmentReorderControls } from './EquipmentReorderControls';
 import { confirmDialog } from '@/components/ui/feedback/confirm-dialog';
-import type {
-  WeaponFormData,
-  WeaponChargeFormData,
-} from '@/components/ui/game/equipment/WeaponForm';
+import type { WeaponFormData } from '@/components/ui/game/equipment/WeaponForm';
 
 const FILTER_CONFIG: FilterConfig = {
   showAttuned: true,
@@ -33,20 +30,24 @@ const FILTER_CONFIG: FilterConfig = {
 
 export function WeaponsTab() {
   const { editing } = useSheetMode();
-  const {
-    character,
-    addWeapon,
-    updateWeapon,
-    deleteWeapon,
-    equipWeapon,
-    reorderWeapons,
-    expendWeaponCharge,
-    restoreWeaponCharge,
-    expendWeaponChargePoolAbility,
-    restoreWeaponChargePool,
-    setWeaponChargePoolUsed,
-    useWeapon,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addWeapon = useCharacterStore(s => s.addWeapon);
+  const updateWeapon = useCharacterStore(s => s.updateWeapon);
+  const deleteWeapon = useCharacterStore(s => s.deleteWeapon);
+  const equipWeapon = useCharacterStore(s => s.equipWeapon);
+  const reorderWeapons = useCharacterStore(s => s.reorderWeapons);
+  const expendWeaponCharge = useCharacterStore(s => s.expendWeaponCharge);
+  const restoreWeaponCharge = useCharacterStore(s => s.restoreWeaponCharge);
+  const expendWeaponChargePoolAbility = useCharacterStore(
+    s => s.expendWeaponChargePoolAbility
+  );
+  const restoreWeaponChargePool = useCharacterStore(
+    s => s.restoreWeaponChargePool
+  );
+  const setWeaponChargePoolUsed = useCharacterStore(
+    s => s.setWeaponChargePoolUsed
+  );
+  const spendWeaponUse = useCharacterStore(s => s.useWeapon);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingWeapon, setEditingWeapon] = useState<Weapon | null>(null);
@@ -205,7 +206,7 @@ export function WeaponsTab() {
                   onExpendChargePoolAbility={expendWeaponChargePoolAbility}
                   onRestoreChargePool={restoreWeaponChargePool}
                   onSetChargePoolUsed={setWeaponChargePoolUsed}
-                  onUse={useWeapon}
+                  onUse={spendWeaponUse}
                   inventoryItems={character.inventoryItems}
                 />
                 {editing && (

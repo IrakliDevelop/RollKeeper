@@ -619,20 +619,18 @@ const LevelSection: React.FC<{
 export const SpellManagement: React.FC<{ editing?: boolean }> = ({
   editing = false,
 }) => {
-  const {
-    character,
-    updateCharacter,
-    reorderSpells,
-    toggleSpellFavorite,
-    spendSpellSlot,
-    restoreSpellSlot,
-    spendPactMagicSlot,
-    startConcentration,
-    stopConcentration,
-    toggleReaction,
-    addSummon,
-    consumeInventoryCost,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
+  const reorderSpells = useCharacterStore(s => s.reorderSpells);
+  const toggleSpellFavorite = useCharacterStore(s => s.toggleSpellFavorite);
+  const spendSpellSlot = useCharacterStore(s => s.spendSpellSlot);
+  const restoreSpellSlot = useCharacterStore(s => s.restoreSpellSlot);
+  const spendPactMagicSlot = useCharacterStore(s => s.spendPactMagicSlot);
+  const startConcentration = useCharacterStore(s => s.startConcentration);
+  const stopConcentration = useCharacterStore(s => s.stopConcentration);
+  const toggleReaction = useCharacterStore(s => s.toggleReaction);
+  const addSummon = useCharacterStore(s => s.addSummon);
+  const consumeInventoryCost = useCharacterStore(s => s.consumeInventoryCost);
   const totalLevel = getTotalLevel(character);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);

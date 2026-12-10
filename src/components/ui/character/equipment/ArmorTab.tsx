@@ -29,14 +29,12 @@ const FILTER_CONFIG: FilterConfig = {
 
 export function ArmorTab() {
   const { editing } = useSheetMode();
-  const {
-    character,
-    addArmorItem,
-    updateArmorItem,
-    deleteArmorItem,
-    equipArmorItem,
-    reorderArmorItems,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addArmorItem = useCharacterStore(s => s.addArmorItem);
+  const updateArmorItem = useCharacterStore(s => s.updateArmorItem);
+  const deleteArmorItem = useCharacterStore(s => s.deleteArmorItem);
+  const equipArmorItem = useCharacterStore(s => s.equipArmorItem);
+  const reorderArmorItems = useCharacterStore(s => s.reorderArmorItems);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingArmor, setEditingArmor] = useState<ArmorItem | null>(null);

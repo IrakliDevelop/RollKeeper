@@ -17,13 +17,11 @@ export const useAutoSave = (options: UseAutoSaveOptions = {}) => {
   const onAfterSaveRef = useRef(onAfterSave);
   onAfterSaveRef.current = onAfterSave;
 
-  const {
-    hasUnsavedChanges,
-    saveStatus,
-    saveCharacter,
-    setSaveStatus,
-    markSaved,
-  } = useCharacterStore();
+  const hasUnsavedChanges = useCharacterStore(s => s.hasUnsavedChanges);
+  const saveStatus = useCharacterStore(s => s.saveStatus);
+  const saveCharacter = useCharacterStore(s => s.saveCharacter);
+  const setSaveStatus = useCharacterStore(s => s.setSaveStatus);
+  const markSaved = useCharacterStore(s => s.markSaved);
 
   const debouncedSave = useCallback(() => {
     if (localPersistenceFailureRef.current) return;

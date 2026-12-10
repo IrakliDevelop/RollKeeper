@@ -12,7 +12,8 @@ export const WeaponProficiencies = ({
 }: {
   editing?: boolean;
 }) => {
-  const { character, updateCharacter } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
   const [specificWeaponInput, setSpecificWeaponInput] = useState('');
 
   const toggleSimpleWeapons = () => {

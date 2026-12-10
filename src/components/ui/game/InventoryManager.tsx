@@ -13,14 +13,12 @@ interface InventoryManagerProps {
 export default function InventoryManager({
   onSendItem,
 }: InventoryManagerProps) {
-  const {
-    character,
-    addInventoryItem,
-    updateInventoryItem,
-    deleteInventoryItem,
-    updateItemQuantity,
-    reorderInventoryItems,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addInventoryItem = useCharacterStore(s => s.addInventoryItem);
+  const updateInventoryItem = useCharacterStore(s => s.updateInventoryItem);
+  const deleteInventoryItem = useCharacterStore(s => s.deleteInventoryItem);
+  const updateItemQuantity = useCharacterStore(s => s.updateItemQuantity);
+  const reorderInventoryItems = useCharacterStore(s => s.reorderInventoryItems);
 
   return (
     <div className="space-y-6">

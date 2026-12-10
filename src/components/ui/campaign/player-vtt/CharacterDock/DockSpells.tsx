@@ -33,7 +33,7 @@ export interface DockSpellsProps {
 
 /** Dock's Spells section: search, per-level groups with slot pips, and the cast flow. */
 export function DockSpells(props: DockSpellsProps) {
-  const { character } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
   const {
     castingSpell,
     viewingSpell,

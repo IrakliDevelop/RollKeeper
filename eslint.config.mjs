@@ -255,6 +255,23 @@ const eslintConfig = [
       ],
     },
   },
+  {
+    // A bare useCharacterStore() subscribes to the whole store, so the caller
+    // re-renders on every save-status or watermark change. Select what it reads.
+    files: ["src/**/*.{ts,tsx,js,jsx,mjs}"],
+    ignores: [...TEST_FILES, ...STORY_FILES],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.name='useCharacterStore'][arguments.length=0]",
+          message:
+            "Pass a selector to useCharacterStore (e.g. useCharacterStore(s => s.character)); a bare call re-renders on every store change.",
+        },
+      ],
+    },
+  },
   globalIgnores([
     "storybook-static/**",
     "claude_design/**",

@@ -214,4 +214,40 @@ describe('useAutoSave', () => {
 
     expect(result.current.hasUnsavedChanges).toBe(true);
   });
+
+  it('reflects saveStatus changes in the return value', () => {
+    setupStore();
+
+    const { result } = renderHook(() => useAutoSave());
+
+    act(() => {
+      useCharacterStore.setState({ saveStatus: 'error' });
+    });
+
+    expect(result.current.saveStatus).toBe('error');
+  });
+
+  it('does not restart the debounce for further edits while changes are unsaved', () => {
+    const { mockSaveCharacter } = setupStore();
+
+    renderHook(() => useAutoSave({ delay: 500 }));
+
+    act(() => {
+      useCharacterStore.getState().updateCharacter({ name: 'First edit' });
+    });
+    expect(useCharacterStore.getState().hasUnsavedChanges).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    act(() => {
+      useCharacterStore.getState().updateCharacter({ name: 'Second edit' });
+    });
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    // The save fires 500ms after the first edit, not after the second.
+    expect(mockSaveCharacter).toHaveBeenCalledTimes(1);
+  });
 });

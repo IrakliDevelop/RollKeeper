@@ -21,13 +21,13 @@ export default function PersonalSpellbook({
   sortBy = 'name',
   sortOrder = 'asc',
 }: PersonalSpellbookProps) {
-  const {
-    character,
-    removeSpellFromSpellbook,
-    toggleSpellFavorite,
-    prepareSpell,
-    unprepareSpell,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const removeSpellFromSpellbook = useCharacterStore(
+    s => s.removeSpellFromSpellbook
+  );
+  const toggleSpellFavorite = useCharacterStore(s => s.toggleSpellFavorite);
+  const prepareSpell = useCharacterStore(s => s.prepareSpell);
+  const unprepareSpell = useCharacterStore(s => s.unprepareSpell);
 
   const knownSpells = useMemo(() => {
     return (character.spellbook?.knownSpells || [])

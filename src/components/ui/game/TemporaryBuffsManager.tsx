@@ -842,14 +842,12 @@ function BuffForm({
 // ============================================================
 
 export default function TemporaryBuffsManager() {
-  const {
-    character,
-    addBuff,
-    updateBuff,
-    toggleBuff,
-    deleteBuff,
-    clearAllBuffs,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addBuff = useCharacterStore(s => s.addBuff);
+  const updateBuff = useCharacterStore(s => s.updateBuff);
+  const toggleBuff = useCharacterStore(s => s.toggleBuff);
+  const deleteBuff = useCharacterStore(s => s.deleteBuff);
+  const clearAllBuffs = useCharacterStore(s => s.clearAllBuffs);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingBuffId, setEditingBuffId] = useState<string | null>(null);
   const addButtonRef = React.useRef<HTMLButtonElement>(null);

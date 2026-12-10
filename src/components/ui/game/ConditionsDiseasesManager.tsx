@@ -38,18 +38,18 @@ type TabType = 'conditions' | 'buffs' | 'diseases';
 type Effect = ActiveCondition | ActiveDisease;
 
 export default function ConditionsDiseasesManager() {
-  const {
-    character,
-    addCondition,
-    updateCondition,
-    removeCondition,
-    addDisease,
-    updateDisease,
-    removeDisease,
-    setExhaustionVariant,
-    clearNonBuffConditions,
-    clearAllDiseases,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addCondition = useCharacterStore(s => s.addCondition);
+  const updateCondition = useCharacterStore(s => s.updateCondition);
+  const removeCondition = useCharacterStore(s => s.removeCondition);
+  const addDisease = useCharacterStore(s => s.addDisease);
+  const updateDisease = useCharacterStore(s => s.updateDisease);
+  const removeDisease = useCharacterStore(s => s.removeDisease);
+  const setExhaustionVariant = useCharacterStore(s => s.setExhaustionVariant);
+  const clearNonBuffConditions = useCharacterStore(
+    s => s.clearNonBuffConditions
+  );
+  const clearAllDiseases = useCharacterStore(s => s.clearAllDiseases);
   const [availableConditions, setAvailableConditions] = useState<
     ProcessedCondition[]
   >([]);
