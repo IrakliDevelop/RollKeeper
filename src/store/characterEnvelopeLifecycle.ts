@@ -1,6 +1,7 @@
 import { isStorageInMemoryOnly } from '@/lib/browserStorage';
 import { setRetiredCharacterIds } from '@/lib/characterCanonicalStorage';
 import {
+  clearEnvelopeHeadroomProbe,
   ensureCharacterEnvelopes,
   type ExclusiveCharacterRunner,
 } from '@/lib/characterEnvelopeBackfill';
@@ -43,6 +44,8 @@ export function startCharacterEnvelopeLifecycle(
   options: CharacterEnvelopeLifecycleOptions = {}
 ): () => void {
   if (typeof window === 'undefined') return () => {};
+  // A pass interrupted mid-probe (crash, closed tab) may have left it.
+  clearEnvelopeHeadroomProbe();
   // zustand persist leaves the API out when the browser refuses storage.
   const persistApi = (usePlayerStore as Partial<typeof usePlayerStore>).persist;
   if (!persistApi) return () => {};

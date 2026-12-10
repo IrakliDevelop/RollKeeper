@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  ENVELOPE_HEADROOM_PROBE_KEY,
   ensureCharacterEnvelopes,
   type ExclusiveCharacterRunner,
 } from '@/lib/characterEnvelopeBackfill';
@@ -204,7 +205,7 @@ describe('ensureCharacterEnvelopes', () => {
   });
 
   it.each([1, 2])(
-    'stops the pass at a quota failure on write %i without a quota warning',
+    'stops the pass at a quota failure on envelope write %i without a quota warning',
     async failingWrite => {
       const entries = ['char-a', 'char-b', 'char-c'].map(id =>
         rosterEntryFor(storedCharacter(id))
@@ -219,8 +220,11 @@ describe('ensureCharacterEnvelopes', () => {
       const setItem = vi
         .spyOn(Storage.prototype, 'setItem')
         .mockImplementation(function (this: Storage, key, value) {
-          writes += 1;
-          if (writes === failingWrite) {
+          if (key.startsWith('rollkeeper-character:')) writes += 1;
+          if (
+            key.startsWith('rollkeeper-character:') &&
+            writes === failingWrite
+          ) {
             throw new DOMException('full', 'QuotaExceededError');
           }
           realSetItem.call(this, key, value);
@@ -230,7 +234,9 @@ describe('ensureCharacterEnvelopes', () => {
       window.removeEventListener(STORAGE_QUOTA_EVENT, onQuota);
 
       expect(result.stopped).toBe('write-failed');
-      expect(setItem).toHaveBeenCalledTimes(failingWrite);
+      expect(writes).toBe(failingWrite);
+      // One headroom probe before each envelope write.
+      expect(setItem).toHaveBeenCalledTimes(failingWrite * 2);
       expect(onQuota).not.toHaveBeenCalled();
       const after = snapshotLocalStorage();
       expect(after[PLAYER_STORAGE_KEY]).toBe(before[PLAYER_STORAGE_KEY]);
@@ -261,7 +267,12 @@ describe('ensureCharacterEnvelopes', () => {
 
     expect(result.stopped).toBe('verify-failed');
     expect(result.seeded).toEqual([]);
-    expect(removeItem).not.toHaveBeenCalled();
+    // Only the headroom probe is ever removed.
+    expect(
+      removeItem.mock.calls.filter(
+        ([key]) => key !== ENVELOPE_HEADROOM_PROBE_KEY
+      )
+    ).toEqual([]);
     expect(window.localStorage.getItem(characterEnvelopeKey('char-b'))).toBe(
       null
     );
