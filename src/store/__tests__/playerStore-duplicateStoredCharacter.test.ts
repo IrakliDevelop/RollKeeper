@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { usePlayerStore } from '@/store/playerStore';
 import {
+  ENVELOPE_MARK,
   ROSTER_MARK,
   STORED_SCENARIOS,
   arrangeScenario,
@@ -19,7 +20,7 @@ import type { PlayerCharacter } from '@/types/player';
 
 const EXPECTED: Record<StoredScenario, { mark: string; revision: number }> = {
   'roster only': { mark: ROSTER_MARK, revision: 3 },
-  'envelope fresher': { mark: ROSTER_MARK, revision: 3 },
+  'envelope fresher': { mark: ENVELOPE_MARK, revision: 4 },
   'envelope staler': { mark: ROSTER_MARK, revision: 3 },
   'legacy slot holds another character': { mark: ROSTER_MARK, revision: 3 },
 };

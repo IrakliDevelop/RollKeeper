@@ -4,6 +4,7 @@ import { createSafeStorage } from '@/lib/safeStorage';
 import { keepPersistedState } from '@/store/persistMigrate';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { initCrossTabRosterSync } from '@/lib/crossTabRosterSync';
+import { readStoredCharacter } from '@/lib/storedCharacter';
 import { CharacterState, CharacterExport } from '@/types/character';
 import type { PlayerCharacter } from '@/types/player';
 import {
@@ -378,7 +379,7 @@ export const usePlayerStore = create<PlayerStoreState>()(
         if (!originalCharacter) return '';
 
         const duplicatedCharacterData = {
-          ...originalCharacter.characterData,
+          ...readStoredCharacter(originalCharacter),
           id: generateId(),
           name: newName,
         };
@@ -433,9 +434,7 @@ export const usePlayerStore = create<PlayerStoreState>()(
         return true;
       },
 
-      exportCharacter: characterId => {
-        return get().getCharacterById(characterId);
-      },
+      exportCharacter: characterId => get().getCharacterById(characterId),
 
       importCharacter: (data, name) => {
         let characterState: CharacterState;
