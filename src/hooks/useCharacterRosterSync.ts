@@ -3,10 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   mergeAppliedTransferIds,
   mergeWatermarks,
-  pickFresherCharacter,
   readCharacterEnvelope,
 } from '@/lib/characterCanonicalStorage';
 import { isStrictlyFresher } from '@/lib/characterFreshness';
+import { readStoredCharacter } from '@/lib/storedCharacter';
 import { useCharacterStore } from '@/store/characterStore';
 import type { CharacterState } from '@/types/character';
 
@@ -108,13 +108,15 @@ export function useCharacterRosterSync({
       if (lastLoadedCharacterRef.current !== currentCharacterId) {
         // Canonical envelope (per-character key, legacy-slot fallback)
         // vs roster entry: strictly fresher wins, envelope wins ties
-        // (spec §migration seed arbitration). The live characterStore
-        // state may be fresher still (storage-event adoption) — never
-        // clobber it with a stale candidate.
+        // (spec §migration seed arbitration; `readStoredCharacter`). The
+        // live characterStore state may be fresher still (storage-event
+        // adoption) — never clobber it with a stale candidate. The
+        // envelope is read again here only for its dedup state below.
         const envelope = readCharacterEnvelope(currentCharacterId);
-        const candidate =
-          pickFresherCharacter(envelope, playerCharacter.characterData) ??
-          playerCharacter.characterData;
+        const candidate = readStoredCharacter({
+          id: currentCharacterId,
+          characterData: playerCharacter.characterData,
+        });
 
         const isStaleCandidate =
           candidate.id === liveCharacter.id &&

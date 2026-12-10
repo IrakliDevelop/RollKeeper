@@ -1,3 +1,4 @@
+import { readStoredCharacter } from '@/lib/storedCharacter';
 import { CharacterExport, CharacterState } from '@/types/character';
 import type { PlayerCharacter } from '@/types/player';
 import { APP_VERSION } from '@/utils/constants';
@@ -25,7 +26,9 @@ function downloadJson(data: unknown, filename: string): void {
 
 /**
  * Export every character as a single backup file the user can re-import. This is
- * the primary safeguard against the localStorage-only data model.
+ * the primary safeguard against the localStorage-only data model. Each entry
+ * carries its stored character (`readStoredCharacter`), so an edit the roster
+ * has not caught up with yet is in the backup.
  */
 export const exportAllCharactersToFile = (
   characters: PlayerCharacter[]
@@ -35,7 +38,10 @@ export const exportAllCharactersToFile = (
     type: 'rollkeeper-backup',
     version: 1,
     exportedAt: new Date().toISOString(),
-    characters,
+    characters: characters.map(entry => ({
+      ...entry,
+      characterData: readStoredCharacter(entry),
+    })),
   };
   downloadJson(backup, `rollkeeper_backup_${timestamp}.json`);
 };
