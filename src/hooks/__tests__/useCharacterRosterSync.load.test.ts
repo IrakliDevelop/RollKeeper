@@ -9,6 +9,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useCharacterRosterSync } from '../useCharacterRosterSync';
 import { useCharacterStore } from '@/store/characterStore';
 import { currentShape } from '@/store/__tests__/characterStore-migrate.fixtures';
+import { CHARACTER_SCHEMA_VERSION } from '@/utils/constants';
 import type { CharacterState } from '@/types/character';
 
 type Props = Parameters<typeof useCharacterRosterSync>[0];
@@ -69,5 +70,9 @@ describe('useCharacterRosterSync with the real load path', () => {
     const written = updateCharacterData.mock.calls[0]![1] as CharacterState;
     expect(written.name).toBe('Renamed');
     expect(written.revision).toBe(13);
+    // The load stamped the schema version; it reaches the roster with this
+    // first real edit.
+    expect('schemaVersion' in rosterData).toBe(false);
+    expect(written.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
   });
 });

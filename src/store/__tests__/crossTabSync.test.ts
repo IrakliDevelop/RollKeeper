@@ -3,7 +3,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { useCharacterStore } from '@/store/characterStore';
 import { initCrossTabCharacterSync } from '@/lib/crossTabCharacterSync';
 import { characterEnvelopeKey } from '@/lib/characterCanonicalStorage';
-import { DEFAULT_CHARACTER_STATE } from '@/utils/constants';
+import {
+  CHARACTER_SCHEMA_VERSION,
+  DEFAULT_CHARACTER_STATE,
+} from '@/utils/constants';
 import type { CharacterState } from '@/types/character';
 
 const baseCharacter = (revision: number, extra: object = {}): CharacterState =>
@@ -76,6 +79,52 @@ describe('cross-tab character envelope sync', () => {
   it('ignores older revisions', () => {
     fireEnvelopeEvent(baseCharacter(4, { name: 'stale' }));
     expect(useCharacterStore.getState().character.revision).toBe(5);
+  });
+
+  describe('schema version stamp', () => {
+    const unstamped = (revision: number, extra: object = {}) => {
+      const character: Partial<CharacterState> = baseCharacter(revision, extra);
+      delete character.schemaVersion;
+      return character as CharacterState;
+    };
+
+    it('a follower adopting a stamped envelope keeps its version and revision', () => {
+      fireEnvelopeEvent(
+        baseCharacter(6, { name: 'stamped', schemaVersion: 1 })
+      );
+      const { character } = useCharacterStore.getState();
+      expect(character.name).toBe('stamped');
+      expect(character.revision).toBe(6);
+      expect(character.schemaVersion).toBe(1);
+    });
+
+    it('adopting an unstamped newer envelope stamps it without a bump', () => {
+      fireEnvelopeEvent(unstamped(6, { name: 'from an older build' }));
+      const { character, hasUnsavedChanges } = useCharacterStore.getState();
+      expect(character.name).toBe('from an older build');
+      expect(character.revision).toBe(6);
+      expect(character.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
+      expect(hasUnsavedChanges).toBe(false);
+    });
+
+    it('a higher version from a newer build is not lowered', () => {
+      fireEnvelopeEvent(baseCharacter(6, { schemaVersion: 999 }));
+      expect(useCharacterStore.getState().character.schemaVersion).toBe(999);
+    });
+
+    it('an envelope that differs only in the stamp is not fresher', () => {
+      fireEnvelopeEvent(unstamped(5, { name: 'unstamped twin' }));
+      expect(useCharacterStore.getState().character.name).not.toBe(
+        'unstamped twin'
+      );
+    });
+
+    it('a leader loading an unstamped save keeps its revision', () => {
+      useCharacterStore.getState().loadCharacterState(unstamped(9));
+      const { character } = useCharacterStore.getState();
+      expect(character.revision).toBe(9);
+      expect(character.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
+    });
   });
 
   describe('appliedTransferIds propagation (Important #2 follow-through)', () => {
