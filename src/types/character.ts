@@ -583,6 +583,10 @@ export interface CharacterState {
   lastMutatedAt?: number;
   /** TAB_ID of the tab that made the last local mutation. Final tiebreak. */
   lastMutatedBy?: string;
+  /** Shape version of this saved character (CHARACTER_SCHEMA_VERSION when
+   * written by this build). Missing on saves from before versions existed;
+   * the load path reads that as 0 and stamps the current version. */
+  schemaVersion: number;
   // Basic Information
   name: string;
   race: string;

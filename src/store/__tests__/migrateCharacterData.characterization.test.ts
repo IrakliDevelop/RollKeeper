@@ -13,7 +13,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { migrateCharacterData } from '@/store/character/migrate';
-import { DEFAULT_CHARACTER_STATE } from '@/utils/constants';
+import {
+  CHARACTER_SCHEMA_VERSION,
+  DEFAULT_CHARACTER_STATE,
+} from '@/utils/constants';
 
 import {
   NON_OBJECT_INPUTS,
@@ -39,12 +42,28 @@ const NOT_IDEMPOTENT = new Set([
 ]);
 
 /** One migration, detached (structuredClone keeps `undefined` keys, so the
- * snapshot shows which keys exist). */
+ * snapshot shows which keys exist). No fixture carries a schema version, so
+ * every output is stamped with the current one. */
+function migrateStamped(input: unknown): Record<string, unknown> {
+  const output = structuredClone(
+    migrateCharacterData(input)
+  ) as unknown as Record<string, unknown>;
+  expect(output.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
+  return output;
+}
+
+/** The output without the `schemaVersion` stamp, which is the only thing the
+ * versioning refactor added: the outputs pinned before it stay as they were. */
+function withoutStamp(
+  output: Record<string, unknown>
+): Record<string, unknown> {
+  const copy = { ...output };
+  delete copy.schemaVersion;
+  return copy;
+}
+
 function migrateOnce(input: unknown): Record<string, unknown> {
-  return structuredClone(migrateCharacterData(input)) as unknown as Record<
-    string,
-    unknown
-  >;
+  return withoutStamp(migrateStamped(input));
 }
 
 beforeEach(() => {
@@ -75,23 +94,23 @@ describe('migrateCharacterData — second run', () => {
   for (const [name, fixture] of Object.entries(ALL_OBJECT_FIXTURES)) {
     if (NOT_IDEMPOTENT.has(name)) {
       it(`${name}: a second run changes the output (pinned)`, () => {
-        const once = migrateOnce(fixture());
-        const twice = migrateOnce(once);
+        const once = migrateStamped(fixture());
+        const twice = migrateStamped(once);
         expect(twice).not.toStrictEqual(once);
-        expect(twice).toMatchSnapshot();
+        expect(withoutStamp(twice)).toMatchSnapshot();
       });
     } else {
       it(`${name}: a second run changes nothing`, () => {
-        const once = migrateOnce(fixture());
-        expect(migrateOnce(once)).toStrictEqual(once);
+        const once = migrateStamped(fixture());
+        expect(migrateStamped(once)).toStrictEqual(once);
       });
     }
   }
 
   for (const [name, input] of Object.entries(NON_OBJECT_INPUTS)) {
     it(`non-object input (${name}): a second run changes nothing`, () => {
-      const once = migrateOnce(input);
-      expect(migrateOnce(once)).toStrictEqual(once);
+      const once = migrateStamped(input);
+      expect(migrateStamped(once)).toStrictEqual(once);
     });
   }
 });

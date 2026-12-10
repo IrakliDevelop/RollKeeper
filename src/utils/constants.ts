@@ -361,10 +361,16 @@ export const BACKGROUNDS = [
   'Sailor',
 ];
 
+/** Shape version of a saved character, stamped on it as `schemaVersion`.
+ * Raise it only together with a new step in CHARACTER_MIGRATION_STEPS
+ * (src/store/character/migrate.ts). */
+export const CHARACTER_SCHEMA_VERSION = 1;
+
 // Default character state
 export const DEFAULT_CHARACTER_STATE = {
   name: '',
   revision: 0,
+  schemaVersion: CHARACTER_SCHEMA_VERSION,
   race: '',
   class: {
     name: '',
