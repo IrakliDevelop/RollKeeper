@@ -70,13 +70,20 @@ export interface CharacterStore
 }
 
 // One slice of the store's actions. Slices get the store's wrapped `set`, its
-// `get` and `mutate`, and return the actions named in K. `Extra` types an
-// action the store object has but the CharacterStore interface does not list.
-export type CharacterSlice<
-  K extends keyof CharacterStore,
-  Extra extends object = object,
-> = (
+// `get` and `mutate`, and return the actions named in K.
+export type CharacterSlice<K extends CharacterActionName> = (
   set: CharacterStoreSet,
   get: CharacterStoreGet,
   mutate: Mutate
-) => Pick<CharacterStore, K> & Extra;
+) => Pick<CharacterStore, K>;
+
+/** Names of the store's actions: every CharacterStore member that is a
+ * function. State fields are excluded. Each one must have an entry in
+ * CHARACTER_ACTION_CLASSIFICATION (characterActionClassification.ts). */
+export type CharacterActionName = {
+  [K in keyof CharacterStore]-?: CharacterStore[K] extends (
+    ...args: never[]
+  ) => unknown
+    ? K
+    : never;
+}[keyof CharacterStore];

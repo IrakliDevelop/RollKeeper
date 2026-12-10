@@ -1,13 +1,17 @@
+import type { CharacterActionName } from '@/store/character/types';
+
 /** Single-writer action classes (spec §Action classification):
  * - CANONICAL: mutates `character`; leader-executed; followers forward as intents.
  * - LOCAL_UI: tab-local flags; always executes locally.
  * - EXTERNAL_APPLY: wholesale adoption/replacement paths; always local, never forwarded.
  * - QUERY: read-only / value-returning; always local.
- * A unit test iterates the live store and fails on any unclassified function —
- * adding a store action REQUIRES adding it here. */
+ * The table is typed against CharacterActionName, so `npm run type-check`
+ * fails on a store action with no entry and on an entry that names no
+ * action. A unit test also checks the live store — adding a store action
+ * REQUIRES adding it here. */
 export type ActionClass = 'CANONICAL' | 'LOCAL_UI' | 'EXTERNAL_APPLY' | 'QUERY';
 
-export const CHARACTER_ACTION_CLASSIFICATION: Record<string, ActionClass> = {
+export const CHARACTER_ACTION_CLASSIFICATION = {
   consumeInventoryCost: 'CANONICAL',
   useWeapon: 'CANONICAL',
   // — core sheet edits —
@@ -65,7 +69,7 @@ export const CHARACTER_ACTION_CLASSIFICATION: Record<string, ActionClass> = {
   useHitDie: 'CANONICAL',
   restoreHitDice: 'CANONICAL',
   resetAllHitDice: 'CANONICAL',
-  resetHalfHitDice: 'CANONICAL', // creator-only (missing from interface — pre-existing)
+  resetHalfHitDice: 'CANONICAL',
   // — concentration —
   startConcentration: 'CANONICAL',
   stopConcentration: 'CANONICAL',
@@ -224,4 +228,31 @@ export const CHARACTER_ACTION_CLASSIFICATION: Record<string, ActionClass> = {
   isMulticlassed: 'QUERY',
   getClassDisplayString: 'QUERY',
   exportCharacter: 'QUERY',
-};
+} as const satisfies Record<CharacterActionName, ActionClass>;
+
+/** Actions a follower tab forwards to the leader instead of running. */
+export type CanonicalActionName = {
+  [K in CharacterActionName]: (typeof CHARACTER_ACTION_CLASSIFICATION)[K] extends 'CANONICAL'
+    ? K
+    : never;
+}[CharacterActionName];
+
+/** Runtime check for an action name that arrives as a plain string, such as
+ * an intent from another tab: true only for a name the table lists. */
+export function isCharacterActionName(
+  name: string
+): name is CharacterActionName {
+  return Object.hasOwn(CHARACTER_ACTION_CLASSIFICATION, name);
+}
+
+function isCanonicalActionName(
+  name: CharacterActionName
+): name is CanonicalActionName {
+  return CHARACTER_ACTION_CLASSIFICATION[name] === 'CANONICAL';
+}
+
+/** The CANONICAL action names, in table order. */
+export const CANONICAL_ACTION_NAMES: readonly CanonicalActionName[] =
+  Object.keys(CHARACTER_ACTION_CLASSIFICATION)
+    .filter(isCharacterActionName)
+    .filter(isCanonicalActionName);

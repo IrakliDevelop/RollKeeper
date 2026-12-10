@@ -22,14 +22,7 @@ function resetStore(overrides: Partial<CharacterState> = {}) {
 const store = () => useCharacterStore.getState();
 const char = () => useCharacterStore.getState().character;
 
-// resetHalfHitDice is wired into the store and the classification table but
-// is missing from the CharacterStore interface, so it needs a cast to call.
-const resetHalfHitDice = () =>
-  (
-    useCharacterStore.getState() as unknown as {
-      resetHalfHitDice: () => void;
-    }
-  ).resetHalfHitDice();
+const resetHalfHitDice = () => useCharacterStore.getState().resetHalfHitDice();
 
 const cls = (
   className: string,

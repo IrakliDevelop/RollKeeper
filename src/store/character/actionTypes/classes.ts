@@ -39,6 +39,7 @@ export interface CharacterClassActions {
   useHitDie: (dieType: string, count?: number) => void;
   restoreHitDice: (dieType: string, count?: number) => void;
   resetAllHitDice: () => void;
+  resetHalfHitDice: () => void;
 
   // Concentration management
   startConcentration: (

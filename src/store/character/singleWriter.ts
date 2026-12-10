@@ -12,15 +12,19 @@ import {
 import { characterWriterLock } from '@/lib/characterWriterLock';
 import { isStrictlyFresher } from '@/lib/characterFreshness';
 import { useCharacterStore } from '@/store/characterStore';
+import { isCharacterActionName } from '@/store/characterActionClassification';
 
 function applyForwardedIntent(intent: CharacterIntent): void {
   const state = useCharacterStore.getState();
-  const action = (state as unknown as Record<string, unknown>)[
-    intent.actionName
-  ];
+  // The name comes from another tab: only a classified action name is run;
+  // anything else is ignored, and the watermark still advances below.
+  const action = isCharacterActionName(intent.actionName)
+    ? state[intent.actionName]
+    : undefined;
   try {
     if (typeof action === 'function') {
       withIntentContext({ tabId: intent.tabId, seq: intent.seq }, () => {
+        // The arguments are not checked against the action's signature.
         (action as (...a: unknown[]) => void)(...intent.args);
       });
     }

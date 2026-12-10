@@ -10,6 +10,7 @@ import {
   planDmXpAward,
 } from '@/store/characterActionResults';
 import type { CharacterStore } from '@/store/character/types';
+import type { CanonicalActionName } from '@/store/characterActionClassification';
 
 export type CharacterStoreCreator = StateCreator<
   CharacterStore,
@@ -107,7 +108,7 @@ export interface FollowerResult<R> {
   forward: boolean;
 }
 export type FollowerResults = {
-  [K in keyof CharacterStore]?: CharacterStore[K] extends (
+  [K in CanonicalActionName]?: CharacterStore[K] extends (
     ...args: infer A
   ) => infer R
     ? (character: CharacterState, ...args: A) => FollowerResult<R>
