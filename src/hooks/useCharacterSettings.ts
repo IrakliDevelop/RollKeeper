@@ -26,8 +26,12 @@ export function useCharacterSettings(characterId: string) {
   const updateCharacterData = usePlayerStore(
     state => state.updateCharacterData
   );
-  const state = useCharacterStore();
-  const { character, loadCharacterState } = state;
+  const character = useCharacterStore(s => s.character);
+  const loadCharacterState = useCharacterStore(s => s.loadCharacterState);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
+  const saveStatus = useCharacterStore(s => s.saveStatus);
+  const lastSaved = useCharacterStore(s => s.lastSaved);
+  const hasUnsavedChanges = useCharacterStore(s => s.hasUnsavedChanges);
   const { isInitialLoad } = useCharacterRosterSync({
     playerCharacter,
     hasHydrated: hydrated,
@@ -46,7 +50,11 @@ export function useCharacterSettings(characterId: string) {
     onAfterSave: afterSave,
   });
   return {
-    ...state,
+    character,
+    updateCharacter,
+    saveStatus,
+    lastSaved,
+    hasUnsavedChanges,
     loading:
       !hydrated ||
       Boolean(
