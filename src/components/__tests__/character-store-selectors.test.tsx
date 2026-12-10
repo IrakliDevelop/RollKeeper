@@ -1,3 +1,4 @@
+import { Profiler } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { SpellcastingStats } from '@/components/SpellcastingStats';
@@ -7,7 +8,9 @@ import { useCharacterStore } from '@/store/characterStore';
 import { makeCharacter, makeWizard } from '@/utils/__tests__/test-utils';
 
 // Components that read the character store must refresh when the character
-// changes through real store actions.
+// changes through real store actions, and (since they select only what they
+// read) must not re-render when unrelated store state such as the save status
+// changes.
 
 const store = () => useCharacterStore.getState();
 
@@ -54,5 +57,29 @@ describe('character store subscribers refresh on character changes', () => {
     expect(screen.getByText('+8')).toBeInTheDocument();
     expect(screen.getByText('16')).toBeInTheDocument();
     expect(screen.queryByText('+7')).toBeNull();
+  });
+});
+
+describe('character store subscribers skip unrelated store changes', () => {
+  it('CurrencyManager does not re-render when only the save status changes', () => {
+    let commits = 0;
+    render(
+      <Profiler id="currency" onRender={() => commits++}>
+        <CurrencyManager />
+      </Profiler>
+    );
+    const afterMount = commits;
+
+    act(() => store().setSaveStatus('saving'));
+    act(() => {
+      useCharacterStore.setState({
+        hasUnsavedChanges: true,
+        lastSaved: new Date(0),
+      });
+    });
+    expect(commits).toBe(afterMount);
+
+    act(() => store().addCurrency('gold', 1));
+    expect(commits).toBe(afterMount + 1);
   });
 });
