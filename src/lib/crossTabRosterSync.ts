@@ -22,7 +22,8 @@ function markerVersion(marker: CharacterDeletionTombstone | undefined): number {
   return Math.max(marker.deletedAt, marker.resolvedAt ?? 0);
 }
 
-function isActiveTombstone(
+/** A deletion marker not undone by a later restore. */
+export function isActiveTombstone(
   marker: CharacterDeletionTombstone | undefined
 ): boolean {
   return Boolean(marker && marker.deletedAt >= (marker.resolvedAt ?? 0));

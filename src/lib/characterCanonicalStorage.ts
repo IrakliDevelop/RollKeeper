@@ -184,7 +184,8 @@ export function pickFresherCharacter(
  * envelope it just read/adopted would violate single-writer at the storage
  * layer (stale-state resurrection window, watermark regression). With no
  * Web Locks support, isLeader() reports every tab as leader — the reduced
- * no-locks guarantee is unchanged. */
+ * no-locks guarantee is unchanged. A deleted character's id (see
+ * `setRetiredCharacterIds`) is never written. */
 export function createPerCharacterStorage(): StateStorage {
   return {
     getItem: () => null,
@@ -197,6 +198,7 @@ export function createPerCharacterStorage(): StateStorage {
         return;
       }
       if (!id || id !== armedCharacterId) return;
+      if (retiredCharacterIds.has(id)) return;
       if (!characterWriterLock.isLeader(id)) return;
       return createSafeStorage(window.localStorage).setItem(
         characterEnvelopeKey(id),
