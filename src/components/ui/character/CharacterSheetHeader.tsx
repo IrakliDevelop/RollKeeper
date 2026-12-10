@@ -50,7 +50,8 @@ export default function CharacterSheetHeader({
   onUpdateName,
   extraHeaderContent,
 }: CharacterSheetHeaderProps) {
-  const { exportCharacter, updateCharacter } = useCharacterStore();
+  const exportCharacter = useCharacterStore(s => s.exportCharacter);
+  const updateCharacter = useCharacterStore(s => s.updateCharacter);
   const { getCharacterById, updateCharacterData } = usePlayerStore();
 
   // Get character data for avatar

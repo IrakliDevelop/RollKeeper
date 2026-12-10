@@ -21,13 +21,13 @@ export interface DockVitalsProps {
 }
 
 export function DockVitals({ addToast }: DockVitalsProps) {
-  const {
-    character,
-    addHeroicInspiration,
-    updateHeroicInspiration,
-    useHeroicInspiration: spendHeroicInspiration,
-    toggleReaction,
-  } = useCharacterStore();
+  const character = useCharacterStore(s => s.character);
+  const addHeroicInspiration = useCharacterStore(s => s.addHeroicInspiration);
+  const updateHeroicInspiration = useCharacterStore(
+    s => s.updateHeroicInspiration
+  );
+  const spendHeroicInspiration = useCharacterStore(s => s.useHeroicInspiration);
+  const toggleReaction = useCharacterStore(s => s.toggleReaction);
   const hpEditor = useHpAmountEditor(addToast);
   const [acOpen, setAcOpen] = useState(false);
 
