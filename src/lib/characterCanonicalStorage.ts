@@ -82,7 +82,10 @@ function parseEnvelope(raw: string | null): CharacterEnvelope | null {
 
 /** Canonical read for one character: per-character envelope, falling back
  * to the legacy single-slot key when it holds the SAME character
- * (read-only migration — the legacy key is never written here). */
+ * (read-only migration — the legacy key is never written here). Either
+ * key counts only when its character has the requested id: a per-character
+ * key holding another character (corrupt or tampered storage) is treated as
+ * absent. */
 export function readCharacterEnvelope(
   characterId: string
 ): CharacterEnvelope | null {
@@ -90,7 +93,7 @@ export function readCharacterEnvelope(
   const envelope = parseEnvelope(
     window.localStorage.getItem(characterEnvelopeKey(characterId))
   );
-  if (envelope) return envelope;
+  if (envelope && envelope.character.id === characterId) return envelope;
   const legacy = parseEnvelope(window.localStorage.getItem(STORAGE_KEY));
   return legacy && legacy.character.id === characterId ? legacy : null;
 }
