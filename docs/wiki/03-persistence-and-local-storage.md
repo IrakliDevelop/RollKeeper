@@ -22,7 +22,20 @@ envelope holds the character, the per-tab intent watermarks and the
 been armed by an explicit load (`armCanonicalPersistence`) and this tab holds
 the writer lock for it. `readCharacterEnvelope` reads the envelope and falls
 back to the old single-slot `rollkeeper-character` key when that key holds
-the same character; the old key is never written.
+the same character; the old key is never written. A per-character key whose
+character has another id is treated as absent.
+
+`startCharacterEnvelopeLifecycle` (`src/store/characterEnvelopeLifecycle.ts`,
+started by `PersistedStores`) keeps envelopes in step with the roster. After
+the roster hydrates, and whenever it gains an entry, `ensureCharacterEnvelopes`
+(`src/lib/characterEnvelopeBackfill.ts`) writes a missing envelope from the
+stored character, under that character's writer lock and only if no tab holds
+it; it never overwrites a key and stops for the page's life at the first
+failed write, without the quota warning. When a character is deleted (here or
+by an adopted tombstone) its id is refused by the write adapter and its
+envelope is removed once the saved roster records the deletion
+(`src/lib/characterEnvelopeRemoval.ts`). Envelopes without an active
+tombstone are never removed.
 
 ## Blocked storage
 
