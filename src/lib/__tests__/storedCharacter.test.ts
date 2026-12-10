@@ -147,9 +147,9 @@ describe('readStoredCharacter', () => {
     );
   });
 
-  it('keeps today’s rule for an envelope whose character has another id', () => {
-    // The app never writes this; the per-character key is not checked
-    // against the character inside it, exactly as the sheet load does.
+  it('ignores an envelope whose character has another id', () => {
+    // The app never writes this; a per-character key holding another
+    // character is treated as absent, exactly as the sheet load does.
     window.localStorage.setItem(
       characterEnvelopeKey('char-1'),
       JSON.stringify({
@@ -161,7 +161,8 @@ describe('readStoredCharacter', () => {
       id: 'char-1',
       characterData: roster({ revision: 3 }),
     });
-    expect(read.id).toBe('char-2');
+    expect(read.id).toBe('char-1');
+    expect(read.revision).toBe(3);
   });
 
   it('looks the envelope up by the blob id, then the entry id', () => {

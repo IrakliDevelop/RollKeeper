@@ -44,6 +44,8 @@ const ROSTER_BLOB_READS: Record<string, number> = {
   'app/player/page.tsx': 2,
   // Sheet load: the loaded character's id, and the blob handed to the reader.
   'hooks/useCharacterRosterSync.ts': 2,
+  // Envelope backfill: checks the blob is usable before seeding from it.
+  'lib/characterEnvelopeBackfill.ts': 1,
   // Compares what each tab's roster holds, by its own blob revision.
   'lib/crossTabRosterSync.ts': 2,
   // Validates the stored roster shape before migration.

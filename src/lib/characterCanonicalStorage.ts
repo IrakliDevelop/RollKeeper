@@ -53,6 +53,18 @@ export function armCanonicalPersistence(characterId: string): void {
   armedCharacterId = characterId;
 }
 
+/** Ids of deleted characters (an active roster tombstone), kept current by
+ * the envelope lifecycle (`src/store/characterEnvelopeLifecycle.ts`). A tab
+ * that still has a deleted character loaded keeps calling setItem; without
+ * this its envelope would come back after the deletion removed it. */
+let retiredCharacterIds: ReadonlySet<string> = new Set();
+export function setRetiredCharacterIds(ids: ReadonlySet<string>): void {
+  retiredCharacterIds = ids;
+}
+export function isCharacterRetired(characterId: string): boolean {
+  return retiredCharacterIds.has(characterId);
+}
+
 interface PersistedShape {
   state?: {
     character?: CharacterState;
@@ -82,7 +94,10 @@ function parseEnvelope(raw: string | null): CharacterEnvelope | null {
 
 /** Canonical read for one character: per-character envelope, falling back
  * to the legacy single-slot key when it holds the SAME character
- * (read-only migration — the legacy key is never written here). */
+ * (read-only migration — the legacy key is never written here). Either
+ * key counts only when its character has the requested id: a per-character
+ * key holding another character (corrupt or tampered storage) is treated as
+ * absent. */
 export function readCharacterEnvelope(
   characterId: string
 ): CharacterEnvelope | null {
@@ -90,7 +105,7 @@ export function readCharacterEnvelope(
   const envelope = parseEnvelope(
     window.localStorage.getItem(characterEnvelopeKey(characterId))
   );
-  if (envelope) return envelope;
+  if (envelope && envelope.character.id === characterId) return envelope;
   const legacy = parseEnvelope(window.localStorage.getItem(STORAGE_KEY));
   return legacy && legacy.character.id === characterId ? legacy : null;
 }
@@ -169,7 +184,8 @@ export function pickFresherCharacter(
  * envelope it just read/adopted would violate single-writer at the storage
  * layer (stale-state resurrection window, watermark regression). With no
  * Web Locks support, isLeader() reports every tab as leader — the reduced
- * no-locks guarantee is unchanged. */
+ * no-locks guarantee is unchanged. A deleted character's id (see
+ * `setRetiredCharacterIds`) is never written. */
 export function createPerCharacterStorage(): StateStorage {
   return {
     getItem: () => null,
@@ -182,6 +198,7 @@ export function createPerCharacterStorage(): StateStorage {
         return;
       }
       if (!id || id !== armedCharacterId) return;
+      if (retiredCharacterIds.has(id)) return;
       if (!characterWriterLock.isLeader(id)) return;
       return createSafeStorage(window.localStorage).setItem(
         characterEnvelopeKey(id),
