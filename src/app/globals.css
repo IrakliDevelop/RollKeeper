@@ -658,35 +658,6 @@ button {
   cursor: pointer;
 }
 
-/* Fieldnotes mounts this menu directly under body, outside the map editor. */
-.fieldnotes-context-menu {
-  @apply type-ui border-divider bg-surface-elevated text-heading rounded-md border p-1;
-  min-width: min(10rem, 100vw);
-  max-height: calc(100dvh - 0.5rem);
-  overflow-y: auto;
-  box-shadow: var(--overlay-shadow);
-}
-
-.fieldnotes-context-menu-item {
-  @apply min-h-8 rounded-sm px-3 py-1.5 text-start pointer-coarse:min-h-11;
-  color: inherit;
-}
-
-.fieldnotes-context-menu-item:enabled:hover,
-.fieldnotes-context-menu-item:focus-visible {
-  background-color: var(--surface-hover);
-}
-
-.fieldnotes-context-menu-item:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.fieldnotes-context-menu-item:disabled {
-  color: var(--faint);
-  cursor: default;
-}
-
 /* Form input text colors — uses semantic tokens */
 /* Wrapped in @layer base so Tailwind utilities (e.g. bg-transparent) can override */
 @layer base {
