@@ -43,10 +43,13 @@ export function applyCopyModification(
   const mod = mapStrings(modification, value =>
     substituteVariables(value, monster)
   );
-  if (property === '_') {
+  if (isStatModification(mod)) {
+    if (property !== '_')
+      throw new Error(`Invalid property for ${mod.mode}: ${property}`);
     applyStatModification(monster, mod);
     return;
   }
+  if (property === '_') throw new Error(`Invalid stat modifier: ${mod.mode}`);
   for (const field of property === '*' ? ENTRY_PROPERTIES : [property]) {
     applyPropertyModification(monster, field, mod);
   }
@@ -54,10 +57,29 @@ export function applyCopyModification(
 
 type Modification = Exclude<CopyModification, 'remove'>;
 
+const STAT_MODES = {
+  setProp: true,
+  addSkills: true,
+  addSenses: true,
+  maxSize: true,
+  scalarMultXp: true,
+  addSpells: true,
+  replaceSpells: true,
+  removeSpells: true,
+};
+type StatModification = Extract<
+  Modification,
+  { mode: keyof typeof STAT_MODES }
+>;
+
+function isStatModification(mod: Modification): mod is StatModification {
+  return Object.hasOwn(STAT_MODES, mod.mode);
+}
+
 function applyPropertyModification(
   monster: JsonFields,
   property: string,
-  mod: Modification
+  mod: Exclude<Modification, StatModification>
 ) {
   switch (mod.mode) {
     case 'replaceTxt':
@@ -79,14 +101,14 @@ function applyPropertyModification(
     case 'insertArr':
       monster[property] = editArray(asArray(monster[property]), mod);
       return;
-    default:
-      throw new Error(
-        `Unsupported bestiary copy modifier for ${property}: ${mod.mode}`
-      );
   }
+  throw new Error(`Unsupported bestiary copy modifier for ${property}`);
 }
 
-function applyStatModification(monster: CopyableMonster, mod: Modification) {
+function applyStatModification(
+  monster: CopyableMonster,
+  mod: StatModification
+) {
   switch (mod.mode) {
     case 'setProp':
       monster[mod.prop] = mod.value;
@@ -108,8 +130,6 @@ function applyStatModification(monster: CopyableMonster, mod: Modification) {
     case 'removeSpells':
       applySpellModification(monster, mod);
       return;
-    default:
-      throw new Error(`Unsupported bestiary stat modifier: ${mod.mode}`);
   }
 }
 
