@@ -319,15 +319,15 @@ async function openSeededMap(
 }
 
 /**
- * Double-clicks the marker element at its actual screen position.
+ * Finds the marker element's actual screen position.
  *
  * The DmLocationEditor's `_fitCameraToMap` adjusts zoom and pan after load,
  * so the seeded camera position (0,0 zoom 1) no longer applies. This helper
  * reads the live camera from `window.__rkStores.viewport` — exposed by
  * `exposeStoreForE2E` — and computes the marker's screen coordinates.
  */
-async function doubleClickMarker(page: Page, elementId: string): Promise<void> {
-  const coords = await page.evaluate(elId => {
+async function markerScreenPosition(page: Page, elementId: string) {
+  return page.evaluate(elId => {
     const vp = window.__rkStores!.viewport!;
     const el = vp.store.getById(elId);
     if (!el) throw new Error(`Element ${elId} not in store`);
@@ -348,13 +348,47 @@ async function doubleClickMarker(page: Page, elementId: string): Promise<void> {
 
     return { x: rect.left + screenLocal.x, y: rect.top + screenLocal.y };
   }, elementId);
+}
 
+async function doubleClickMarker(page: Page, elementId: string): Promise<void> {
+  const coords = await markerScreenPosition(page, elementId);
   await page.mouse.dblclick(coords.x, coords.y);
 }
 
 /** The marker detail dialog — scoped to exclude the Next.js error overlay. */
 function markerDialog(page: Page) {
   return page.getByRole('dialog').filter({ hasText: 'Map marker details' });
+}
+
+for (const [colorScheme, background, foreground] of [
+  ['light', 'rgb(251, 251, 248)', 'rgb(28, 36, 32)'],
+  ['dark', 'rgb(31, 43, 37)', 'rgb(233, 228, 212)'],
+] as const) {
+  test(`battle map context menu has opaque ${colorScheme} theme colors`, async ({
+    browser,
+  }) => {
+    const { context, page } = await openSeededMap(browser, BM1_URL, {
+      colorScheme,
+      viewport: { width: 1440, height: 1000 },
+    });
+    try {
+      await page.getByRole('button', { name: 'Select', exact: true }).click();
+      const { x, y } = await markerScreenPosition(page, 'el-bm1-portal');
+      await page.mouse.click(x, y, { button: 'right' });
+      const menu = page.locator('.fieldnotes-context-menu');
+      await expect(menu).toBeVisible();
+      await expect(menu).toHaveCSS('background-color', background);
+      await expect(menu.getByRole('button', { name: 'Duplicate' })).toHaveCSS(
+        'color',
+        foreground
+      );
+
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
 }
 
 /* ------------------------------------------------------------------ */
