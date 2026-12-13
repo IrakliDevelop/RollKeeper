@@ -12,6 +12,8 @@ import {
 import { singleFlight } from '@/utils/gameDataServer';
 import { formatSourceForDisplay } from './sourceUtils';
 import { parseReferences } from './referenceParser';
+import { createBestiaryCopyResolver } from './bestiaryCopy';
+import type { CopyableMonster, CopyTemplate } from './bestiaryCopy.types';
 
 // Types for data processing
 type StringOrObjectItem =
@@ -323,28 +325,50 @@ async function buildAllBestiary(): Promise<ProcessedMonster[]> {
   const files = await fs.readdir(bestiaryDir);
   const jsonFiles = files.filter(file => file.endsWith('.json'));
 
-  const allMonsters: ProcessedMonster[] = [];
+  const rawMonsters: Array<{ monster: CopyableMonster; file: string }> = [];
+  const templates: CopyTemplate[] = [];
 
   for (const file of jsonFiles) {
     try {
       const filePath = path.join(bestiaryDir, file);
       const fileContent = await fs.readFile(filePath, 'utf-8');
-      const data = JSON.parse(fileContent);
+      const data: {
+        monster?: CopyableMonster[];
+        monsterTemplate?: CopyTemplate[];
+      } = JSON.parse(fileContent);
 
       if (data.monster && Array.isArray(data.monster)) {
-        for (const rawMonster of data.monster) {
-          try {
-            allMonsters.push(processMonster(rawMonster));
-          } catch (error) {
-            console.error(
-              `Error processing monster "${rawMonster.name}" in ${file}:`,
-              error
-            );
+        for (const monster of data.monster) {
+          if (
+            typeof monster?.name !== 'string' ||
+            typeof monster.source !== 'string'
+          ) {
+            console.error(`Invalid bestiary record in ${file}`);
+            continue;
           }
+          rawMonsters.push({ monster, file });
         }
       }
+      if (Array.isArray(data.monsterTemplate))
+        templates.push(...data.monsterTemplate);
     } catch (error) {
       console.error(`Error loading or parsing ${file}:`, error);
+    }
+  }
+
+  const resolveCopy = createBestiaryCopyResolver(
+    rawMonsters.map(({ monster }) => monster),
+    templates
+  );
+  const allMonsters: ProcessedMonster[] = [];
+  for (const { monster, file } of rawMonsters) {
+    try {
+      allMonsters.push(processMonster(resolveCopy(monster)));
+    } catch (error) {
+      console.error(
+        `Error processing monster "${monster.name}" in ${file}:`,
+        error
+      );
     }
   }
 

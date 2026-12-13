@@ -66,7 +66,7 @@ export interface ProcessedSpellLevel {
 
 export interface RawMonsterData {
   name: string;
-  size?: string;
+  size?: string | string[];
   type?: string | { type: string; tags: string[] };
   alignment?: (
     | string
@@ -121,6 +121,8 @@ export interface RawSpellcasting {
   name: string;
   type?: string;
   headerEntries?: string[];
+  will?: string[];
+  daily?: Record<string, string[]>;
   spells?: Record<
     string,
     {
