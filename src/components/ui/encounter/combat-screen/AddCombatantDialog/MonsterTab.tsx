@@ -2,7 +2,7 @@
 
 import React from 'react';
 import type { ProcessedMonster } from '@/types/bestiary';
-import type { PlayerDisposition } from '@/types/encounter';
+import type { CampaignNPC, PlayerDisposition } from '@/types/encounter';
 import { MonsterSearch } from './MonsterSearch';
 import { MonsterDetail } from './MonsterDetail';
 import { StatBlockEditor } from './StatBlockEditor';
@@ -10,6 +10,8 @@ import { useMonsterSearch } from '@/hooks/useMonsterSearch';
 import type { MonsterEditDraft } from './monsterEditDraft';
 
 interface MonsterTabProps {
+  customMonsters: CampaignNPC[];
+  onAddSavedMonster: (monster: CampaignNPC) => void;
   selected: ProcessedMonster | null;
   onSelect: (m: ProcessedMonster | null) => void;
   hp: string;
@@ -33,6 +35,8 @@ interface MonsterTabProps {
 }
 
 export function MonsterTab({
+  customMonsters,
+  onAddSavedMonster,
   selected,
   onSelect,
   hp,
@@ -126,6 +130,7 @@ export function MonsterTab({
       onSelect={handleSelect}
       onLoadMore={loadMore}
       onRetryLoadMore={retryLoadMore}
+      savedMonsters={{ creatures: customMonsters, onAdd: onAddSavedMonster }}
     />
   );
 }

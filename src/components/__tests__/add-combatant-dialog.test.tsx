@@ -76,6 +76,7 @@ const npcs: CampaignNPC[] = [
     campaignCode: 'CAMP1',
     name: 'Bone Colossus',
     group: 'Crypt Horrors',
+    tags: ['Undead'],
     kind: 'monster',
     armorClass: '17',
     maxHp: 95,
@@ -189,7 +190,7 @@ describe('AddCombatantDialog', () => {
 
     // Monster tab is default — type in search
     const searchInput = screen.getByRole('textbox', {
-      name: 'Search the bestiary',
+      name: 'Search monsters',
     });
     fireEvent.change(searchInput, { target: { value: 'goblin' } });
 
@@ -224,10 +225,9 @@ describe('AddCombatantDialog', () => {
   it('clamps an unblurred monster count in both footer and added entities', async () => {
     const onAddEntity = vi.fn();
     render(<AddCombatantDialog {...defaultProps} onAddEntity={onAddEntity} />);
-    fireEvent.change(
-      screen.getByRole('textbox', { name: 'Search the bestiary' }),
-      { target: { value: 'goblin' } }
-    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search monsters' }), {
+      target: { value: 'goblin' },
+    });
     await screen.findByText('Goblin');
     fireEvent.click(screen.getByText('Goblin'));
     fireEvent.change(screen.getByRole('textbox', { name: 'Count' }), {
@@ -399,7 +399,58 @@ describe('AddCombatantDialog', () => {
     expect(screen.queryByText('Forest Scout')).not.toBeInTheDocument();
   });
 
-  it('adds a saved custom monster from the Custom tab with its persistent source link', () => {
+  it('finds and adds a saved custom monster from the default Monster search', async () => {
+    const onAddEntity = vi.fn();
+    const onOpenChange = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ monsters: [] }),
+      })
+    );
+
+    try {
+      render(
+        <AddCombatantDialog
+          {...defaultProps}
+          {...{ onAddEntity, onOpenChange }}
+        />
+      );
+      const search = screen.getByRole('textbox', { name: 'Search monsters' });
+      fireEvent.change(search, { target: { value: 'forest' } });
+      expect(screen.queryByText('Forest Scout')).not.toBeInTheDocument();
+      expect(screen.queryByText('Bone Colossus')).not.toBeInTheDocument();
+      for (const value of ['crypt horrors', 'undead']) {
+        fireEvent.change(search, { target: { value } });
+        expect(screen.getByText('Bone Colossus')).toBeInTheDocument();
+      }
+      fireEvent.change(search, { target: { value: '  cOLOSSUS  ' } });
+
+      await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+      expect(screen.queryByText(/no creatures match/i)).not.toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Add Bone Colossus' })
+      );
+
+      expect(onAddEntity).toHaveBeenCalledOnce();
+      expect(onAddEntity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Bone Colossus',
+          type: 'monster',
+          npcSourceId: 'monster1',
+          campaignCode: 'CAMP1',
+          maxHp: 95,
+          armorClass: 17,
+        })
+      );
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('searches and adds a saved custom monster from the Custom tab', () => {
     const onAddEntity = vi.fn();
     render(<AddCombatantDialog {...defaultProps} onAddEntity={onAddEntity} />);
 
@@ -407,6 +458,13 @@ describe('AddCombatantDialog', () => {
       button: 0,
       ctrlKey: false,
     });
+    const search = screen.getByRole('textbox', {
+      name: 'Search saved creatures by name, group, or tag',
+    });
+    fireEvent.change(search, { target: { value: 'forest' } });
+    expect(screen.queryByText('Forest Scout')).not.toBeInTheDocument();
+    expect(screen.queryByText('Bone Colossus')).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: 'colossus' } });
     fireEvent.click(screen.getByText('Bone Colossus'));
 
     expect(onAddEntity).toHaveBeenCalledOnce();
@@ -427,7 +485,7 @@ describe('AddCombatantDialog', () => {
     render(<AddCombatantDialog {...defaultProps} />);
 
     const searchInput = screen.getByRole('textbox', {
-      name: 'Search the bestiary',
+      name: 'Search monsters',
     });
     fireEvent.change(searchInput, { target: { value: 'goblin' } });
 
