@@ -54,6 +54,7 @@ const TOOL_NAMES = [
   'Select',
   'Place token',
   'Draw',
+  'Eraser',
   'Arrow',
   'Measure',
   'Move',

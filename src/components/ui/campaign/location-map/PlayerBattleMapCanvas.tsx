@@ -48,6 +48,7 @@ import { canvasAssetResolver } from './canvasAssets';
 import { useBoardTheme } from './useBoardTheme';
 import { fitPlayerCamera } from './playerCameraFit';
 import { PlayerHandTool } from './PlayerHandTool';
+import { PlayerEraserTool } from './PlayerEraserTool';
 import {
   createManagedBattleMapConnection,
   type BattleMapConnectionStatus,
@@ -176,7 +177,7 @@ const EMPTY_APPLIED_TRANSFER_IDS: string[] = [];
 const PLAYER_TOOLS: { name: string; label: string; Icon: LucideIcon }[] = [
   ...mapToolDefs(['hand', 'select']),
   { name: 'token', label: 'Place token', Icon: CircleUserRound },
-  ...mapToolDefs(['pencil', 'arrow', 'measure', 'path', 'template']),
+  ...mapToolDefs(['pencil', 'eraser', 'arrow', 'measure', 'path', 'template']),
 ];
 
 const ICON_BUTTON_CLASS = 'w-9 shrink-0 px-0';
@@ -513,6 +514,7 @@ export function PlayerBattleMapCanvas({
       selectTool,
       new PlayerTokenTool(color, tokenSrcRef, characterIdRef),
       new PencilTool({ color, width: 3 }),
+      new PlayerEraserTool(() => characterIdRef.current),
       new ArrowTool({ color, width: 2 }),
       new MeasureTool({ feetPerCell: 5 }),
       createMovementPathTool({
