@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/forms/button';
 import { Badge } from '@/components/ui/layout/badge';
 import { Card } from '@/components/ui/layout/card';
 import { AppHeader } from '@/components/ui/layout/AppHeader';
+import { CampaignBackupDialog } from '@/components/ui/campaign/CampaignBackupDialog';
+import { campaignBackupEnabled } from '@/lib/campaignBackup/protocol';
 import { CopyCodeButton } from '@/components/ui/campaign/CopyCodeButton';
 import { CreateCampaignDialog } from '@/components/ui/campaign/CreateCampaignDialog';
 import { DmCloudWorkspaceControls } from '@/components/ui/campaign/DmCloudWorkspaceControls';
@@ -71,6 +73,9 @@ export default function DmDashboardPage() {
   const { dmId, campaigns, addCampaign, removeCampaign } = useDmStore();
   const hasHydrated = useHydration();
 
+  const [backupDialog, setBackupDialog] = useState<
+    CampaignInfo | 'restore' | null
+  >(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [playerCounts, setPlayerCounts] = useState<Record<string, number>>({});
 
@@ -182,6 +187,11 @@ export default function DmDashboardPage() {
       />
 
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+        {campaignBackupEnabled() && (
+          <Button onClick={() => setBackupDialog('restore')}>
+            Restore campaign
+          </Button>
+        )}
         {campaigns.length === 0 ? (
           <>
             <DmCloudWorkspaceControls campaigns={campaigns} dmId={dmId} />
@@ -228,12 +238,23 @@ export default function DmDashboardPage() {
                   playerCount={playerCounts[campaign.code] ?? 0}
                   onDelete={handleDeleteCampaign}
                   onExport={handleExportCampaign}
+                  onBackup={
+                    campaignBackupEnabled() ? setBackupDialog : undefined
+                  }
                 />
               ))}
             </div>
           </>
         )}
       </main>
+
+      {backupDialog && (
+        <CampaignBackupDialog
+          campaign={backupDialog === 'restore' ? undefined : backupDialog}
+          dmId={dmId}
+          onClose={() => setBackupDialog(null)}
+        />
+      )}
 
       <CreateCampaignDialog
         open={createDialogOpen}
@@ -250,11 +271,13 @@ function CampaignCard({
   playerCount,
   onDelete,
   onExport,
+  onBackup,
 }: {
   campaign: CampaignInfo;
   playerCount: number;
   onDelete: (campaign: CampaignInfo) => void;
   onExport: (campaign: CampaignInfo) => void;
+  onBackup?: (campaign: CampaignInfo) => void;
 }) {
   // Spec R2a: the launcher is flag-gated on the client, but the route it
   // links to (`/dm/migrate/[code]`) independently re-checks the SAME flag,
@@ -341,6 +364,11 @@ function CampaignCard({
           >
             <Download size={16} aria-hidden />
           </Button>
+          {onBackup && (
+            <Button size="sm" onClick={() => onBackup(campaign)}>
+              Back up campaign
+            </Button>
+          )}
           {!routed && (
             <Button
               variant="danger"
