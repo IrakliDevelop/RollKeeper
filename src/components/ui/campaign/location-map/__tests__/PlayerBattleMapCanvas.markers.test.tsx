@@ -5,7 +5,7 @@ import React from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, within, cleanup, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Viewport, createHtmlElement } from '@fieldnotes/core';
+import { Viewport, createHtmlElement, createStroke } from '@fieldnotes/core';
 
 import { PlayerBattleMapCanvas } from '../PlayerBattleMapCanvas';
 import DmLocationToolOptions from '../DmLocationToolOptions';
@@ -14,6 +14,8 @@ import MarkerDetailPanel from '../MarkerDetailPanel';
 import { MARKER_TOOL_NAME } from '../DmMarkerTool';
 import { MARKER_HTML_TYPE, buildMarkerData } from '../markerData';
 import { PLAYER_TOKEN_KIND } from '../PlayerTokenTool';
+import { playerLayerId } from '../playerLayer';
+import { ANNOTATIONS_LAYER_ID } from '../layerContract';
 import type { PublicMarkerDetail } from '@/types/battlemap';
 import type { CanvasElement } from '@fieldnotes/core';
 
@@ -182,7 +184,7 @@ describe('PlayerBattleMapCanvas: no marker placement, no edit affordance, no kin
     unmount();
   });
 
-  it('has no marker tool: the functional tool list omits MARKER_TOOL_NAME (select is present, ruling out an empty list), and the toolbar button list is exhaustively the eight non-marker tools', () => {
+  it('omits the marker tool from the canvas and lists only player tools in the toolbar', () => {
     stubCanvas();
     const vp = makeViewport();
 
@@ -211,6 +213,7 @@ describe('PlayerBattleMapCanvas: no marker placement, no edit affordance, no kin
       'Select',
       'Place token',
       'Draw',
+      'Eraser',
       'Arrow',
       'Measure',
       'Move',
@@ -219,6 +222,58 @@ describe('PlayerBattleMapCanvas: no marker placement, no edit affordance, no kin
 
     unmount();
     vp.destroy();
+  });
+
+  it('registers a stroke eraser that only erases the player’s own unlocked strokes', () => {
+    stubCanvas();
+    const vp = makeViewport();
+    const { unmount } = renderPlayer();
+    try {
+      fireReady(vp);
+      const tools = vi.mocked(FieldNotesCanvas).mock.calls.at(-1)?.[0]?.tools;
+      const eraser = tools?.find(tool => tool.name === 'eraser');
+      if (!eraser) throw new Error('The player canvas has no eraser');
+
+      const ownLayer = playerLayerId('char-1');
+      const addStroke = (layerId: string, y: number, locked = false) => {
+        const stroke = createStroke({
+          layerId,
+          locked,
+          points: [
+            { x: 20, y, pressure: 0.5 },
+            { x: 80, y, pressure: 0.5 },
+          ],
+        });
+        vp.store.add(stroke);
+        return stroke.id;
+      };
+      const own = addStroke(ownLayer, 40);
+      const ownOnDrag = addStroke(ownLayer, 90);
+      const locked = addStroke(ownLayer, 40, true);
+      const dm = addStroke(ANNOTATIONS_LAYER_ID, 40);
+      const remote = addStroke(playerLayerId('char-2'), 90);
+      const pointer = (y: number) => ({
+        ...vp.camera.worldToScreen({ x: 50, y }),
+        pressure: 0.5,
+        pointerType: 'mouse' as const,
+        shiftKey: false,
+      });
+
+      act(() => {
+        eraser.onPointerDown(pointer(40), vp.toolContext);
+        eraser.onPointerMove(pointer(90), vp.toolContext);
+        eraser.onPointerUp(pointer(90), vp.toolContext);
+      });
+
+      expect(vp.store.getById(own)).toBeUndefined();
+      expect(vp.store.getById(ownOnDrag)).toBeUndefined();
+      expect(vp.store.getById(locked)).toBeDefined();
+      expect(vp.store.getById(dm)).toBeDefined();
+      expect(vp.store.getById(remote)).toBeDefined();
+    } finally {
+      unmount();
+      vp.destroy();
+    }
   });
 
   it('a "ready" player panel state renders no Save, no Delete, no textarea, and no "DM notes" text; mode="dm" on the identical resolved state is the positive control', () => {
