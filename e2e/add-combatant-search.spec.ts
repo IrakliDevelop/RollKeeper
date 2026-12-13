@@ -18,9 +18,7 @@ test('bestiary search finds a goblin in the add-combatant dialog', async ({
   await page.goto(`/dm/campaign/E2E01/encounters/${encounterId}`);
   await page.getByRole('button', { name: 'Add combatant' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add combatant' });
-  await dialog
-    .getByRole('textbox', { name: 'Search the bestiary' })
-    .fill('goblin');
+  await dialog.getByRole('textbox', { name: 'Search monsters' }).fill('goblin');
 
   await expect(dialog.getByText('Goblin', { exact: true })).toBeVisible({
     timeout: 30_000,

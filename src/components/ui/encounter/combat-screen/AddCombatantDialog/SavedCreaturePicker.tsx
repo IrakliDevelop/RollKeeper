@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/forms/button';
 import { stripTags } from '@/utils/parseEntriesToHtml';
 import { statBlockHtmlToPlainText } from '@/utils/statBlockText';
 import type { CampaignNPC } from '@/types/encounter';
+import { matchesSavedCreatureQuery } from './savedCreatureSearch';
 
 interface SavedCreaturePickerProps {
   creatures: CampaignNPC[];
@@ -48,13 +49,7 @@ export function SavedCreaturePicker({
   const filteredCreatures = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return creatures.filter(creature => {
-      const matchesQuery =
-        normalizedQuery.length === 0 ||
-        creature.name.toLocaleLowerCase().includes(normalizedQuery) ||
-        creature.group?.toLocaleLowerCase().includes(normalizedQuery) ||
-        creature.tags?.some(tag =>
-          tag.toLocaleLowerCase().includes(normalizedQuery)
-        );
+      const matchesQuery = matchesSavedCreatureQuery(creature, normalizedQuery);
       const matchesGroup =
         group === ALL_GROUPS ||
         (group === UNGROUPED

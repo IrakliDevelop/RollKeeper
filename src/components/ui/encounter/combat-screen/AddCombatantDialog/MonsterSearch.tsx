@@ -7,6 +7,8 @@ import { Input } from '@/components/ui/forms/input';
 import { Badge } from '@/components/ui/layout/badge';
 import { stripTags } from '@/utils/parseEntriesToHtml';
 import type { ProcessedMonster } from '@/types/bestiary';
+import type { CampaignNPC } from '@/types/encounter';
+import { matchesSavedCreatureQuery } from './savedCreatureSearch';
 
 interface MonsterSearchProps {
   query: string;
@@ -22,6 +24,10 @@ interface MonsterSearchProps {
   onSelect: (m: ProcessedMonster) => void;
   onLoadMore: () => void;
   onRetryLoadMore: () => void;
+  savedMonsters?: {
+    creatures: CampaignNPC[];
+    onAdd: (creature: CampaignNPC) => void;
+  };
 }
 
 export function MonsterSearch({
@@ -38,8 +44,13 @@ export function MonsterSearch({
   onSelect,
   onLoadMore,
   onRetryLoadMore,
+  savedMonsters,
 }: MonsterSearchProps) {
   const searchRef = useRef<HTMLInputElement>(null);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const savedMatches = savedMonsters?.creatures.filter(creature =>
+    matchesSavedCreatureQuery(creature, normalizedQuery)
+  );
 
   return (
     <div className="space-y-3 pb-4">
@@ -48,40 +59,47 @@ export function MonsterSearch({
         value={query}
         onChange={event => onQueryChange(event.target.value)}
         placeholder="Goblin"
-        aria-label="Search the bestiary"
+        aria-label={savedMonsters ? 'Search monsters' : 'Search the bestiary'}
         leftIcon={<Search size={16} />}
         size="sm"
       />
 
-      {loading && (
-        <p role="status" className="text-muted py-8 text-center text-sm">
-          Searching…
-        </p>
-      )}
-      {!loading && error && (
-        <div role="alert" className="py-6 text-center">
-          <p className="text-body text-sm">Bestiary didn&apos;t load.</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              onRetry();
-              searchRef.current?.focus();
-            }}
-            className="mt-2"
-          >
-            Retry search
-          </Button>
+      {savedMonsters && savedMatches && savedMatches.length > 0 && (
+        <div>
+          <h3 className="text-heading text-sm font-bold">
+            Saved custom monsters
+          </h3>
+          <div className="divide-divider divide-y">
+            {savedMatches.map(creature => (
+              <Button
+                key={creature.id}
+                type="button"
+                variant="ghost"
+                fullWidth
+                className="justify-between px-0 text-left"
+                onClick={() => savedMonsters.onAdd(creature)}
+                aria-label={`Add ${creature.name}`}
+              >
+                <span className="truncate">{creature.name}</span>
+                <span className="text-muted shrink-0 text-xs">
+                  {creature.maxHp} HP · AC {creature.armorClass}
+                </span>
+              </Button>
+            ))}
+          </div>
         </div>
       )}
-      {!loading &&
-        !error &&
-        results.length === 0 &&
-        query.trim().length >= 2 && (
-          <p role="status" className="text-muted py-8 text-center text-sm">
-            No creatures match &ldquo;{query}&rdquo;.
-          </p>
-        )}
+
+      <BestiarySearchFeedback
+        query={query}
+        loading={loading}
+        error={error}
+        hasMatches={results.length > 0 || Boolean(savedMatches?.length)}
+        onRetry={() => {
+          onRetry();
+          searchRef.current?.focus();
+        }}
+      />
 
       <div className="border-divider border-t">
         {results.map(m => {
@@ -134,5 +152,51 @@ export function MonsterSearch({
         </div>
       )}
     </div>
+  );
+}
+
+function BestiarySearchFeedback({
+  query,
+  loading,
+  error,
+  hasMatches,
+  onRetry,
+}: {
+  query: string;
+  loading: boolean;
+  error: boolean;
+  hasMatches: boolean;
+  onRetry: () => void;
+}) {
+  if (loading) {
+    return (
+      <p role="status" className="text-muted py-8 text-center text-sm">
+        Searching…
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="py-6 text-center">
+        <p className="text-body text-sm">Bestiary didn&apos;t load.</p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={onRetry}
+          className="mt-2"
+        >
+          Retry search
+        </Button>
+      </div>
+    );
+  }
+
+  if (hasMatches || query.trim().length < 2) return null;
+
+  return (
+    <p role="status" className="text-muted py-8 text-center text-sm">
+      No creatures match &ldquo;{query}&rdquo;.
+    </p>
   );
 }

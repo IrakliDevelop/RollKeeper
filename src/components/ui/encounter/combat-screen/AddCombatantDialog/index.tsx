@@ -202,11 +202,12 @@ export function AddCombatantDialog({
   };
 
   const handleSavedMonsterAdd = (monster: CampaignNPC) => {
+    const fromCustom = tab === 'custom';
     handleAdd(
       buildNpcEntity(monster, {
-        isHidden: cHideName,
-        playerAlias: cAlias || undefined,
-        playerDisposition: cDisposition,
+        isHidden: fromCustom ? cHideName : mHideName,
+        playerAlias: (fromCustom ? cAlias : mAlias) || undefined,
+        playerDisposition: fromCustom ? cDisposition : mDisposition,
         campaignCode,
       })
     );
@@ -260,6 +261,8 @@ export function AddCombatantDialog({
       label: 'Monster',
       content: (
         <MonsterTab
+          customMonsters={customMonsters}
+          onAddSavedMonster={handleSavedMonsterAdd}
           selected={selMonster}
           onSelect={handleMonsterSelect}
           hp={mHp}

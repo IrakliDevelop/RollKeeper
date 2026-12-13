@@ -225,7 +225,7 @@ test('dm: build an encounter from the bestiary and advance a turn', async ({
     await page.getByRole('button', { name: 'Add combatant' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add combatant' });
     await dialog
-      .getByRole('textbox', { name: 'Search the bestiary' })
+      .getByRole('textbox', { name: 'Search monsters' })
       .fill('goblin');
     await dialog.getByText('Goblin', { exact: true }).click();
     await dialog.getByRole('button', { name: 'Add Goblin' }).click();
