@@ -92,7 +92,8 @@ export function useMapPlayerRolls({
       } catch {
         if (!cancelled) setError('Couldn’t check player rolls. Retrying…');
       }
-      if (!cancelled && pending.size) timer = setTimeout(poll, 2000);
+      if (!cancelled && pending.size)
+        timer = setTimeout(() => void poll(), 2000);
     }
     const sending = pushInitiativeRequest(prompt);
     void sending.then(ok => {
