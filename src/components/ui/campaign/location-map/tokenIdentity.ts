@@ -1,6 +1,6 @@
 import type { CanvasElement } from '@fieldnotes/core';
 
-import { PLAYER_TOKEN_KIND } from './PlayerTokenTool';
+export const PLAYER_TOKEN_KIND = 'player';
 
 /**
  * Single source of truth for the combatant token kind. Lives here (not
@@ -45,4 +45,22 @@ export function movableTokenIdentity(
     return { key: rec.characterId, kind: 'player' };
   }
   return null;
+}
+
+/** Character behind a self-placed token or a party token placed by the DM. */
+export function playerTokenCharacterId(
+  el: Readonly<CanvasElement>
+): string | undefined {
+  const { tokenKind, characterId } = el as Partial<{
+    tokenKind: unknown;
+    characterId: unknown;
+  }>;
+  if (
+    (tokenKind === PLAYER_TOKEN_KIND ||
+      (tokenKind === COMBATANT_TOKEN_KIND && movableTokenIdentity(el))) &&
+    typeof characterId === 'string' &&
+    characterId
+  )
+    return characterId;
+  return undefined;
 }

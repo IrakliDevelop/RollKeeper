@@ -26,7 +26,7 @@ export function BattleMapListCard({
       title: `Delete ${battleMap.name}?`,
       message:
         'The map and everything on it are removed from this campaign and from your players.',
-      confirmLabel: 'Delete battle map',
+      confirmLabel: 'Delete map',
       tone: 'danger',
     });
     if (confirmed) onDelete(battleMap.id);

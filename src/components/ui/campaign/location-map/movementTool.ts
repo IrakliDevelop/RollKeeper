@@ -6,7 +6,7 @@ import {
   MOVEMENT_DEFAULT_WALK_FEET,
   movementRangeBands,
 } from './movementSpeed';
-import { movableTokenIdentity } from './tokenIdentity';
+import { movableTokenIdentity, playerTokenCharacterId } from './tokenIdentity';
 import { cellUnit, gridConstraintInfo } from './cellUnit';
 
 import type { MovableTokenIdentity } from './tokenIdentity';
@@ -49,14 +49,11 @@ export interface MovementToolConfig {
 export function movableTokenMatch(
   config: Pick<MovementToolConfig, 'role' | 'characterId'>
 ): (el: CanvasElement) => boolean {
-  return el => {
-    const identity = movableTokenIdentity(el);
-    if (!identity) return false;
-    if (config.role === 'player') {
-      return identity.kind === 'player' && identity.key === config.characterId;
-    }
-    return true;
-  };
+  return el =>
+    config.role === 'player'
+      ? !!config.characterId &&
+        playerTokenCharacterId(el) === config.characterId
+      : movableTokenIdentity(el) !== null;
 }
 
 /**

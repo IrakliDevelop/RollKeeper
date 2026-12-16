@@ -55,6 +55,20 @@ describe('DmVttToolbar', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the fog confirmation while Pan is still active', () => {
+    mockActiveTool = 'hand';
+    const { container, rerender } = render(<DmVttToolbar {...baseProps} />);
+    const options = container.firstElementChild?.lastElementChild;
+    expect(options).toHaveAttribute('hidden');
+    rerender(
+      <DmVttToolbar
+        {...baseProps}
+        fogControls={{ pendingAction: 'enable' } as DmFogControls}
+      />
+    );
+    expect(options).not.toHaveAttribute('hidden');
+  });
+
   it('active tool and fog use the selected outline', () => {
     mockActiveTool = 'fog';
     const fogControls = { disabled: false, requestActivate: vi.fn() };
@@ -248,7 +262,7 @@ describe('DmVttToolbar', () => {
     expect(dock.className).toContain('flex-col');
     expect(dock.className).toContain('inset-x-0');
     expect(dock.className).toContain('w-full');
-    expect(dock.className).toContain('2xl:flex-row');
+    expect(dock.className).not.toContain('2xl:flex-row');
     expect(dock.querySelector('.overflow-x-auto')).toBeInTheDocument();
   });
 

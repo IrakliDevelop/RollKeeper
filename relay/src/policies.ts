@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type {
   Authenticate,
   Authorize,
@@ -13,6 +14,43 @@ import { verifyBattleMapToken } from './token.js';
 export const DM_AUDIENCE = 'dm';
 /** Mirrors `PLAYER_TOKEN_KIND` in the app's `PlayerTokenTool.ts`. */
 export const PLAYER_TOKEN_KIND = 'player';
+const COMBATANT_TOKEN_KIND = 'combatant';
+
+type TokenIdentity = { tokenKind?: unknown; characterId?: unknown };
+
+function tokenIdentity(element?: OwnedElement): TokenIdentity | undefined {
+  return element as (OwnedElement & TokenIdentity) | undefined;
+}
+
+const movementKeys = new Set(['position', 'version', 'editor', 'ownerId']);
+function identityFields(element: OwnedElement) {
+  return Object.fromEntries(
+    Object.entries(element).filter(([key]) => !movementKeys.has(key))
+  );
+}
+
+function canUpdateToken(
+  element: OwnedElement,
+  currentElement: OwnedElement | undefined,
+  userId: string | undefined
+) {
+  // The hub stamps ownerId with the creator, including when the DM
+  // places a party token. Its stored characterId grants position edits
+  // to that player while the DM keeps control of the token's identity.
+  const currentToken = tokenIdentity(currentElement);
+  const nextToken = tokenIdentity(element);
+  if (currentToken?.tokenKind === COMBATANT_TOKEN_KIND) {
+    return (
+      currentElement !== undefined &&
+      !!userId &&
+      currentToken.characterId === userId &&
+      isDeepStrictEqual(identityFields(element), identityFields(currentElement))
+    );
+  }
+  if (nextToken?.tokenKind === COMBATANT_TOKEN_KIND) return false;
+  if (currentElement === undefined) return true; // creating their own element
+  return currentElement.ownerId === userId;
+}
 
 /**
  * The whole security model of the live battle map lives in these hooks.
@@ -60,12 +98,15 @@ export function makePolicies(secret: string): {
       if (hidden) return false;
       const element = op.element as OwnedElement;
       if (element.audience === DM_AUDIENCE) return false; // cannot forge hidden content
-      if (currentElement === undefined) return true; // creating their own element
-      return currentElement.ownerId === userId;
+      return canUpdateToken(element, currentElement, userId);
     }
     if (op.kind === 'remove') {
       if (hidden) return false;
-      return currentElement !== undefined && currentElement.ownerId === userId;
+      return (
+        currentElement !== undefined &&
+        tokenIdentity(currentElement)?.tokenKind !== COMBATANT_TOKEN_KIND &&
+        currentElement.ownerId === userId
+      );
     }
     // The hub only invokes authorize for upsert/remove/clear
     // (request-snapshot and presence are handled before it is called —
@@ -121,7 +162,9 @@ export function makePolicies(secret: string): {
     if (typeof userId !== 'string' || userId.length === 0) return false;
     if (element.ownerId === userId) return true;
     return (
-      element.tokenKind === PLAYER_TOKEN_KIND && element.characterId === userId
+      (element.tokenKind === PLAYER_TOKEN_KIND ||
+        element.tokenKind === COMBATANT_TOKEN_KIND) &&
+      element.characterId === userId
     );
   };
 

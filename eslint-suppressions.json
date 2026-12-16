@@ -158,11 +158,6 @@
       "count": 1
     }
   },
-  "src/app/dm/campaign/[code]/battlemaps/page.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/app/dm/campaign/[code]/locations/page.tsx": {
     "max-lines-per-function": {
       "count": 1

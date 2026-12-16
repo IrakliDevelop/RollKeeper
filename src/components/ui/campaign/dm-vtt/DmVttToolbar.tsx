@@ -192,11 +192,11 @@ export function DmVttToolbar({
     <TooltipProvider>
       <div
         ref={dockRef}
-        className="bg-surface-raised border-divider pointer-events-auto fixed inset-x-0 top-0 z-20 flex w-full flex-col overflow-hidden border-b 2xl:flex-row 2xl:flex-wrap"
+        className="bg-surface-raised border-divider pointer-events-auto fixed inset-x-0 top-0 z-20 flex w-full flex-col overflow-hidden border-b"
         data-testid="dm-vtt-command-dock"
       >
         {sessionControls && (
-          <div className="border-divider min-w-0 shrink-0 border-b 2xl:border-r 2xl:border-b-0">
+          <div className="border-divider min-w-0 shrink-0 border-b">
             {sessionControls}
           </div>
         )}
@@ -259,12 +259,12 @@ export function DmVttToolbar({
                 selected={hiddenPlacementActive}
                 onClick={onToggleHiddenPlacement}
                 // An icon button like its neighbours until the words show.
-                className="w-9 px-0 xl:w-auto xl:px-2"
+                className="w-9 px-0 2xl:w-auto 2xl:px-2"
                 aria-label="Place hidden elements"
                 aria-pressed={hiddenPlacementActive}
               >
                 <EyeOff size={16} />
-                <span className="type-small ml-1.5 hidden xl:inline">
+                <span className="type-small ml-1.5 hidden 2xl:inline">
                   {hiddenPlacementActive ? 'Placing hidden' : 'Place hidden'}
                 </span>
               </Button>
@@ -279,11 +279,11 @@ export function DmVttToolbar({
                 size="sm"
                 onClick={onRevealAll}
                 disabled={hiddenElementCount === 0}
-                className="w-9 px-0 xl:w-auto xl:px-2"
+                className="w-9 px-0 2xl:w-auto 2xl:px-2"
                 aria-label={`Reveal all hidden elements (${hiddenElementCount})`}
               >
                 <Eye size={16} />
-                <span className="type-small ml-1.5 hidden xl:inline">
+                <span className="type-small ml-1.5 hidden 2xl:inline">
                   Reveal all ({hiddenElementCount})
                 </span>
               </Button>
@@ -346,7 +346,10 @@ export function DmVttToolbar({
           </div>
         </div>
         {/* The dock's own border-b is the bottom edge; the row's would double it. */}
-        <div className="border-divider w-full border-t empty:hidden [&>div]:border-b-0">
+        <div
+          hidden={activeTool === 'hand' && !fogControls?.pendingAction}
+          className="border-divider w-full border-t empty:hidden [&>div]:border-b-0"
+        >
           <DmLocationToolOptions
             mode="battlemap"
             selectionControls

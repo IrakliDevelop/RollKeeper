@@ -28,12 +28,14 @@ import {
 } from '@/lib/battlemapSync';
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useLocationStore } from '@/store/locationStore';
+import { publishMapCastLayers } from '@/components/ui/campaign/dm-vtt/mapCastLayers';
 import {
   DmTokenTool,
   isCombatantToken,
   type DmTokenConfig,
 } from '@/components/ui/campaign/dm-vtt/combatantToken';
 import {
+  MAP_LAYER_ID,
   migrateCanvasToContract,
   subscribePinCanonicalLayers,
 } from '@/components/ui/campaign/location-map/layerContract';
@@ -778,7 +780,26 @@ export function useDmBattleMapCanvas({
       // attach so element moves don't trigger a full-JSON save per element;
       // if anything migrated, persist the result once.
       const migrated = migrateCanvasToContract(vp, 'dm');
-      if (migrated && !loadFailed) {
+      // Image uploads create a map record before any canvas has been saved.
+      // Seed the background before relay bootstrap so late viewers receive it.
+      const newBackground =
+        !battleMap?.canvasState?.trim() && battleMap?.mapImageUrl;
+      if (newBackground && battleMap) {
+        const src =
+          newBackground.includes('.s3.') &&
+          newBackground.includes('.amazonaws.com')
+            ? `/api/assets/proxy?url=${encodeURIComponent(newBackground)}`
+            : newBackground;
+        const backgroundId = vp.addImage(
+          src,
+          { x: 0, y: 0 },
+          battleMap.mapImageSize
+        );
+        vp.store.update(backgroundId, { locked: true });
+        vp.layerManager.moveElementToLayer(backgroundId, MAP_LAYER_ID);
+        vp.fitToContent(60);
+      }
+      if ((migrated || newBackground) && !loadFailed) {
         useBattleMapStore
           .getState()
           .updateBattleMap(campaignCode, battleMapId, {
@@ -1006,6 +1027,11 @@ export function useDmBattleMapCanvas({
         // it before connection.stop()).
         try {
           laserCleanupRef.current = attachConnectionScope(connection, scope => {
+            scope.push(
+              publishMapCastLayers(vp, layer =>
+                connection.publishLayerUpsert(layer)
+              )
+            );
             scope.push(attachRemoteLaserTrails(vp, connection));
             const remotePings = attachRemotePings(vp, connection);
             scope.push(remotePings.dispose);
@@ -1116,6 +1142,10 @@ export function useDmBattleMapCanvas({
         }
       }
 
+      if (!relayUrl) {
+        setStatus('unsupported');
+        onStatusProp?.('unsupported');
+      }
       onViewportReady?.(vp);
     },
     [

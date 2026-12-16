@@ -147,7 +147,7 @@ it('keeps the page links out of the header', () => {
   ).toBeInTheDocument();
   expect(
     within(header).queryByRole('link', {
-      name: /Encounters|Battle maps|Locations|Calendar/,
+      name: /Encounters|Maps|Locations|Calendar/,
     })
   ).toBeNull();
   expect(header.innerHTML).not.toContain('min-[1100px]:flex-row'); // no wrapControls
@@ -159,9 +159,10 @@ it('links the four campaign pages from the rail', () => {
   expect(navs).toHaveLength(2);
   expect(navs[0]).toHaveClass('lg:hidden');
   expect(navs[1]).toHaveClass('hidden', 'lg:block');
-  expect(
-    within(navs[1]).getByRole('link', { name: 'Battle maps' })
-  ).toHaveAttribute('href', '/dm/campaign/K7QX2M/battlemaps');
+  expect(within(navs[1]).getByRole('link', { name: 'Maps' })).toHaveAttribute(
+    'href',
+    '/dm/campaign/K7QX2M/battlemaps'
+  );
   expect(document.querySelectorAll('a[class*="accent-"]')).toHaveLength(0);
   // V156/V164: no primary in the overview body. NPCSection is mocked above, so
   // this assertion can't see the libraries; MagicItemLibrarySection.test pins
@@ -264,7 +265,7 @@ it('shows the classic header in the classic layout', () => {
   // Below lg the classic header carries the page links.
   expect(
     within(screen.getByRole('banner')).getAllByRole('link', {
-      name: /Locations|Calendar|Encounters|Battle Maps/,
+      name: /Locations|Calendar|Encounters|Maps/,
     })
   ).toHaveLength(4);
 });

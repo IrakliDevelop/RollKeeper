@@ -5,6 +5,7 @@ import {
   ElementStore,
   LayerManager,
   createHtmlElement,
+  createImage,
   createShape,
   type CanvasElement,
   type Layer,
@@ -20,6 +21,7 @@ import {
 } from '@/lib/battlemapSync';
 import {
   ANNOTATIONS_LAYER_ID,
+  MAP_LAYER_ID,
   CUSTOM_BAND_ORDER,
   PLAYER_BAND_ORDER,
   ensureCanonicalLayers,
@@ -160,7 +162,8 @@ describe('createManagedBattleMapConnection', () => {
   const startConnection = async (
     store: ElementStore,
     seedLocal = true,
-    onPoke?: (feature: string) => void
+    onPoke?: (feature: string) => void,
+    fog?: FogManager
   ) => {
     const conn = createManagedBattleMapConnection({
       relayUrl: 'wss://relay.example',
@@ -170,6 +173,9 @@ describe('createManagedBattleMapConnection', () => {
       clientId: 'dm-1',
       tokenRequest: { role: 'dm', battleMapId: 'map-1', dmId: 'dm-1' },
       seedLocal,
+      fog: fog
+        ? { manager: fog, preserveLocalWhenRemoteMissing: true }
+        : undefined,
       onStatus: s => statuses.push(s),
       onPoke,
       transportFactory: url => {
@@ -403,6 +409,62 @@ describe('createManagedBattleMapConnection', () => {
       conn.stop();
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('restores the locked map and remaining tokens when the relay loses its room', async () => {
+    const store = new ElementStore();
+    const image = {
+      ...createImage({
+        position: { x: 0, y: 0 },
+        size: { w: 320, h: 480 },
+        src: 'https://example.com/crypt.jpg',
+        layerId: MAP_LAYER_ID,
+      }),
+      locked: true,
+    };
+    store.add(image);
+    store.add(el('party'));
+    store.add(el('deleted'));
+    const fog = new FogManager();
+    fog.initialize({
+      bounds: { x: 0, y: 0, w: 320, h: 480 },
+      cellSize: 8,
+      base: 'covered',
+    });
+    const conn = await startConnection(store, true, undefined, fog);
+    try {
+      fakeTransport.emitMessage(snapshotEnvelope('dm-1', []));
+      await new Promise(resolve => setTimeout(resolve, 60));
+      const before = fakeTransport.sent.length;
+      fakeTransport.emitClose(1006);
+      fakeTransport.emitReconnect();
+      await flush();
+      fakeTransport.emitMessage(
+        JSON.stringify({
+          from: 'hub',
+          op: {
+            kind: 'snapshot',
+            to: 'dm-1',
+            elements: [],
+            tombstones: [{ id: 'deleted', version: 10, editor: 'dm-1' }],
+          },
+        })
+      );
+      expect(store.getById(image.id)).toBeDefined();
+      expect(store.getById('party')).toBeDefined();
+      expect(store.getById('deleted')).toBeUndefined();
+      await new Promise(resolve => setTimeout(resolve, 60));
+      const sent = fakeTransport.sent
+        .slice(before)
+        .map(raw => JSON.parse(raw).op.kind);
+      expect(sent.indexOf('fog-meta')).toBeGreaterThanOrEqual(0);
+      expect(sent.indexOf('fog-meta')).toBeLessThan(sent.indexOf('upsert'));
+      expect(sentUpsertIds(fakeTransport.sent.slice(before)).sort()).toEqual(
+        [image.id, 'party'].sort()
+      );
+    } finally {
+      conn.stop();
     }
   });
 

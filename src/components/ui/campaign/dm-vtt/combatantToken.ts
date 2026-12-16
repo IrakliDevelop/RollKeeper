@@ -16,6 +16,7 @@ import type {
   PointerState,
   Tool,
   ToolContext,
+  Viewport,
 } from '@fieldnotes/core';
 import type { EncounterEntity, TokenCellSize } from '@/types/encounter';
 
@@ -34,6 +35,7 @@ export const COMBATANT_TOKEN_INDEX = TOKEN_ELEMENT_INDEX;
 export interface CombatantTokenKeys {
   entityId: string;
   tokenKind: typeof COMBATANT_TOKEN_KIND;
+  characterId?: string;
 }
 
 export function isCombatantToken(
@@ -57,7 +59,19 @@ export function dispositionColor(
   return '#C0392B';
 }
 
-export interface DmTokenConfig {
+export type ConfigureTokenPlacement = (
+  entity: EncounterEntity,
+  viewport: Viewport
+) => TokenPlacementOptions;
+
+export interface TokenPlacementOptions {
+  characterId?: string;
+  layerId?: string;
+  offGridCellSize?: number;
+  beforeAdd?: (id: string) => void;
+}
+
+export interface DmTokenConfig extends TokenPlacementOptions {
   entityId: string;
   name: string;
   avatarUrl?: string;
@@ -95,9 +109,9 @@ export function stampCombatantToken(
 ): CanvasElement {
   const cells = config.tokenSize ?? 1;
   const center = snapFootprintCenter(world, cells, ctx);
-  const size = cells * cellUnit(ctx);
+  const size = cells * (config.offGridCellSize ?? cellUnit(ctx));
   const position = { x: center.x - size / 2, y: center.y - size / 2 };
-  const layerId = ctx.activeLayerId ?? '';
+  const layerId = config.layerId ?? ctx.activeLayerId ?? '';
   const src = tokenAvatarUrl(config.avatarUrl);
 
   const base = src
@@ -123,7 +137,9 @@ export function stampCombatantToken(
     ...base,
     entityId: config.entityId,
     tokenKind: COMBATANT_TOKEN_KIND,
+    ...(config.characterId ? { characterId: config.characterId } : {}),
   };
+  config.beforeAdd?.(token.id);
   ctx.store.add(token);
   ctx.requestRender();
   return token;
@@ -253,6 +269,7 @@ export function restampCombatantTokens(
         id: rect.id, // preserve identity across the type switch — selection
         // and decoration keying stay stable (was: known accepted quirk)
         entityId: entity.id,
+        ...(el.characterId ? { characterId: el.characterId } : {}),
         tokenKind: COMBATANT_TOKEN_KIND,
       };
       store.remove(rect.id);

@@ -429,7 +429,11 @@ describe('useDmVttScreen', () => {
           return Promise.resolve({
             ok: !refused,
             status: refused ? 403 : 200,
-            json: () => Promise.resolve({ players: [] }),
+            json: () =>
+              Promise.resolve({
+                players: [],
+                battleMap: { activeBattleMapId: 'bm-1' },
+              }),
           });
         })
       );
@@ -454,6 +458,7 @@ describe('useDmVttScreen', () => {
           dmId: 'dm-1',
         })
       );
+      act(() => result.current.onViewportReady(makeFakeViewport({})));
       await act(async () => {
         await vi.advanceTimersByTimeAsync(0);
       });

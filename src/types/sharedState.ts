@@ -160,6 +160,8 @@ export interface SharedTurnEntry {
 // Initiative/turn state pushed by the DM, read by players
 export interface SharedInitiativeState {
   encounterId: string;
+  /** Restrict map-published initiative to the map shown to players. */
+  battleMapId?: string;
   isActive: boolean;
   round: number;
   currentEntityId: string | null;

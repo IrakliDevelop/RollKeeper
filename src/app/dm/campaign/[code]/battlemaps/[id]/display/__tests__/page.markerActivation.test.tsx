@@ -23,7 +23,7 @@ vi.mock('next/navigation', async importOriginal => {
   return {
     ...actual,
     useParams: () => ({ code: 'CODE', id: 'map-1' }),
-    useSearchParams: () => new URLSearchParams(),
+    useSearchParams: () => new URLSearchParams({ dk: 'test' }),
   };
 });
 
@@ -242,3 +242,8 @@ describe('marker activation: the display page never activates; the player canvas
     vp.destroy();
   });
 });
+
+// These tests exercise the display canvas after the shared map resolves.
+vi.mock('../useDisplayMap', () => ({
+  useDisplayMap: () => ({ id: 'bm-1', refresh: vi.fn(), expired: false }),
+}));

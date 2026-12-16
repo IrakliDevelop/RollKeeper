@@ -21,6 +21,7 @@ import {
 import { useFogAppearanceProjection } from '@/components/ui/campaign/location-map/fog/useFogAppearanceProjection';
 import { useBattleMapStore } from '@/store/battleMapStore';
 import type { FogAppearance } from '@/types/battlemap';
+import { PlayerPreview } from './PlayerPreview';
 import { DmVttToolbar } from './DmVttToolbar';
 import {
   useDmBattleMapCanvas,
@@ -202,20 +203,32 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
             fogControls={fogControls}
             fogPresetControls={fogPresetControls}
             exportControl={
-              <BattleMapExportControl
-                getViewport={() => toExportViewport(viewport)}
-                name={battleMap?.name ?? 'battle-map'}
-                mapImageSize={battleMap?.mapImageSize}
-                getDmOnlyElements={() =>
-                  useBattleMapStore
-                    .getState()
-                    .getBattleMap(campaignCode, battleMapId)?.dmOnlyElements ??
-                  {}
-                }
-                getFogState={() => getViewportFogManager(viewport).getState()}
-                getFogStyle={() => resolvePlayerFogStyle(fogAppearance)}
-                onError={onExportError}
-              />
+              <>
+                <PlayerPreview
+                  viewport={viewport}
+                  getHidden={() =>
+                    useBattleMapStore
+                      .getState()
+                      .getBattleMap(campaignCode, battleMapId)
+                      ?.dmOnlyElements ?? {}
+                  }
+                  getFogStyle={() => resolvePlayerFogStyle(fogAppearance)}
+                />
+                <BattleMapExportControl
+                  getViewport={() => toExportViewport(viewport)}
+                  name={battleMap?.name ?? 'battle-map'}
+                  mapImageSize={battleMap?.mapImageSize}
+                  getDmOnlyElements={() =>
+                    useBattleMapStore
+                      .getState()
+                      .getBattleMap(campaignCode, battleMapId)
+                      ?.dmOnlyElements ?? {}
+                  }
+                  getFogState={() => getViewportFogManager(viewport).getState()}
+                  getFogStyle={() => resolvePlayerFogStyle(fogAppearance)}
+                  onError={onExportError}
+                />
+              </>
             }
             viewsControl={
               <BattleMapViewsControl

@@ -54,6 +54,18 @@ import { accountMembershipMatchesLegacyIds } from '@/lib/campaignMembershipAutho
 import { validateCampaignMembershipMutation } from '@/lib/campaignMembershipSecurity';
 import { authorizeCampaignMembershipRoute } from '@/lib/supabase/campaignMembershipServer';
 
+// Read the condition key and write the destination in a single Redis operation.
+const WRITE_SHARED_STATE_IF_CURRENT = `-- campaign-shared-state-cas
+  local raw = redis.call('GET', KEYS[1])
+  if not raw then return 0 end
+  local ok, current = pcall(cjson.decode, raw)
+  if not ok or type(current) ~= 'table' then return 0 end
+  for key, value in pairs(cjson.decode(ARGV[1])) do
+    if current[key] ~= value then return 0 end
+  end
+  redis.call('SET', KEYS[2], ARGV[2], 'EX', ARGV[3])
+  return 1`;
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ code: string }> }
@@ -117,6 +129,13 @@ export async function GET(
         typeof battleMapRaw === 'string'
           ? JSON.parse(battleMapRaw)
           : battleMapRaw;
+    }
+
+    if (
+      initiative?.battleMapId &&
+      initiative.battleMapId !== battleMap?.activeBattleMapId
+    ) {
+      initiative = null;
     }
 
     const settingsRaw = await redis.get<string>(
@@ -447,6 +466,67 @@ export async function POST(
       return NextResponse.json({ success: true });
     }
 
+    // A stale stop must not clear a different map shown by another DM tab.
+    const expectedMapId = body.expectedActiveBattleMapId;
+    if (feature === 'battlemap' && expectedMapId !== undefined) {
+      if (
+        typeof expectedMapId !== 'string' ||
+        data.activeBattleMapId !== null
+      ) {
+        return NextResponse.json(
+          { error: 'Invalid map stop request' },
+          { status: 400 }
+        );
+      }
+      const key = campaignSharedKey(code, 'battlemap');
+      const changed = await redis.eval(
+        WRITE_SHARED_STATE_IF_CURRENT,
+        [key, key],
+        [
+          JSON.stringify({ activeBattleMapId: expectedMapId }),
+          JSON.stringify(data),
+          SLIDING_TTL_SECONDS,
+        ]
+      );
+      if (changed !== 1) {
+        return NextResponse.json(
+          { error: 'Presented map changed' },
+          { status: 409 }
+        );
+      }
+      await sendInitiativePoke(code, redis);
+      return NextResponse.json({ success: true });
+    }
+
+    if (feature === 'initiative' && typeof data.battleMapId === 'string') {
+      if (
+        typeof data.encounterId !== 'string' ||
+        typeof data.isActive !== 'boolean'
+      ) {
+        return NextResponse.json(
+          { error: 'Invalid map initiative state' },
+          { status: 400 }
+        );
+      }
+      const initiativeKey = campaignSharedKey(code, 'initiative');
+      const isEnding = data.isActive === false;
+      // Only the presented map can publish turns. An ended fight may clear
+      // its own state even after the DM has switched maps.
+      const conditionKey = isEnding
+        ? initiativeKey
+        : campaignSharedKey(code, 'battlemap');
+      const expected = isEnding
+        ? { encounterId: data.encounterId, battleMapId: data.battleMapId }
+        : { activeBattleMapId: data.battleMapId };
+      const changed = await redis.eval(
+        WRITE_SHARED_STATE_IF_CURRENT,
+        [conditionKey, initiativeKey],
+        [JSON.stringify(expected), JSON.stringify(data), SLIDING_TTL_SECONDS]
+      );
+      if (changed === 1) await sendInitiativePoke(code, redis);
+      return NextResponse.json({ success: true });
+    }
+
     // Default: store as shared feature key (calendar, initiative, etc.)
     await Promise.all([
       redis.set(campaignSharedKey(code, feature), JSON.stringify(data), {
@@ -458,7 +538,11 @@ export async function POST(
     // Latency shave: nudge connected battle-map clients to refetch now.
     // Awaited (serverless may drop un-awaited work) but never throws; the
     // adaptive poll remains the guarantee.
-    if (feature === 'initiative' || feature === 'initiativeRequest') {
+    if (
+      feature === 'initiative' ||
+      feature === 'initiativeRequest' ||
+      feature === 'battlemap'
+    ) {
       await sendInitiativePoke(code, redis);
     }
 

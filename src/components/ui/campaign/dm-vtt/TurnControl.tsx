@@ -7,6 +7,7 @@ import { OVERLAY_SURFACE } from '@/components/ui/primitives/variants';
 import { cn } from '@/utils/cn';
 
 interface TurnControlProps {
+  primary?: boolean;
   round: number;
   activeName: string;
   onNext: () => void;
@@ -20,6 +21,7 @@ interface TurnControlProps {
  * `TooltipProvider` that `DmVttScreen` wraps around the floating panels.
  */
 export function TurnControl({
+  primary = true,
   round,
   activeName,
   onNext,
@@ -29,7 +31,7 @@ export function TurnControl({
     <div
       className={cn(
         OVERLAY_SURFACE,
-        'pointer-events-auto fixed bottom-0 left-1/2 flex max-w-[calc(100vw-300px)] -translate-x-1/2 items-center gap-2 rounded-b-none border-b-0 px-2 py-1.5 sm:px-3'
+        'pointer-events-auto fixed bottom-0 left-1/2 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 rounded-b-none border-b-0 px-2 py-1.5 sm:px-3'
       )}
     >
       <div className="flex max-w-24 min-w-0 flex-col leading-tight lg:max-w-48">
@@ -52,7 +54,7 @@ export function TurnControl({
       </Tooltip>
 
       <Button
-        variant="primary"
+        variant={primary ? 'primary' : 'secondary'}
         size="sm"
         onClick={onNext}
         rightIcon={<Play size={16} />}

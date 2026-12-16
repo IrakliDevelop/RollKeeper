@@ -9,11 +9,13 @@ import type { Viewport } from '@fieldnotes/core';
 import type { ToastData } from '@/components/ui/feedback/Toast';
 import type { BattleMapConnectionStatus } from '@/lib/battlemapSync';
 import type { EncounterEntity } from '@/types/encounter';
+import type { ConfigureTokenPlacement } from './combatantToken';
 import type { RosterDragState } from './useRosterDrag';
 
 export interface UseDmVttDragPlacementOptions {
   status: BattleMapConnectionStatus;
   getViewport: () => Viewport | null;
+  configurePlacement?: ConfigureTokenPlacement;
   getCanvasEl: () => HTMLElement | null;
   addToast: (toast: Omit<ToastData, 'id'>) => void;
   selectEntity: (entityId: string) => void;
@@ -41,6 +43,7 @@ export interface UseDmVttDragPlacementResult {
 export function useDmVttDragPlacement({
   status,
   getViewport,
+  configurePlacement,
   getCanvasEl,
   addToast,
   selectEntity,
@@ -58,7 +61,12 @@ export function useDmVttDragPlacement({
     drag,
     startDrag: rawStartDrag,
     wasDrag,
-  } = useRosterDrag({ getViewport, getCanvasEl, onDropPlaced });
+  } = useRosterDrag({
+    getViewport,
+    configurePlacement,
+    getCanvasEl,
+    onDropPlaced,
+  });
 
   const startDrag = useCallback(
     (entity: EncounterEntity, e: ReactPointerEvent) => {

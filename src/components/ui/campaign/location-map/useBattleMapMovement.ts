@@ -6,7 +6,7 @@ import { useBattleMapStore } from '@/store/battleMapStore';
 import { useCharacterStore } from '@/store/characterStore';
 import { getViewportFogManager } from '@/lib/fieldnotesVtt';
 import type { SharedInitiativeState } from '@/types/sharedState';
-import { movableTokenIdentity } from './tokenIdentity';
+import { movableTokenIdentity, playerTokenCharacterId } from './tokenIdentity';
 import { characterWalkingSpeed, movementRangeBands } from './movementSpeed';
 import { resolveDmMovement } from './movementLogging';
 import { resolveElementAudience } from './elementAudience';
@@ -92,8 +92,7 @@ export function useBattleMapMovement({
               : identity.key === activeId;
           if (
             !matches ||
-            (characterId &&
-              (identity.kind !== 'player' || identity.key !== characterId))
+            (characterId && playerTokenCharacterId(element) !== characterId)
           )
             continue;
           const speed =
@@ -159,8 +158,7 @@ export function useBattleMapMovement({
       (identity.kind === 'player'
         ? identity.key === activeCharacterId
         : identity.key === activeId) &&
-      (!characterId ||
-        (identity.kind === 'player' && identity.key === characterId))
+      (!characterId || playerTokenCharacterId(element) === characterId)
     );
   });
   const movement = token ? tracker.getMovement(token.id) : null;

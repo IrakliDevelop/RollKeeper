@@ -16,7 +16,7 @@ import {
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { ToolContext, Viewport } from '@fieldnotes/core';
 import type { EncounterEntity } from '@/types/encounter';
-import type { DmTokenConfig } from './combatantToken';
+import type { ConfigureTokenPlacement, DmTokenConfig } from './combatantToken';
 
 /** Screen-space ghost position, tracked while a roster row is being dragged. */
 export interface RosterDragState {
@@ -43,6 +43,7 @@ export function ghostFootprintPx(
 
 export interface UseRosterDragOptions {
   getViewport: () => Viewport | null;
+  configurePlacement?: ConfigureTokenPlacement;
   /** The canvas container element (drop target bounds). */
   getCanvasEl: () => HTMLElement | null;
   onDropPlaced: (entityId: string) => void;
@@ -84,8 +85,15 @@ function pastThreshold(
 export function stampAtScreenPoint(
   vp: Viewport,
   canvasEl: HTMLElement,
-  entity: EncounterEntity,
-  screen: { x: number; y: number }
+  {
+    entity,
+    screen,
+    configurePlacement,
+  }: {
+    entity: EncounterEntity;
+    screen: { x: number; y: number };
+    configurePlacement?: ConfigureTokenPlacement;
+  }
 ): void {
   const rect = canvasEl.getBoundingClientRect();
   const rel = { x: screen.x - rect.left, y: screen.y - rect.top };
@@ -96,6 +104,7 @@ export function stampAtScreenPoint(
     avatarUrl: entity.avatarUrl,
     color: entity.color ?? dispositionColor(entity),
     tokenSize: entity.tokenSize,
+    ...configurePlacement?.(entity, vp),
   };
   stampCombatantToken(config, world, vp.toolContext);
 }
@@ -110,6 +119,7 @@ export function stampAtScreenPoint(
  */
 export function useRosterDrag({
   getViewport,
+  configurePlacement,
   getCanvasEl,
   onDropPlaced,
 }: UseRosterDragOptions): UseRosterDragResult {
@@ -171,12 +181,12 @@ export function useRosterDrag({
         const rect = canvasEl.getBoundingClientRect();
         if (!isInsideRect(rect, ev.clientX, ev.clientY)) return;
         const place = (avatarUrl?: string) => {
-          stampAtScreenPoint(
-            vp,
-            canvasEl,
-            avatarUrl ? { ...entity, avatarUrl } : entity,
-            { x: ev.clientX, y: ev.clientY }
-          );
+          if (getViewport() !== vp) return;
+          stampAtScreenPoint(vp, canvasEl, {
+            entity: avatarUrl ? { ...entity, avatarUrl } : entity,
+            screen: { x: ev.clientX, y: ev.clientY },
+            configurePlacement,
+          });
           onDropPlaced(entity.id);
         };
         if (preparedAvatar) void preparedAvatar.then(place);
@@ -190,7 +200,7 @@ export function useRosterDrag({
         window.removeEventListener('pointerup', handleUp);
       };
     },
-    [getViewport, getCanvasEl, onDropPlaced]
+    [getViewport, configurePlacement, getCanvasEl, onDropPlaced]
   );
 
   const wasDrag = useCallback(() => movedRef.current, []);
