@@ -221,6 +221,7 @@ export function useDmVttScreen({
     creatureDrawer,
     // Looked up at render time so each poke-driven players refresh
     // live-updates an open dialog (same freshness as the encounter page).
+    players,
     playerDialog: {
       player: players.find(p => p.playerId === viewingPlayerId) ?? null,
       onClose: () => setViewingPlayerId(null),

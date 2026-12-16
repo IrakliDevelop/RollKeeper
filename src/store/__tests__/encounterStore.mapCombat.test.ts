@@ -1,3 +1,4 @@
+import { addTrackerCombatant } from '@/components/ui/campaign/dm-vtt/addTrackerCombatant';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useBattleMapStore } from '@/store/battleMapStore';
@@ -100,5 +101,44 @@ describe('map combat', () => {
       currentTurn: 1,
       entities: [{ id: bystander.id }, { id: enemy.id }, { id: player.id }],
     });
+  });
+});
+
+describe('tracker changes in a map fight', () => {
+  it('preserves the current turn on removal and keeps off-map additions after the fight', () => {
+    useBattleMapStore.setState({ battleMaps: {} });
+    useBattleMapStore.getState().addBattleMap(CAMPAIGN, battleMap);
+    useEncounterStore.setState({ encounters: [], activeEncounterId: null });
+    const store = useEncounterStore.getState();
+    store.startMapCombat(CAMPAIGN, MAP, [enemy, player, bystander]);
+    const id = useEncounterStore.getState().activeEncounterId!;
+    store.nextTurn(id);
+    store.updateEntity(id, enemy.id, { currentHp: 2 });
+    store.removeEntity(id, enemy.id);
+    expect(
+      useBattleMapStore.getState().getBattleMap(CAMPAIGN, MAP)
+    ).toMatchObject({
+      combatEncounterId: id,
+      actors: expect.arrayContaining([
+        expect.objectContaining({ id: enemy.id, currentHp: 2 }),
+      ]),
+    });
+    expect(store.getEncounter(id)?.currentTurn).toBe(0);
+    addTrackerCombatant(CAMPAIGN, MAP, id, {
+      ...enemy,
+      name: 'Reinforcement',
+      initiative: 24,
+    });
+    const fight = store.getEncounter(id)!;
+    expect(fight.entities[fight.currentTurn].id).toBe(player.id);
+    const reinforcement = fight.entities[0];
+    expect(reinforcement.name).toBe('Reinforcement');
+    store.updateEntity(id, reinforcement.id, { currentHp: 3 });
+    store.endCombat(id);
+    expect(
+      useBattleMapStore.getState().getBattleMap(CAMPAIGN, MAP)?.actors
+    ).toContainEqual(
+      expect.objectContaining({ id: reinforcement.id, currentHp: 3 })
+    );
   });
 });

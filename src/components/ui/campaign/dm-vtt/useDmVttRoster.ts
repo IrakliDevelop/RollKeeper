@@ -18,11 +18,13 @@ export function mergeMapCast(
   activeEncounterId: string | null
 ): EncounterEntity[] {
   const merged = new Map(actors.map(actor => [actor.id, actor]));
+  const followed =
+    linkedEncounters.find(e => e.isActive) ??
+    linkedEncounters.find(e => e.id === activeEncounterId);
   for (const encounter of linkedEncounters) {
     for (const entity of encounter.entities) {
-      if (!merged.has(entity.id) || encounter.id === activeEncounterId) {
+      if (!merged.has(entity.id) || encounter === followed)
         merged.set(entity.id, entity);
-      }
     }
   }
   return [...merged.values()];

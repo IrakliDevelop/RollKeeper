@@ -56,14 +56,12 @@ export function useMapCombatSetup({
   const legacySetup = !placedIndex.size && actorIds.size === 0;
 
   const candidates = linkedEntities
-    .filter(
-      entity =>
-        !activeIds.has(entity.id) &&
-        (!actorIds.has(entity.id) || placedIndex.has(entity.id))
-    )
+    .filter(entity => !activeIds.has(entity.id))
     .map(entity => {
       const tokens = placedIndex.get(entity.id);
-      const hidden = tokens?.every(id => map?.dmOnlyElements[id]) ?? false;
+      const hidden =
+        tokens?.every(id => map?.dmOnlyElements[id]) ??
+        !!map?.hiddenActorIds?.[entity.id];
       const checkedByDefault =
         !activeEncounter &&
         (tokens !== undefined || legacySetup) &&

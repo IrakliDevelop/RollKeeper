@@ -21,6 +21,8 @@ import { PlacementBanner } from './PlacementBanner';
 import { RosterDragGhost } from './RosterDragGhost';
 import { MapActorEditor } from './MapActorEditor';
 import { MapCastControls } from './MapCastControls';
+import { MapTracker } from './MapTracker';
+import { useDmStore } from '@/store/dmStore';
 import { MapCombatControls } from './MapCombatControls';
 import { RosterTray } from './RosterTray';
 import { StudioPanel } from './StudioPanel';
@@ -134,6 +136,11 @@ export function DmVttScreen({
                   )}
                   encounter={vtt.encounter}
                 />
+                <MapTracker
+                  campaignCode={campaignCode}
+                  battleMapId={battleMapId}
+                  vtt={vtt}
+                />
                 <MapCombatControls
                   dmId={dmId}
                   canPublish={vtt.canPublish}
@@ -229,15 +236,37 @@ export function DmVttScreen({
         encounterId={vtt.encounter?.id}
         {...vtt.npcDialog}
       />
-      {vtt.playerDialog.player && (
-        <PlayerDetailDialog
-          open
-          onOpenChange={open => {
-            if (!open) vtt.playerDialog.onClose();
-          }}
-          player={vtt.playerDialog.player}
-        />
-      )}
+      <MapPlayerDialog campaignCode={campaignCode} {...vtt.playerDialog} />
     </DmBattleMapCanvas>
+  );
+}
+
+function MapPlayerDialog({
+  campaignCode,
+  player,
+  onClose,
+}: ReturnType<typeof useDmVttScreen>['playerDialog'] & {
+  campaignCode: string;
+}) {
+  const campaign = useDmStore(s => s.getCampaign(campaignCode));
+  if (!player) return null;
+  return (
+    <PlayerDetailDialog
+      open
+      onOpenChange={open => {
+        if (!open) onClose();
+      }}
+      player={player}
+      customCounterLabel={campaign?.customCounterLabel}
+      counterValue={campaign?.playerCounters?.[player.playerId] ?? 0}
+      onAdjustCounter={
+        campaign?.customCounterLabel
+          ? delta =>
+              useDmStore
+                .getState()
+                .adjustPlayerCounter(campaignCode, player.playerId, delta)
+          : undefined
+      }
+    />
   );
 }
