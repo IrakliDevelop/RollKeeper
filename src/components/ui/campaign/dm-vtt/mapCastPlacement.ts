@@ -1,9 +1,6 @@
 import { snapFootprintCenter } from '@fieldnotes/vtt';
 
-import {
-  cellUnit,
-  gridConstraintInfo,
-} from '@/components/ui/campaign/location-map/cellUnit';
+import { cellUnit } from '@/components/ui/campaign/location-map/cellUnit';
 import {
   ANNOTATIONS_LAYER_ID,
   PLAYER_BAND_ORDER,
@@ -80,10 +77,6 @@ export function mapCastTokenOptions(
   const characterId = stored.playerCharacterId;
   return {
     characterId,
-    offGridCellSize:
-      gridConstraintInfo(viewport.toolContext).cellSize === undefined && map
-        ? Math.max(40, Math.max(map.mapImageSize.w, map.mapImageSize.h) / 32)
-        : undefined,
     layerId: characterId
       ? partyLayer(viewport, stored, characterId)
       : ANNOTATIONS_LAYER_ID,
@@ -101,7 +94,7 @@ function stampMapActor(
 ): CanvasElement {
   const { viewport } = target;
   const options = mapCastTokenOptions(target, actor);
-  const unit = options.offGridCellSize ?? cellUnit(viewport.toolContext);
+  const unit = cellUnit(viewport.toolContext);
   return stampCombatantToken(
     {
       entityId: actor.id,

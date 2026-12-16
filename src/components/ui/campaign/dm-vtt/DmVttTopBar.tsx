@@ -46,14 +46,14 @@ export function DmVttTopBar({
   onModeChange,
 }: DmVttTopBarProps) {
   return (
-    <div className="scrollbar-thin flex min-h-[52px] min-w-0 items-center justify-start gap-2 overflow-x-auto overscroll-x-contain px-2 py-1 sm:gap-3 sm:px-3">
+    <div className="flex min-h-[52px] min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1 xl:gap-x-3 xl:px-3">
       <div className="shrink-0">
         <BattleMapSwitcher
           campaignCode={campaignCode}
           battleMapId={battleMapId}
         />
       </div>
-      <span className="type-ui text-heading min-w-[5rem] flex-1 truncate sm:max-w-[160px] sm:flex-none">
+      <span className="type-ui text-heading min-w-[5rem] flex-1 truncate sm:max-w-[160px] sm:flex-initial">
         {mapName}
       </span>
       <MapPresentationControls
@@ -79,10 +79,10 @@ export function DmVttTopBar({
           size="sm"
           leftIcon={<Monitor size={16} />}
           onClick={() => openTvDisplay(campaignCode, battleMapId, dmId)}
-          className="shrink-0 px-2 lg:px-3"
+          className="shrink-0 px-2 xl:px-3"
           aria-label="Open TV display"
         >
-          <span className="hidden lg:inline">Open TV display</span>
+          <span className="hidden xl:inline">Open TV display</span>
         </Button>
       </Tooltip>
       {status !== 'live' && (

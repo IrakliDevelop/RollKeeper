@@ -13,6 +13,7 @@ import {
   DialogTrigger,
   DialogDescription,
 } from '@/components/ui/feedback/dialog';
+import { Tooltip } from '@/components/ui/primitives/Tooltip';
 import { Button } from '@/components/ui/forms/button';
 import { getViewportFogManager } from '@/lib/fieldnotesVtt';
 import {
@@ -85,16 +86,19 @@ export function PlayerPreview({ viewport, getHidden, getFogStyle }: Props) {
   }
   return (
     <Dialog open={open} onOpenChange={change}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="shrink-0"
-          leftIcon={<Eye size={16} />}
-        >
-          Player preview
-        </Button>
-      </DialogTrigger>
+      <Tooltip content="Player preview">
+        <DialogTrigger asChild>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="Player preview"
+            className="shrink-0 max-xl:w-9 max-xl:px-0"
+            leftIcon={<Eye size={16} />}
+          >
+            <span className="hidden xl:inline">Player preview</span>
+          </Button>
+        </DialogTrigger>
+      </Tooltip>
       <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>Player preview</DialogTitle>

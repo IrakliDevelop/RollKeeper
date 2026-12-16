@@ -125,22 +125,6 @@ export function DmVttToolbar({
   const [activeTool, setTool] = useActiveTool();
   const TokenInfoIcon = TOKEN_INFO_ICON[tokenInfoToggle.mode ?? 'compact'];
   const dockRef = useRef<HTMLDivElement>(null);
-  const toolRefs = useRef(new Map<string, HTMLButtonElement>());
-
-  const setToolRef = (name: string) => (node: HTMLButtonElement | null) => {
-    if (node) toolRefs.current.set(name, node);
-    else toolRefs.current.delete(name);
-  };
-
-  // The tool row scrolls sideways on narrow docks; keep the active tool on
-  // screen without moving the page.
-  useEffect(() => {
-    toolRefs.current.get(activeTool)?.scrollIntoView?.({
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }, [activeTool]);
-
   useEffect(() => {
     const dock = dockRef.current;
     if (!dock) return;
@@ -200,12 +184,11 @@ export function DmVttToolbar({
             {sessionControls}
           </div>
         )}
-        <div className="scrollbar-thin flex min-w-0 flex-1 items-center gap-3 overflow-x-auto overscroll-x-contain px-2 py-1">
-          <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1">
+          <div className="flex max-w-full flex-wrap items-center gap-0 xl:gap-1">
             {DM_TOOLS.map(({ name, label, Icon }) => (
               <Tooltip key={name} content={label}>
                 <Button
-                  ref={setToolRef(name)}
                   variant="ghost"
                   size="sm"
                   selected={activeTool === name}
@@ -227,7 +210,6 @@ export function DmVttToolbar({
                   className="max-w-xs"
                 >
                   <Button
-                    ref={setToolRef('fog')}
                     variant="ghost"
                     size="sm"
                     selected={activeTool === 'fog'}
@@ -251,7 +233,7 @@ export function DmVttToolbar({
               </>
             )}
           </div>
-          <div className="border-divider flex shrink-0 items-center gap-1 border-l pl-3">
+          <div className="border-divider flex max-w-full flex-wrap items-center gap-0 sm:border-l sm:pl-2 xl:gap-1">
             <Tooltip content={hiddenPlacementLabel}>
               <Button
                 variant="ghost"

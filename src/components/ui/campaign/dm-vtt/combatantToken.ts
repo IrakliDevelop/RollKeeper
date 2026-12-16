@@ -67,7 +67,6 @@ export type ConfigureTokenPlacement = (
 export interface TokenPlacementOptions {
   characterId?: string;
   layerId?: string;
-  offGridCellSize?: number;
   beforeAdd?: (id: string) => void;
 }
 
@@ -109,7 +108,7 @@ export function stampCombatantToken(
 ): CanvasElement {
   const cells = config.tokenSize ?? 1;
   const center = snapFootprintCenter(world, cells, ctx);
-  const size = cells * (config.offGridCellSize ?? cellUnit(ctx));
+  const size = cells * cellUnit(ctx);
   const position = { x: center.x - size / 2, y: center.y - size / 2 };
   const layerId = config.layerId ?? ctx.activeLayerId ?? '';
   const src = tokenAvatarUrl(config.avatarUrl);
