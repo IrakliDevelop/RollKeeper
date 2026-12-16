@@ -62,7 +62,10 @@ export function MapPresentationControls({
 
   return (
     <>
-      <span className="type-small text-muted shrink-0" role="status">
+      <span
+        className="type-small text-muted max-w-full min-w-0 truncate sm:max-w-56"
+        role="status"
+      >
         {activeId
           ? `Players see: ${localName || activeMap?.name || 'Battle map'}`
           : activeMap === undefined

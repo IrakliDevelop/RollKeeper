@@ -4,12 +4,15 @@ import {
   FogManager,
   FogManagerKey,
   GridController,
+  GridConstraintService,
   movementRecordTypeDefinition,
   registerVttElementTypes,
   type CreateFogPluginOptions,
   type FogPlugin,
   type FogRendererOptions,
 } from '@fieldnotes/vtt';
+
+import { MAP_LAYER_ID } from './mapLayers';
 
 const registry = getDefaultElementRegistry();
 export const fieldnotesElementRegistry = registry;
@@ -96,7 +99,15 @@ export function getVttGridController(viewport: Viewport): GridController {
     toolContext: viewport.toolContext,
     defaultGridSize: 24,
     elementRegistry: viewport.elementRegistry,
-    constraintService: viewport.constraintProxy,
+  });
+  // Give the ruler, path tool and drag tracker the same five-foot unit as
+  // token placement. A gridless map supplies scale only, never snapping.
+  const grid = new GridConstraintService(() => controller.getInfo());
+  viewport.constraintProxy.setImplementation({
+    constrainPoint: grid.constrainPoint,
+    hasCapability: grid.hasCapability,
+    getConstraintInfo: () =>
+      grid.getConstraintInfo() ?? gridlessScale(viewport),
   });
   gridControllers.set(viewport, controller);
 
@@ -109,4 +120,18 @@ export function getVttGridController(viewport: Viewport): GridController {
   viewport.store.on('batch', sync);
   controller.syncContext();
   return controller;
+}
+
+function gridlessScale(viewport: Viewport) {
+  const background = viewport.store
+    .getElementsByType('image')
+    .find(image => image.layerId === MAP_LAYER_ID && image.locked);
+  const size =
+    background?.size ??
+    viewport.getService(FogManagerKey)?.getState()?.definition.bounds;
+  if (!size) return null;
+  return {
+    type: 'gridless',
+    cellSize: Math.max(40, Math.max(size.w, size.h) / 32),
+  };
 }

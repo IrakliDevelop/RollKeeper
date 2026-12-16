@@ -30,6 +30,14 @@ export function gridConstraintInfo(
 
 export function cellUnit(ctx: Pick<ToolContext, 'constraintService'>): number {
   const { gridType, cellSize } = gridConstraintInfo(ctx);
-  if (cellSize === undefined) return 40;
+  if (cellSize === undefined) {
+    const info = ctx.constraintService?.getConstraintInfo();
+    return info?.type === 'gridless' &&
+      typeof info.cellSize === 'number' &&
+      Number.isFinite(info.cellSize) &&
+      info.cellSize > 0
+      ? info.cellSize
+      : 40;
+  }
   return gridType === 'hex' ? Math.sqrt(3) * cellSize : cellSize;
 }

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MAP_LAYER_ID } from './mapLayers';
 import { Viewport } from '@fieldnotes/core';
 import { FogManager } from '@fieldnotes/vtt';
 import {
   createRollKeeperFogPlugin,
   fieldnotesElementRegistry,
   getViewportFogManager,
+  getVttGridController,
 } from './fieldnotesVtt';
 
 function productionState(fog: unknown, extensionFog: unknown): string {
@@ -86,6 +88,38 @@ describe('RollKeeper Field Notes VTT boundary', () => {
   afterEach(() => {
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  it('uses one token width per five feet without snapping and prefers explicit grid settings', () => {
+    const viewport = new Viewport(container, {
+      elementRegistry: fieldnotesElementRegistry,
+    });
+    try {
+      const controller = getVttGridController(viewport);
+      const id = viewport.addImage(
+        '/crypt.jpg',
+        { x: 0, y: 0 },
+        { w: 3640, h: 4760 }
+      );
+      viewport.store.update(id, { locked: true, layerId: MAP_LAYER_ID });
+      const service = viewport.constraintProxy;
+      expect(service.getConstraintInfo()).toMatchObject({
+        type: 'gridless',
+        cellSize: 148.75,
+      });
+      const point = { x: 27.6, y: 189.1 };
+      expect(service.constrainPoint(point)).toEqual(point);
+      controller.add({ gridType: 'square', cellSize: 50 });
+      expect(service.getConstraintInfo()).toMatchObject({
+        gridType: 'square',
+        cellSize: 50,
+      });
+      expect(service.constrainPoint(point)).toEqual({ x: 50, y: 200 });
+      controller.remove();
+      expect(service.getConstraintInfo()?.cellSize).toBe(148.75);
+    } finally {
+      viewport.destroy();
+    }
   });
 
   it('registers legacy and runtime grid/template shapes in the shared registry', () => {
