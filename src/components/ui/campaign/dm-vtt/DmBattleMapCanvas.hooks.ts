@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { attachMapPersistence } from './mapPersistence';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import {
   SelectTool,
@@ -247,6 +248,7 @@ export function useDmBattleMapCanvas({
     if (viewport) exposeStoreForE2E('viewport', viewport);
   }, [viewport]);
   const [status, setStatus] = useState<BattleMapConnectionStatus>('connecting');
+  const mapPersistenceCleanupRef = useRef<(() => void) | null>(null);
   const autoSaveRef = useRef<AutoSave | null>(null);
   const connectionRef = useRef<{ stop: () => void } | null>(null);
   const laserCleanupRef = useRef<(() => void) | null>(null);
@@ -749,6 +751,7 @@ export function useDmBattleMapCanvas({
 
   const handleReady = useCallback(
     (vp: Viewport) => {
+      mapPersistenceCleanupRef.current?.();
       setViewport(vp);
       viewportRef.current = vp;
       const fogManager = getViewportFogManager(vp);
@@ -826,21 +829,14 @@ export function useDmBattleMapCanvas({
       autoSave.start();
       autoSaveRef.current = autoSave;
 
-      // Remote-origin ops (relayed from another client) must not thrash
-      // zustand/localStorage on every incoming drag frame (mirrors the
-      // DmLocationEditor battlemap-mode save path).
-      const saveOnLocalOps = (_data: unknown, meta?: { origin?: string }) => {
-        if (meta?.origin !== undefined && meta.origin !== 'local') return;
+      mapPersistenceCleanupRef.current = attachMapPersistence(vp, () => {
         useBattleMapStore
           .getState()
           .updateBattleMap(campaignCode, battleMapId, {
             canvasState: vp.exportJSON(),
             updatedAt: new Date().toISOString(),
           });
-      };
-      vp.store.on('add', saveOnLocalOps);
-      vp.store.on('remove', saveOnLocalOps);
-      vp.store.on('update', saveOnLocalOps);
+      });
 
       fogPersistenceCleanupRef.current?.();
       fogPersistenceCleanupRef.current = attachFogPersistence(
@@ -1162,6 +1158,7 @@ export function useDmBattleMapCanvas({
 
   useEffect(() => {
     return () => {
+      mapPersistenceCleanupRef.current?.();
       autoSaveRef.current?.stop();
       laserCleanupRef.current?.();
       movementCommitUnsubRef.current?.();
