@@ -158,6 +158,19 @@ export async function GET(
           : initiativeRequestRaw;
     }
 
+    if (initiativeRequest?.battleMapId) {
+      if (
+        initiativeRequest.battleMapId !== battleMap?.activeBattleMapId ||
+        !playerId ||
+        !initiativeRequest.playerIds?.includes(playerId)
+      ) {
+        initiativeRequest = null;
+      } else {
+        // Each player only needs their own prompt.
+        delete initiativeRequest.playerIds;
+      }
+    }
+
     let calendar: SharedCalendarPlayer | null = null;
 
     if (calendarRaw) {
@@ -495,6 +508,36 @@ export async function POST(
         );
       }
       await sendInitiativePoke(code, redis);
+      return NextResponse.json({ success: true });
+    }
+
+    // Only request rolls on the shared map. A late dialog cleanup must
+    // never clear a newer request from another map or the encounter tracker.
+    if (
+      feature === 'initiativeRequest' &&
+      (data?.battleMapId || body.clearRequestId)
+    ) {
+      const key = campaignSharedKey(code, 'initiativeRequest');
+      const clearing = data === null;
+      const changed = await redis.eval(
+        WRITE_SHARED_STATE_IF_CURRENT,
+        [clearing ? key : campaignSharedKey(code, 'battlemap'), key],
+        [
+          JSON.stringify(
+            clearing
+              ? { requestId: body.clearRequestId }
+              : { activeBattleMapId: data.battleMapId }
+          ),
+          JSON.stringify(data),
+          600,
+        ]
+      );
+      if (changed === 1) await sendInitiativePoke(code, redis);
+      else if (!clearing)
+        return NextResponse.json(
+          { error: 'Presented map changed' },
+          { status: 409 }
+        );
       return NextResponse.json({ success: true });
     }
 

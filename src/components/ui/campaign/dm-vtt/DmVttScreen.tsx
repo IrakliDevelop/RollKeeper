@@ -126,6 +126,8 @@ export function DmVttScreen({
                   viewport={vtt.status === 'live' ? vtt.viewport : null}
                 />
                 <MapCombatControls
+                  dmId={dmId}
+                  canPublish={vtt.canPublish}
                   campaignCode={campaignCode}
                   battleMapId={battleMapId}
                   viewport={vtt.viewport}

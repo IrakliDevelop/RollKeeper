@@ -185,6 +185,8 @@ export interface TurnEndRequest {
 
 // DM → players request to roll initiative
 export interface InitiativeRollRequest {
+  battleMapId?: string;
+  playerIds?: string[];
   requestId: string; // crypto.randomUUID() per request; re-requesting mints a new one
   encounterId: string;
   encounterName: string; // shown in the player prompt

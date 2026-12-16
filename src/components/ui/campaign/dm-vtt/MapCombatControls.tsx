@@ -19,6 +19,20 @@ import {
   type MapCombatSetupOptions,
 } from './useMapCombatSetup';
 
+function rollStatus(
+  canPublish: boolean,
+  hasPlayers: boolean,
+  rolls: ReturnType<typeof useMapCombatSetup>['rolls']
+) {
+  if (!canPublish) return 'Show this map to players to request rolls.';
+  if (!hasPlayers) return 'Select a linked player to request rolls.';
+  if (rolls.error) return rolls.error;
+  if (!rolls.requested) return null;
+  return rolls.waitingNames.length
+    ? 'Waiting for ' + rolls.waitingNames.join(', ')
+    : 'All player rolls received.';
+}
+
 export function MapCombatControls(options: MapCombatSetupOptions) {
   const {
     activeEncounter,
@@ -30,6 +44,8 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
     handleRollInitiative,
     open,
     participants,
+    players,
+    rolls,
     setInitiatives,
     setSelectedIds,
   } = useMapCombatSetup(options);
@@ -60,6 +76,41 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
             <DialogDescription>
               Choose who joins the fight and enter their initiative.
             </DialogDescription>
+            {candidates.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleRollInitiative}
+                  disabled={
+                    !participants.some(
+                      ({ entity }) =>
+                        entity.type !== 'player' && !entity.summonOwnerId
+                    )
+                  }
+                >
+                  Roll NPC and monster initiative
+                </Button>
+                {!activeEncounter && (
+                  <Button
+                    size="sm"
+                    disabled={!options.canPublish || !players.length}
+                    onClick={rolls.requestRolls}
+                  >
+                    {rolls.requested
+                      ? 'Re-request player rolls'
+                      : 'Request player rolls'}
+                  </Button>
+                )}
+              </div>
+            )}
+            {!activeEncounter && candidates.length > 0 && (
+              <p
+                role="status"
+                className="type-small text-muted max-h-16 overflow-y-auto wrap-anywhere empty:hidden"
+              >
+                {rollStatus(options.canPublish, players.length > 0, rolls)}
+              </p>
+            )}
           </DialogHeader>
           <DialogBody>
             {candidates.length === 0 ? (
@@ -67,7 +118,7 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
                 Add combatants to this map first.
               </p>
             ) : (
-              <ul className="divide-divider divide-y">
+              <ul className="divide-divider divide-y pr-1.5">
                 {candidates.map(({ entity, hidden, checked, initiative }) => (
                   <li
                     key={entity.id}
@@ -119,17 +170,6 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button
-              onClick={handleRollInitiative}
-              disabled={
-                !participants.some(
-                  ({ entity }) =>
-                    entity.type !== 'player' && !entity.summonOwnerId
-                )
-              }
-            >
-              Roll NPC and monster initiative
-            </Button>
             <Button
               variant="primary"
               disabled={!participants.length}
