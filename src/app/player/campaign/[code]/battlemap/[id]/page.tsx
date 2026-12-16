@@ -1,10 +1,9 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { usePlayerStore } from '@/store/playerStore';
 import { useHydration } from '@/hooks/useHydration';
-import { markBattleMapJoined } from '@/hooks/useJoinedBattleMap';
 import ErrorBoundary from '@/components/ui/feedback/ErrorBoundary';
 import { PlayerVttScreen } from '@/components/ui/campaign/player-vtt/PlayerVttScreen';
 import { VttErrorFallback } from '@/components/ui/campaign/dm-vtt/VttErrorFallback';
@@ -15,12 +14,6 @@ function PlayerBattleMapPage() {
   const code = params.code as string;
   const battleMapId = params.id as string;
   const characterId = search.get('character') ?? '';
-
-  // Reaching this page at all counts as joining (covers deep links, not just
-  // the sheet's Join banner) — hides the bottom banner back on the sheet.
-  useEffect(() => {
-    if (battleMapId) markBattleMapJoined(battleMapId);
-  }, [battleMapId]);
 
   const hasHydrated = useHydration();
   const character = usePlayerStore(s =>
@@ -43,6 +36,7 @@ function PlayerBattleMapPage() {
   return (
     <ErrorBoundary fallback={<VttErrorFallback />}>
       <PlayerVttScreen
+        followPresentation
         campaignCode={code}
         battleMapId={battleMapId}
         characterId={characterId}

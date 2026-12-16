@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 
 import { useElements } from '@fieldnotes/react';
 
-import { PLAYER_TOKEN_KIND } from './PlayerTokenTool';
+import { playerTokenCharacterId } from './tokenIdentity';
 
 import type { CanvasElement } from '@fieldnotes/core';
 
@@ -12,8 +12,7 @@ export function isOwnPlayerToken(
   el: CanvasElement,
   characterId: string
 ): boolean {
-  const rec = el as Partial<{ tokenKind: unknown; characterId: unknown }>;
-  return rec.tokenKind === PLAYER_TOKEN_KIND && rec.characterId === characterId;
+  return playerTokenCharacterId(el) === characterId;
 }
 
 function isEqual(a: boolean, b: boolean): boolean {

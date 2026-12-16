@@ -13,7 +13,7 @@ import { groupRosterEntities } from './rosterGroups';
 
 import { cn } from '@/utils/cn';
 
-import type { PointerEvent } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import type { EncounterEntity } from '@/types/encounter';
 import type { RosterGroups } from './rosterGroups';
 
@@ -27,6 +27,8 @@ export interface RosterTrayProps {
   collapsed: boolean;
   onToggleCollapsed: () => void;
   hasLinkedEncounter: boolean;
+  castControls?: ReactNode;
+  hiddenElements?: Record<string, boolean>;
   onViewPlayer?: (playerCharacterId: string) => void;
 }
 
@@ -37,8 +39,8 @@ const GROUP_SECTIONS: { key: keyof RosterGroups; label: string }[] = [
 ];
 
 /**
- * Roster tray for the DM VTT studio — lists every linked encounter's
- * entities grouped by type, and forwards tap/drag placement intents up to
+ * Roster tray for the DM VTT studio — lists map actors and linked
+ * encounter entities grouped by type, and forwards tap/drag placement intents up to
  * the canvas. Store-free: everything arrives via props for testability.
  * An overlay surface docked to the left edge; its Tooltips need the
  * `TooltipProvider` that `DmVttScreen` wraps around the floating panels.
@@ -53,6 +55,8 @@ export function RosterTray({
   collapsed,
   onToggleCollapsed,
   hasLinkedEncounter,
+  castControls,
+  hiddenElements,
   onViewPlayer,
 }: RosterTrayProps) {
   const pillRef = useRef<HTMLButtonElement>(null);
@@ -95,7 +99,7 @@ export function RosterTray({
       )}
       style={{
         maxHeight:
-          'min(70dvh, calc(100dvh - var(--dm-vtt-panel-top, 8rem) - 12rem))',
+          'min(70dvh, max(8rem, calc(100dvh - var(--dm-vtt-panel-top, 8rem) - 5rem)))',
       }}
       data-testid="dm-vtt-roster-panel"
     >
@@ -116,7 +120,9 @@ export function RosterTray({
         </Tooltip>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        {!hasLinkedEncounter ? (
+        {castControls && <div className="mb-2">{castControls}</div>}
+        {entities.length === 0 && castControls ? null : !hasLinkedEncounter &&
+          entities.length === 0 ? (
           <p className="type-small text-muted px-1 py-2">
             Link an encounter in Setup mode
           </p>
@@ -136,6 +142,9 @@ export function RosterTray({
                     <RosterRow
                       key={entity.id}
                       entity={entity}
+                      hidden={placedIndex
+                        .get(entity.id)
+                        ?.every(id => hiddenElements?.[id])}
                       placed={(placedIndex.get(entity.id)?.length ?? 0) > 0}
                       armed={armedEntityId === entity.id}
                       onArmPlacement={onArmPlacement}

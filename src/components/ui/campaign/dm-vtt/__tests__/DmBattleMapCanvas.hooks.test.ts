@@ -81,6 +81,7 @@ vi.mock('@/components/ui/campaign/location-map/pathSync', () => ({
 }));
 
 vi.mock('@/components/ui/campaign/location-map/layerContract', () => ({
+  MAP_LAYER_ID: 'map',
   migrateCanvasToContract: vi.fn(() => false),
   subscribePinCanonicalLayers: vi.fn(() => vi.fn()),
 }));
@@ -146,11 +147,13 @@ function makeVp(): Viewport {
   const fakeMovementTool = makeFakeMovementTool();
   return {
     store: {
-      on: vi.fn(),
+      getAll: vi.fn(() => []),
+      on: vi.fn(() => vi.fn()),
       getById: vi.fn(() => undefined),
+      update: vi.fn(),
       snapshot: vi.fn(() => []),
     },
-    layerManager: {},
+    layerManager: { moveElementToLayer: vi.fn() },
     camera: {},
     domLayer: document.createElement('div'),
     toolManager: {
@@ -162,6 +165,8 @@ function makeVp(): Viewport {
     onSelectionChange: vi.fn(() => vi.fn()),
     getSelectedIds: vi.fn(() => []),
     loadJSON: vi.fn(),
+    addImage: vi.fn(() => 'background-id'),
+    fitToContent: vi.fn(),
     exportJSON: vi.fn(() => '{}'),
     requestRender: vi.fn(),
     // The hook now registers the marker painter + activation on every
@@ -544,6 +549,34 @@ describe('useDmBattleMapCanvas — loading the saved canvas', () => {
     useBattleMapStore.setState({ battleMaps: {} });
     useDmStore.setState({ campaigns: [] });
     vi.clearAllMocks();
+  });
+
+  it('places and saves an uploaded image for a fresh map', () => {
+    seedMap('');
+    useBattleMapStore.getState().updateBattleMap('TEST01', 'bm-1', {
+      mapImageUrl: '/crypt.png',
+      mapImageSize: { w: 1200, h: 800 },
+    });
+    const vp = makeVp();
+    const { result } = renderHook(() => useDmBattleMapCanvas(baseProps()));
+
+    act(() => result.current.handleReady(vp));
+
+    expect(vp.addImage).toHaveBeenCalledWith(
+      '/crypt.png',
+      { x: 0, y: 0 },
+      { w: 1200, h: 800 }
+    );
+    expect(vp.store.update).toHaveBeenCalledWith('background-id', {
+      locked: true,
+    });
+    expect(vp.layerManager.moveElementToLayer).toHaveBeenCalledWith(
+      'background-id',
+      'map'
+    );
+    expect(
+      useBattleMapStore.getState().getBattleMap('TEST01', 'bm-1')?.canvasState
+    ).toBe('{}');
   });
 
   it('loads a saved movement record stamped version 0 as version 1', () => {

@@ -25,16 +25,18 @@ export function combatantTokenIndex(
 export function useCombatantTokens(
   store: ElementStore | null
 ): Map<string, string[]> {
-  const [index, setIndex] = useState<Map<string, string[]>>(() =>
-    store ? combatantTokenIndex(store) : new Map()
-  );
+  const [snapshot, setSnapshot] = useState(() => ({
+    store,
+    index: store ? combatantTokenIndex(store) : new Map<string, string[]>(),
+  }));
 
   useEffect(() => {
     if (!store) {
-      setIndex(new Map());
+      setSnapshot({ store, index: new Map() });
       return;
     }
-    const recompute = () => setIndex(combatantTokenIndex(store));
+    const recompute = () =>
+      setSnapshot({ store, index: combatantTokenIndex(store) });
     recompute();
     const unsubs = [
       store.on('add', recompute),
@@ -44,7 +46,8 @@ export function useCombatantTokens(
     return () => unsubs.forEach(u => u());
   }, [store]);
 
-  return index;
+  if (snapshot.store === store) return snapshot.index;
+  return store ? combatantTokenIndex(store) : new Map();
 }
 
 /** The entity behind the first combatant token in a selection, if any. */

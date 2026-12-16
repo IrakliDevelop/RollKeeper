@@ -71,7 +71,7 @@ export function LegacyCampaignHero({
       {/* Campaign Banner with Side Panels */}
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
         <nav aria-label="Campaign pages" className="flex items-stretch gap-4">
-          {/* Locations + Battle Maps (stacked) */}
+          {/* Locations + Maps (stacked) */}
           <div className="hidden flex-col gap-2 lg:flex lg:w-44">
             <Link
               href={`/dm/campaign/${code}/locations`}
@@ -88,7 +88,7 @@ export function LegacyCampaignHero({
             >
               <Map size={22} className="text-accent-orange-text-muted" />
               <div className="text-accent-orange-text text-sm font-semibold">
-                Battle Maps
+                Maps
               </div>
             </Link>
           </div>
@@ -133,7 +133,7 @@ const HEADER_LINKS = [
   { label: 'Locations', segment: 'locations', Icon: MapPinned },
   { label: 'Calendar', segment: 'calendar', Icon: CalendarDays },
   { label: 'Encounters', segment: 'encounters', Icon: Swords },
-  { label: 'Battle Maps', segment: 'battlemaps', Icon: Map },
+  { label: 'Maps', segment: 'battlemaps', Icon: Map },
 ];
 
 /**

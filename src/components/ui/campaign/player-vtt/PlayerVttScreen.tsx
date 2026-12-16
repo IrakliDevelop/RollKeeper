@@ -1,6 +1,9 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { markBattleMapJoined } from '@/hooks/useJoinedBattleMap';
+import { Button } from '@/components/ui/forms/button';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { PlayerBattleMapCanvas } from '@/components/ui/campaign/location-map/PlayerBattleMapCanvas';
 import { TokenDecorationLayer } from '@/components/ui/campaign/token-overlay';
@@ -26,6 +29,7 @@ interface PlayerVttScreenProps {
   campaignCode: string;
   battleMapId: string;
   characterId: string;
+  followPresentation?: boolean;
 }
 
 /** Below this viewport width both side panels default to collapsed (spec §1a). */
@@ -42,6 +46,7 @@ export function PlayerVttScreen({
   campaignCode,
   battleMapId,
   characterId,
+  followPresentation = false,
 }: PlayerVttScreenProps) {
   const {
     character,
@@ -125,11 +130,39 @@ export function PlayerVttScreen({
     [requestPlacement, connectionStatus, pendingPlacement, cancelPlacement]
   );
 
+  const presentedId = followPresentation
+    ? sharedState?.battleMap?.activeBattleMapId
+    : battleMapId;
+  useFollowMap(
+    { campaignCode, battleMapId },
+    presentedId,
+    followPresentation,
+    refetchNow
+  );
+
+  if (!presentedId) {
+    return (
+      <main className="bg-surface text-body flex min-h-dvh flex-col items-center justify-center gap-3">
+        <p role="status" className="type-body">
+          {sharedState
+            ? 'Waiting for the DM to show a map.'
+            : 'Checking for a shared map…'}
+        </p>
+        <Button asChild variant="secondary">
+          <Link href={`/player/characters/${characterId}`}>
+            Back to character
+          </Link>
+        </Button>
+      </main>
+    );
+  }
+
   return (
     <PlayerBattleMapCanvas
+      key={presentedId}
       initiative={sharedState?.initiative}
       campaignCode={campaignCode}
-      battleMapId={battleMapId}
+      battleMapId={presentedId}
       characterId={characterId}
       characterName={character.name}
       characterAvatar={character.avatar}
@@ -208,4 +241,31 @@ export function PlayerVttScreen({
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </PlayerBattleMapCanvas>
   );
+}
+
+function useFollowMap(
+  {
+    campaignCode,
+    battleMapId,
+  }: Pick<PlayerVttScreenProps, 'campaignCode' | 'battleMapId'>,
+  presentedId: string | undefined | null,
+  followPresentation: boolean,
+  refetchNow: () => void
+) {
+  useEffect(() => {
+    if (!followPresentation || !presentedId) return;
+    markBattleMapJoined(presentedId);
+    if (presentedId !== battleMapId) {
+      const url = new URL(window.location.href);
+      url.pathname = `/player/campaign/${encodeURIComponent(campaignCode)}/battlemap/${encodeURIComponent(presentedId)}`;
+      window.history.replaceState(null, '', url);
+    }
+  }, [presentedId, battleMapId, campaignCode, followPresentation]);
+
+  // Waiting players have no canvas connection to receive map changes.
+  useEffect(() => {
+    if (!followPresentation || presentedId) return;
+    const timer = window.setInterval(refetchNow, 4000);
+    return () => window.clearInterval(timer);
+  }, [followPresentation, presentedId, refetchNow]);
 }

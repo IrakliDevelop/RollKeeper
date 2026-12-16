@@ -91,7 +91,9 @@ describe('groupRosterEntities', () => {
 
 describe('RosterTray', () => {
   it('shows a no-encounter prompt when hasLinkedEncounter is false', () => {
-    render(<RosterTray {...baseProps({ hasLinkedEncounter: false })} />);
+    render(
+      <RosterTray {...baseProps({ hasLinkedEncounter: false, entities: [] })} />
+    );
     expect(
       screen.getByText(/link an encounter in setup mode/i)
     ).toBeInTheDocument();

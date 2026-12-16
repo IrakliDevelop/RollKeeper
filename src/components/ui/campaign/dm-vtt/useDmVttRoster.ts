@@ -5,18 +5,29 @@ import { useMemo } from 'react';
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useEncounterStore } from '@/store/encounterStore';
 
-import type { EncounterEntity } from '@/types/encounter';
+import type { Encounter, EncounterEntity } from '@/types/encounter';
 
 interface UseDmVttRosterOptions {
   campaignCode: string;
   battleMapId: string;
 }
 
-/**
- * Battle-map record + linked-encounter roster join (brief items 1-2): every
- * linked encounter's entities, flattened for the roster tray. Sibling
- * extraction from `DmVttScreen.hooks.ts` to stay under the 150-line file cap.
- */
+export function mergeMapCast(
+  actors: EncounterEntity[],
+  linkedEncounters: Encounter[],
+  activeEncounterId: string | null
+): EncounterEntity[] {
+  const merged = new Map(actors.map(actor => [actor.id, actor]));
+  for (const encounter of linkedEncounters) {
+    for (const entity of encounter.entities) {
+      if (!merged.has(entity.id) || encounter.id === activeEncounterId) {
+        merged.set(entity.id, entity);
+      }
+    }
+  }
+  return [...merged.values()];
+}
+
 export function useDmVttRoster({
   campaignCode,
   battleMapId,
@@ -30,12 +41,18 @@ export function useDmVttRoster({
   );
 
   const encounters = useEncounterStore(s => s.encounters);
-  const linkedEntities = useMemo<EncounterEntity[]>(
+  const activeEncounterId = useEncounterStore(s => s.activeEncounterId);
+  const actors = battleMap?.actors;
+  const linkedEntities = useMemo(
     () =>
-      encounters
-        .filter(e => linkedEncounterIds.includes(e.id))
-        .flatMap(e => e.entities),
-    [encounters, linkedEncounterIds]
+      mergeMapCast(
+        actors ?? [],
+        encounters.filter(encounter =>
+          linkedEncounterIds.includes(encounter.id)
+        ),
+        activeEncounterId
+      ),
+    [actors, encounters, linkedEncounterIds, activeEncounterId]
   );
 
   return { battleMap, linkedEncounterIds, linkedEntities };

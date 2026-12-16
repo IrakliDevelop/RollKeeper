@@ -26,6 +26,7 @@ const CAMPAIGN_PAYLOAD_FILES = new Set([
   'app/api/campaign/[code]/players/route.ts',
   'app/api/campaign/[code]/sync/route.ts',
   'app/api/campaign/membership-readiness/route.ts',
+  'components/ui/campaign/dm-vtt/mapCastPlacement.ts',
   'components/ui/campaign/PlayerDetailDialog/index.tsx',
   'components/ui/campaign/PlayerRosterRow.tsx',
   'components/ui/campaign/PlayerSummaryCard.tsx',

@@ -1,5 +1,6 @@
 'use client';
 
+import type { SelectTool } from '@fieldnotes/core';
 import { useState } from 'react';
 
 import { PlayerDetailDialog } from '@/components/ui/campaign/PlayerDetailDialog';
@@ -18,6 +19,8 @@ import { DmVttNpcDialog } from './DmVttNpcDialog';
 import { DmVttTopBar } from './DmVttTopBar';
 import { PlacementBanner } from './PlacementBanner';
 import { RosterDragGhost } from './RosterDragGhost';
+import { MapCastControls } from './MapCastControls';
+import { MapCombatControls } from './MapCombatControls';
 import { RosterTray } from './RosterTray';
 import { StudioPanel } from './StudioPanel';
 import { TokenDragDistanceBadge } from './TokenDragDistanceBadge';
@@ -114,13 +117,40 @@ export function DmVttScreen({
       <TooltipProvider>
         <div className="pointer-events-none absolute inset-0 z-10">
           <RosterTray
+            castControls={
+              <div className="flex flex-col gap-1">
+                <MapCastControls
+                  campaignCode={campaignCode}
+                  battleMapId={battleMapId}
+                  dmId={dmId}
+                  viewport={vtt.status === 'live' ? vtt.viewport : null}
+                />
+                <MapCombatControls
+                  campaignCode={campaignCode}
+                  battleMapId={battleMapId}
+                  viewport={vtt.viewport}
+                  encounter={vtt.encounter}
+                  linkedEntities={vtt.linkedEntities}
+                />
+              </div>
+            }
+            hiddenElements={vtt.battleMap?.dmOnlyElements}
             entities={vtt.linkedEntities}
             placedIndex={vtt.placedIndex}
             armedEntityId={vtt.pendingPlacement?.config.entityId ?? null}
             onArmPlacement={entity =>
               !vtt.wasDrag() && vtt.armPlacement(entity)
             }
-            onSelectEntity={vtt.selectEntity}
+            onSelectEntity={id => {
+              const ids = vtt.placedIndex.get(id);
+              if (ids?.length && vtt.viewport) {
+                vtt.viewport.setTool('select');
+                vtt.viewport.toolManager
+                  .getTool<SelectTool>('select')
+                  ?.setSelection(ids);
+              }
+              vtt.selectEntity(id);
+            }}
             onDragStart={vtt.startDrag}
             onViewPlayer={vtt.onViewPlayer}
             collapsed={rosterCollapsed}
@@ -134,23 +164,33 @@ export function DmVttScreen({
               onOpen={() => vtt.creatureDrawer.open(pillEntity.id)}
             />
           )}
-          {vtt.actions && (
-            <StudioPanel
-              encounter={vtt.encounter}
-              selectedEntityId={vtt.selectedEntityId}
-              onSelectEntity={vtt.selectEntity}
-              actions={vtt.actions}
-              activeTab={vtt.studioTab}
-              onTabChange={vtt.setStudioTab}
-              encounterHref={`/dm/campaign/${campaignCode}/encounters/${vtt.encounter?.id ?? ''}`}
-              collapsed={studioCollapsed}
-              onToggleCollapsed={() => setStudioCollapsed(v => !v)}
-              followNote={vtt.followNote}
-              onTokenIdentityChange={vtt.updateTokenIdentity}
-            />
-          )}
+          {vtt.actions &&
+            (vtt.encounter?.isActive ||
+              (vtt.selectedEntityId &&
+                vtt.encounter?.entities.some(
+                  e => e.id === vtt.selectedEntityId
+                ))) && (
+              <StudioPanel
+                encounter={vtt.encounter}
+                selectedEntityId={vtt.selectedEntityId}
+                onSelectEntity={vtt.selectEntity}
+                actions={vtt.actions}
+                activeTab={vtt.studioTab}
+                onTabChange={vtt.setStudioTab}
+                encounterHref={
+                  vtt.battleMap?.combatEncounterId === vtt.encounter?.id
+                    ? undefined
+                    : `/dm/campaign/${campaignCode}/encounters/${vtt.encounter?.id ?? ''}`
+                }
+                collapsed={studioCollapsed}
+                onToggleCollapsed={() => setStudioCollapsed(v => !v)}
+                followNote={vtt.followNote}
+                onTokenIdentityChange={vtt.updateTokenIdentity}
+              />
+            )}
           {vtt.encounter?.isActive && (
             <TurnControl
+              primary={vtt.canPublish}
               round={vtt.encounter.round}
               activeName={vtt.activeEntity?.name ?? '—'}
               onNext={vtt.handleNextTurn}

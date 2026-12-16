@@ -1,3 +1,12 @@
+import {
+  MAP_LAYER_ID,
+  ANNOTATIONS_LAYER_ID,
+  MAP_LAYER_ORDER,
+  ANNOTATIONS_LAYER_ORDER,
+  CUSTOM_BAND_ORDER,
+  PLAYER_BAND_ORDER,
+  PLAYER_LAYER_PREFIX,
+} from '@/lib/mapLayers';
 import type { ElementStore, LayerManager } from '@fieldnotes/core';
 
 /**
@@ -17,13 +26,15 @@ import type { ElementStore, LayerManager } from '@fieldnotes/core';
  * The player band sits above everything a DM can draw on, so a DM-added
  * image can never cover a player token (the bug this module exists to fix).
  */
-export const MAP_LAYER_ID = 'layer-map';
-export const ANNOTATIONS_LAYER_ID = 'layer-annotations';
-export const MAP_LAYER_ORDER = 0;
-export const ANNOTATIONS_LAYER_ORDER = 100;
-export const CUSTOM_BAND_ORDER = 200;
-export const PLAYER_BAND_ORDER = 500;
-export const PLAYER_LAYER_PREFIX = 'player-';
+export {
+  MAP_LAYER_ID,
+  ANNOTATIONS_LAYER_ID,
+  MAP_LAYER_ORDER,
+  ANNOTATIONS_LAYER_ORDER,
+  CUSTOM_BAND_ORDER,
+  PLAYER_BAND_ORDER,
+  PLAYER_LAYER_PREFIX,
+};
 
 export type CanvasRole = 'dm' | 'player';
 

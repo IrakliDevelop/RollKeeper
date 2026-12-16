@@ -11,7 +11,7 @@ describe('CampaignNav', () => {
     const links = within(nav).getAllByRole('link');
     expect(links.map(l => l.textContent)).toEqual([
       'Encounters',
-      'Battle maps',
+      'Maps',
       'Locations',
       'Calendar',
     ]);
@@ -34,7 +34,7 @@ describe('CampaignNav', () => {
 
   it('stacks ghost links full width when vertical', () => {
     render(<CampaignNav code="K7QX2M" vertical />);
-    const link = screen.getByRole('link', { name: 'Battle maps' });
+    const link = screen.getByRole('link', { name: 'Maps' });
     expect(link).toHaveAttribute('data-variant', 'ghost');
     expect(link).toHaveClass('w-full', 'justify-start');
   });

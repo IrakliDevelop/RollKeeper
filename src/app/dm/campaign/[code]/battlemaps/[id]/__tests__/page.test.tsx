@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -112,18 +112,18 @@ describe('DM battle map page', () => {
     );
     expect(line).toHaveClass('type-body', 'text-muted');
 
-    const back = screen.getByRole('link', { name: 'Back to battle maps' });
+    const back = screen.getByRole('link', { name: 'Back to maps' });
     expect(back).toHaveAttribute('href', BACK_HREF);
     expect(back.querySelector('button')).toBeNull();
-    expect(screen.queryByText('Back to Battle Maps')).toBeNull();
+    expect(screen.queryByText('Back to Maps')).toBeNull();
     expect(screen.queryByTestId('editor')).toBeNull();
   });
 
-  it('renders the campaign header with a Battle maps crumb and the map name', () => {
+  it('renders the campaign header with a Maps crumb and the map name', () => {
     seedBattleMap();
     render(<BattleMapEditorPage />);
 
-    expect(screen.getByRole('link', { name: 'Battle maps' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Maps' })).toHaveAttribute(
       'href',
       BACK_HREF
     );
@@ -133,21 +133,13 @@ describe('DM battle map page', () => {
     expect(screen.getByTestId('editor')).toBeInTheDocument();
   });
 
-  it('marks the current mode in a Mode group', async () => {
+  it('returns to play from the map editor', async () => {
     seedBattleMap();
     render(<BattleMapEditorPage />);
 
-    const group = within(screen.getByRole('group', { name: 'Mode' }));
-    const setup = group.getByRole('button', { name: 'Setup' });
-    const play = group.getByRole('button', { name: 'Play' });
-
-    expect(setup).toHaveAttribute('aria-pressed', 'true');
-    expect(setup).toHaveAttribute('data-selected', 'true');
-    expect(setup).toHaveAttribute('data-variant', 'secondary');
-    expect(play).toHaveAttribute('aria-pressed', 'false');
-    expect(play).not.toHaveAttribute('data-selected');
-
-    await userEvent.click(play);
+    const back = screen.getByRole('button', { name: 'Return to map' });
+    expect(back).toHaveAttribute('data-variant', 'secondary');
+    await userEvent.click(back);
     expect(mocks.handleModeChange).toHaveBeenCalledWith('play');
   });
 
