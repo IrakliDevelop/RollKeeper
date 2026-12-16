@@ -30,7 +30,7 @@ const CAMPAIGN_PAYLOAD_FILES = new Set([
   'components/ui/campaign/PlayerDetailDialog/index.tsx',
   'components/ui/campaign/PlayerRosterRow.tsx',
   'components/ui/campaign/PlayerSummaryCard.tsx',
-  'components/ui/encounter/EncounterView.tsx',
+  'components/ui/encounter/mapCampaignPlayer.ts',
   'hooks/usePlayerSync.ts',
   'lib/campaignPlayerCas.ts',
   'lib/guestPlayerProjection.ts',
