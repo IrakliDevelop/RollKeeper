@@ -1,3 +1,5 @@
+import { closeCombatArchive } from '@/components/ui/encounter/combatLogLifecycle';
+import { useCombatLogStore } from '@/store/combatLogStore';
 import { useState } from 'react';
 
 import { rollEntityInitiative } from '@/domain/encounter/initiative';
@@ -19,6 +21,11 @@ export interface MapCombatSetupOptions {
   viewport: Viewport | null;
   encounter: Encounter | null;
   linkedEntities: EncounterEntity[];
+}
+
+function archiveStartedFight(campaignCode: string) {
+  const id = useEncounterStore.getState().activeEncounterId;
+  if (id) useCombatLogStore.getState().startArchive(id, campaignCode);
 }
 
 export function useMapCombatSetup({
@@ -119,8 +126,10 @@ export function useMapCombatSetup({
       return;
     }
     const started = startMapCombat(campaignCode, battleMapId, entities);
-    if (started) handleOpenChange(false);
-    else
+    if (started) {
+      archiveStartedFight(campaignCode);
+      handleOpenChange(false);
+    } else
       setError(
         'Couldn’t start combat. End any other fight in this campaign and try again.'
       );
@@ -131,7 +140,10 @@ export function useMapCombatSetup({
     players,
     rolls,
     candidates,
-    endCombat,
+    endCombat: (id: string) => {
+      endCombat(id);
+      closeCombatArchive(id);
+    },
     error,
     handleConfirm,
     handleOpenChange,

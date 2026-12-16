@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEncounterStore } from '@/store/encounterStore';
 import { useNPCStore } from '@/store/npcStore';
 import { useDmStore } from '@/store/dmStore';
+import { closeCombatArchive } from './combatLogLifecycle';
 import { useCombatLogStore } from '@/store/combatLogStore';
 import { useCampaignSync } from '@/hooks/useCampaignSync';
 import { applyPlayersToEncounter } from '@/utils/encounterSync';
@@ -110,10 +111,12 @@ export function endCombatLogArchiveForCombat(
   endArchive: (archiveId: string) => void,
   setActiveArchive: (archiveId: string | null) => void
 ): void {
-  const archive = getLatestArchiveForEncounter(encounterId);
-  if (!archive) return;
-  endArchive(archive.archiveId);
-  if (activeArchiveId === archive.archiveId) setActiveArchive(null);
+  closeCombatArchive(encounterId, {
+    activeArchiveId,
+    getLatestArchiveForEncounter,
+    endArchive,
+    setActiveArchive,
+  });
 }
 
 export function EncounterView({

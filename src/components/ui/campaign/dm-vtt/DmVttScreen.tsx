@@ -19,6 +19,7 @@ import { DmVttNpcDialog } from './DmVttNpcDialog';
 import { DmVttTopBar } from './DmVttTopBar';
 import { PlacementBanner } from './PlacementBanner';
 import { RosterDragGhost } from './RosterDragGhost';
+import { MapActorEditor } from './MapActorEditor';
 import { MapCastControls } from './MapCastControls';
 import { MapCombatControls } from './MapCombatControls';
 import { RosterTray } from './RosterTray';
@@ -124,6 +125,14 @@ export function DmVttScreen({
                   battleMapId={battleMapId}
                   dmId={dmId}
                   viewport={vtt.status === 'live' ? vtt.viewport : null}
+                />
+                <MapActorEditor
+                  campaignCode={campaignCode}
+                  battleMapId={battleMapId}
+                  actor={vtt.battleMap?.actors?.find(
+                    a => a.id === vtt.selectedEntityId
+                  )}
+                  encounter={vtt.encounter}
                 />
                 <MapCombatControls
                   dmId={dmId}

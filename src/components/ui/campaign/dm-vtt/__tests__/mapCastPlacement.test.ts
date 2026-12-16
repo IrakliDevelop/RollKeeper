@@ -1,7 +1,7 @@
 import { createShape, ElementStore } from '@fieldnotes/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { placeMapCreature, placeMapParty } from '../mapCastPlacement';
+import { placeMapCreatures, placeMapParty } from '../mapCastPlacement';
 import { isCombatantToken } from '../combatantToken';
 
 import { movableTokenMatch } from '@/components/ui/campaign/location-map/movementTool';
@@ -114,11 +114,11 @@ describe('map cast placement', () => {
       observedAudience.push(getMap()?.dmOnlyElements[element.id] === true);
     });
     expect(
-      placeMapCreature(
+      placeMapCreatures(
         dest,
-        {
-          type: 'monster',
-          name: 'Goblin',
+        ['Goblin 1', 'Goblin 2', 'Goblin 3'].map(name => ({
+          type: 'monster' as const,
+          name,
           initiative: null,
           initiativeModifier: 2,
           armorClass: 15,
@@ -126,12 +126,17 @@ describe('map cast placement', () => {
           maxHp: 7,
           tempHp: 0,
           conditions: [],
-        },
+        })),
         true,
         point
       )
     ).toBe(true);
-    expect(observedAudience).toEqual([true]);
+    expect(observedAudience).toEqual([true, true, true]);
+    expect(
+      new Set(
+        dest.viewport.store.getAll().map(el => JSON.stringify(el.position))
+      ).size
+    ).toBe(3);
     const actor = getMap()?.actors?.[0];
     expect(actor?.isHidden).toBeFalsy();
     expect(actor && getMap()?.hiddenActorIds?.[actor.id]).toBe(true);

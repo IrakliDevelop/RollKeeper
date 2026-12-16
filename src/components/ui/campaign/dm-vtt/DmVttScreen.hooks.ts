@@ -120,6 +120,7 @@ export function useDmVttScreen({
     dmId,
     encounter,
     onViewNPC,
+    onViewPlayer,
   });
 
   // Each players refresh (mount, poke, fallback poll) also re-sends an

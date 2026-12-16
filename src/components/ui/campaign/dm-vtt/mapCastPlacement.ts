@@ -109,28 +109,44 @@ function stampMapActor(
   );
 }
 
-export function placeMapCreature(
+export function placeMapCreatures(
   target: MapCastTarget,
-  creature: Omit<EncounterEntity, 'id'>,
+  creatures: Omit<EncounterEntity, 'id'>[],
   hidden: boolean,
   point: Point
 ): boolean {
   const maps = useBattleMapStore.getState();
   const { campaignCode, battleMapId } = target;
   const map = maps.getBattleMap(campaignCode, battleMapId);
-  if (!map) return false;
-  const actor: EncounterEntity = {
+  if (!map || !creatures.length) return false;
+  const actors = creatures.map(creature => ({
     ...creature,
     id: crypto.randomUUID(),
-  };
+  }));
+  const hiddenActorIds = { ...map.hiddenActorIds };
+  if (hidden) for (const actor of actors) hiddenActorIds[actor.id] = true;
   maps.updateBattleMap(campaignCode, battleMapId, {
-    actors: [...(map.actors ?? []), actor],
-    ...(hidden && {
-      hiddenActorIds: { ...map.hiddenActorIds, [actor.id]: true },
-    }),
+    actors: [...(map.actors ?? []), ...actors],
+    ...(hidden && { hiddenActorIds }),
     updatedAt: new Date().toISOString(),
   });
-  target.viewport.transaction(() => stampMapActor(target, actor, point));
+  const columns = Math.ceil(Math.sqrt(actors.length));
+  const spacing =
+    cellUnit(target.viewport.toolContext) *
+    Math.max(1, ...actors.map(a => a.tokenSize ?? 1));
+  target.viewport.transaction(() => {
+    actors.forEach((actor, i) =>
+      stampMapActor(
+        target,
+        actor,
+        {
+          x: point.x + (i % columns) * spacing,
+          y: point.y + Math.floor(i / columns) * spacing,
+        },
+        actors.length > 1
+      )
+    );
+  });
   return true;
 }
 
