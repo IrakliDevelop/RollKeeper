@@ -20,7 +20,7 @@ export function combatantTokenIndex(
 
 /**
  * Live placed-state index. Recomputes on membership changes only
- * (add/remove/clear) — position updates during drags don't re-render.
+ * including a DM adopting a player token in place. Drags keep the same index.
  */
 export function useCombatantTokens(
   store: ElementStore | null
@@ -42,6 +42,12 @@ export function useCombatantTokens(
       store.on('add', recompute),
       store.on('remove', recompute),
       store.on('clear', recompute),
+      store.on('batch', recompute),
+      store.on('update', ({ previous, current }) => {
+        const before = isCombatantToken(previous) ? previous.entityId : null;
+        const after = isCombatantToken(current) ? current.entityId : null;
+        if (before !== after) recompute();
+      }),
     ];
     return () => unsubs.forEach(u => u());
   }, [store]);

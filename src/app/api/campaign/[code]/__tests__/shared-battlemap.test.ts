@@ -82,6 +82,31 @@ describe('shared route map presentation', () => {
     expect((await getShared()).initiative).toEqual(legacyInitiative);
   });
 
+  it('ignores late turns, restarts and stops on the same map', async () => {
+    await post('battlemap', { activeBattleMapId: 'map-1' });
+    const turn = {
+      battleMapId: 'map-1',
+      encounterId: 'fight',
+      isActive: true,
+      currentEntityId: 'Mira',
+      updatedAt: '2026-12-17T00:05:00.000Z',
+    };
+    const old = { ...turn, updatedAt: '2026-12-17T00:00:00.000Z' };
+    await post('initiative', turn);
+    await post('initiative', { ...old, currentEntityId: 'guard' });
+    await post('initiative', { ...old, encounterId: 'previous' });
+    await post('initiative', { ...old, isActive: false });
+    expect((await getShared()).initiative).toEqual(turn);
+    const ended = {
+      ...turn,
+      isActive: false,
+      updatedAt: '2026-12-17T00:06:00.000Z',
+    };
+    await post('initiative', ended);
+    await post('initiative', turn);
+    expect((await getShared()).initiative).toEqual(ended);
+  });
+
   it('ends a private fight without clobbering another fight', async () => {
     const first = {
       encounterId: 'enc-1',

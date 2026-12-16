@@ -63,6 +63,17 @@ const WRITE_SHARED_STATE_IF_CURRENT = `-- campaign-shared-state-cas
   for key, value in pairs(cjson.decode(ARGV[1])) do
     if current[key] ~= value then return 0 end
   end
+  -- A delayed turn or end request can arrive after a later fight on the
+  -- same map. Compare the original ISO timestamps atomically with the write.
+  if ARGV[4] then
+    local previous = redis.call('GET', KEYS[2])
+    if previous then
+      local valid, saved = pcall(cjson.decode, previous)
+      if valid and type(saved) == 'table' and saved.battleMapId == ARGV[4]
+        and type(saved.updatedAt) == 'string' and saved.updatedAt > ARGV[5]
+        then return 0 end
+    end
+  end
   redis.call('SET', KEYS[2], ARGV[2], 'EX', ARGV[3])
   return 1`;
 
@@ -564,7 +575,15 @@ export async function POST(
       const changed = await redis.eval(
         WRITE_SHARED_STATE_IF_CURRENT,
         [conditionKey, initiativeKey],
-        [JSON.stringify(expected), JSON.stringify(data), SLIDING_TTL_SECONDS]
+        [
+          JSON.stringify(expected),
+          JSON.stringify(data),
+          SLIDING_TTL_SECONDS,
+          ...(typeof data.updatedAt === 'string' &&
+          !Number.isNaN(Date.parse(data.updatedAt))
+            ? [data.battleMapId, new Date(data.updatedAt).toISOString()]
+            : []),
+        ]
       );
       if (changed === 1) await sendInitiativePoke(code, redis);
       return NextResponse.json({ success: true });

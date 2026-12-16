@@ -244,6 +244,12 @@ export const mockRedis = {
       const expected = Object.entries(JSON.parse(expectedJson));
       if (expected.some(([field, value]) => current?.[field] !== value))
         return 0;
+      const [, , , mapId, updatedAt] = args;
+      if (mapId) {
+        const saved = JSON.parse(store.get(destinationKey) ?? 'null');
+        if (saved?.battleMapId === mapId && saved.updatedAt > updatedAt)
+          return 0;
+      }
       store.set(destinationKey, next);
       return 1;
     }
