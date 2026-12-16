@@ -5,6 +5,7 @@ import { useBattleMapStore } from '@/store/battleMapStore';
 import { useEncounterStore } from '@/store/encounterStore';
 import { createEncounterRuleEnv } from '@/store/encounter/ruleEnv';
 
+import { useMapPlayerRolls } from './useMapPlayerRolls';
 import { useCombatantTokens } from './useCombatantTokens';
 
 import type { Viewport } from '@fieldnotes/core';
@@ -12,6 +13,8 @@ import type { Encounter, EncounterEntity } from '@/types/encounter';
 
 export interface MapCombatSetupOptions {
   campaignCode: string;
+  dmId: string;
+  canPublish: boolean;
   battleMapId: string;
   viewport: Viewport | null;
   encounter: Encounter | null;
@@ -20,6 +23,8 @@ export interface MapCombatSetupOptions {
 
 export function useMapCombatSetup({
   campaignCode,
+  dmId,
+  canPublish,
   battleMapId,
   viewport,
   encounter,
@@ -67,6 +72,18 @@ export function useMapCombatSetup({
     });
   const participants = candidates.filter(candidate => candidate.checked);
 
+  const players = participants
+    .map(({ entity }) => entity)
+    .filter(entity => entity.type === 'player' && entity.playerCharacterId);
+  const rolls = useMapPlayerRolls({
+    campaignCode,
+    battleMapId,
+    dmId,
+    players,
+    setInitiatives,
+    enabled: open && !activeEncounter && canPublish,
+  });
+
   function handleOpenChange(next: boolean) {
     setOpen(next);
     setSelectedIds({});
@@ -111,6 +128,8 @@ export function useMapCombatSetup({
 
   return {
     activeEncounter,
+    players,
+    rolls,
     candidates,
     endCombat,
     error,
