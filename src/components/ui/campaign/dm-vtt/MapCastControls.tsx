@@ -1,19 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/feedback/dialog';
+import { AddCombatantDialog } from '@/components/ui/encounter/combat-screen/AddCombatantDialog';
+import { useNPCStore } from '@/store/npcStore';
 import { Button } from '@/components/ui/forms/button';
 
-import { MapCreaturePicker } from './MapCreaturePicker';
 import { PlacementBanner } from './PlacementBanner';
 import { useMapCastClick } from './useMapCastClick';
-import { placeMapCreature, placeMapParty } from './mapCastPlacement';
+import { placeMapCreatures, placeMapParty } from './mapCastPlacement';
 
 import type { Viewport } from '@fieldnotes/core';
 import type { CampaignPlayerData } from '@/types/campaign';
@@ -31,6 +24,7 @@ export function MapCastControls({
   battleMapId,
   viewport,
 }: MapCastControlsProps) {
+  const npcs = useNPCStore(s => s.npcsByCampaign[campaignCode]);
   const [open, setOpen] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [message, setMessage] = useState('');
@@ -86,24 +80,25 @@ export function MapCastControls({
   };
 
   const handlePlaceCreature = (
-    entity: Omit<EncounterEntity, 'id'>,
+    entities: Omit<EncounterEntity, 'id'>[],
     hidden: boolean
   ) => {
     if (!viewport) return;
-    setOpen(false);
+    const name =
+      entities.length === 1 ? entities[0].name : entities.length + ' creatures';
     setMessage('');
     cast.arm({
-      name: entity.name,
+      name,
       place: point => {
         if (
-          placeMapCreature(
+          placeMapCreatures(
             { campaignCode, battleMapId, viewport },
-            entity,
+            entities,
             hidden,
             point
           )
         ) {
-          setMessage(`${entity.name} on map.`);
+          setMessage(`${name} on map.`);
         }
       },
     });
@@ -119,26 +114,25 @@ export function MapCastControls({
       >
         {placing ? 'Loading party…' : 'Place party'}
       </Button>
-      <Dialog open={open && !!viewport} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button fullWidth size="sm" disabled={!viewport}>
-            Place creature
-          </Button>
-        </DialogTrigger>
-        <DialogContent aria-describedby={undefined}>
-          <DialogHeader>
-            <DialogTitle>Place creature</DialogTitle>
-          </DialogHeader>
-          <DialogBody>
-            {open && (
-              <MapCreaturePicker
-                campaignCode={campaignCode}
-                onPlace={handlePlaceCreature}
-              />
-            )}
-          </DialogBody>
-        </DialogContent>
-      </Dialog>
+      <Button
+        fullWidth
+        size="sm"
+        disabled={!viewport}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        Place creature
+      </Button>
+      {open && viewport && (
+        <AddCombatantDialog
+          open
+          onOpenChange={setOpen}
+          campaignCode={campaignCode}
+          campaignPlayers={[]}
+          npcs={npcs ?? []}
+          onPlace={handlePlaceCreature}
+        />
+      )}
       {cast.pendingName && (
         <PlacementBanner entityName={cast.pendingName} onCancel={cast.cancel} />
       )}

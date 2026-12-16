@@ -6,11 +6,7 @@ import { useNPCStore } from './npcStore';
 import { initCrossTabEncounterSync } from '@/lib/crossTabEncounterSync';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import { ENCOUNTER_STORAGE_KEY } from '@/utils/constants';
-import {
-  ensureStatBlockEntryIds,
-  reconcileEntityAbilities,
-  findEntryById,
-} from '@/utils/statBlockAbilities';
+import { editCombatant } from './encounter/editCombatant';
 import { queueNpcLibrarySync } from '@/store/npcLibrarySyncQueue';
 import {
   updateEntityInEncounter,
@@ -105,31 +101,7 @@ export const useEncounterStore = create<EncounterStoreState>()(
             state.encounters,
             encounterId,
             entityId,
-            e => {
-              if (!updates.monsterStatBlock) return { ...e, ...updates };
-              // Stat-block edits: normalize ids, then rebuild abilities
-              // preserving usedUses (NPC config wins for linked entries).
-              const normalized = ensureStatBlockEntryIds(
-                updates.monsterStatBlock
-              );
-              const linkedNpc =
-                e.npcSourceId && e.campaignCode
-                  ? useNPCStore.getState().getNPC(e.campaignCode, e.npcSourceId)
-                  : undefined;
-              const abilities = reconcileEntityAbilities(
-                normalized,
-                e.abilities ?? [],
-                linkedNpc
-                  ? id => findEntryById(linkedNpc.monsterStatBlock, id)
-                  : undefined
-              );
-              return {
-                ...e,
-                ...updates,
-                monsterStatBlock: normalized,
-                abilities,
-              };
-            }
+            e => editCombatant(e, updates)
           ),
         }));
         const after = get()

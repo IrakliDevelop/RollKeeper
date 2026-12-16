@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useId, useMemo, useState } from 'react';
+import { Checkbox } from '@/components/ui/forms/checkbox';
 import { Plus } from 'lucide-react';
 import {
   Dialog,
@@ -32,10 +33,17 @@ import {
 import type { MonsterEditDraft } from './monsterEditDraft';
 import { StatBlockEditor } from './StatBlockEditor';
 
-export interface AddCombatantDialogProps {
+type Combatant = Omit<EncounterEntity, 'id'>;
+export type AddCombatantDialogProps = (
+  | { onPlace?: never; onAddEntity: (entity: Combatant) => void }
+  | {
+      onPlace: (entities: Combatant[], hidden: boolean) => void;
+      onAddEntity?: never;
+    }
+) & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddEntity: (entity: Omit<EncounterEntity, 'id'>) => void;
+
   campaignCode: string;
   campaignPlayers: Array<{
     id: string;
@@ -51,7 +59,7 @@ export interface AddCombatantDialogProps {
   }>;
   npcs: CampaignNPC[];
   playerColors?: Record<string, string>;
-}
+};
 
 type Tab = 'player' | 'npc' | 'monster' | 'custom';
 
@@ -59,11 +67,16 @@ export function AddCombatantDialog({
   open,
   onOpenChange,
   onAddEntity,
+  onPlace,
   campaignCode,
   campaignPlayers,
   npcs,
   playerColors,
 }: AddCombatantDialogProps) {
+  const [hidden, setHidden] = useState(true);
+  const { verb, title } = onPlace
+    ? { verb: 'Place', title: 'Place creature' }
+    : { verb: 'Add', title: 'Add combatant' };
   const tabId = useId();
   const [tab, setTab] = useState<Tab>('monster');
   const [monsterColorIdx, setMonsterColorIdx] = useState(0);
@@ -153,12 +166,14 @@ export function AddCombatantDialog({
   };
 
   const handleAdd = (entity: Omit<EncounterEntity, 'id'>) => {
-    onAddEntity(entity);
+    if (onPlace) onPlace([entity], hidden);
+    else onAddEntity(entity);
     handleOpenChange(false);
   };
 
   const handleAddMultiple = (entities: Array<Omit<EncounterEntity, 'id'>>) => {
-    for (const entity of entities) onAddEntity(entity);
+    if (onPlace) onPlace(entities, hidden);
+    else for (const entity of entities) onAddEntity(entity);
     setMonsterColorIdx(i => i + 1);
     handleOpenChange(false);
   };
@@ -335,12 +350,19 @@ export function AddCombatantDialog({
         className="flex h-[min(660px,92vh)] w-[min(640px,94vw)] flex-col gap-0 overflow-hidden p-0"
         aria-describedby={undefined}
       >
-        <DialogTitle className="shrink-0 px-5 pt-5 pr-16">
-          Add combatant
-        </DialogTitle>
+        <DialogTitle className="shrink-0 px-5 pt-5 pr-16">{title}</DialogTitle>
         <div className="flex min-h-0 flex-1 flex-col px-5">
+          {onPlace && (
+            <div className="pt-3">
+              <Checkbox
+                label="Hide from players"
+                checked={hidden}
+                onCheckedChange={setHidden}
+              />
+            </div>
+          )}
           <SubTabs
-            tabs={tabs}
+            tabs={onPlace ? tabs.filter(t => t.value !== 'player') : tabs}
             label="Combatant type"
             value={tab}
             onValueChange={value => {
@@ -369,7 +391,7 @@ export function AddCombatantDialog({
                 onClick={handleMonsterAdd}
                 leftIcon={<Plus size={16} />}
               >
-                Add {selMonster.name}
+                {verb} {selMonster.name}
                 {safeMonsterCount > 1 ? ` ×${safeMonsterCount}` : ''}
               </Button>
             )}
@@ -381,7 +403,7 @@ export function AddCombatantDialog({
                 disabled={!cName.trim()}
                 leftIcon={<Plus size={16} />}
               >
-                Add {cType === 'npc' ? 'NPC' : 'monster'}
+                {verb} {cType === 'npc' ? 'NPC' : 'monster'}
               </Button>
             )}
           </div>
