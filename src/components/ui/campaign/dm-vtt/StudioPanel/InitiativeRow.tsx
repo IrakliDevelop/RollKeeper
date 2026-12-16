@@ -82,16 +82,20 @@ export function InitiativeRow({
               Current turn
             </span>
           )}
-          <HPBar
-            current={entity.currentHp}
-            max={entity.maxHp}
-            temp={entity.tempHp}
-            size="sm"
-          />
+          {entity.type !== 'lair' && (
+            <HPBar
+              current={entity.currentHp}
+              max={entity.maxHp}
+              temp={entity.tempHp}
+              size="sm"
+            />
+          )}
         </span>
-        <span className="type-small text-muted shrink-0 tabular-nums">
-          AC {effectiveAc(entity.armorClass, entity.tempAc)}
-        </span>
+        {entity.type !== 'lair' && (
+          <span className="type-small text-muted shrink-0 tabular-nums">
+            AC {effectiveAc(entity.armorClass, entity.tempAc)}
+          </span>
+        )}
       </button>
     </li>
   );
