@@ -29,6 +29,7 @@ import { EncounterBattleMapButton } from './EncounterBattleMapButton';
 import type { EntityActions } from './combat-screen/types';
 import { buildEntityActions } from './combat-screen/buildEntityActions';
 import { AddCombatantDialog } from './combat-screen/AddCombatantDialog';
+import { mapCampaignPlayer } from './mapCampaignPlayer';
 import { CombatConfigDialog } from './CombatConfigDialog';
 import { PlayerDetailDialog } from '@/components/ui/campaign/PlayerDetailDialog';
 import { NPCDetailDialog } from '@/components/ui/campaign/NPCDetailDialog';
@@ -254,18 +255,7 @@ export function EncounterView({
     onPoke: feature => handleEncounterPoke(feature, refreshPlayersDebounced),
   });
 
-  const mappedPlayers = campaignPlayers.map(p => ({
-    id: p.playerId,
-    name: p.characterName,
-    class: p.characterData?.class?.name ?? '',
-    level: p.characterData?.level ?? 1,
-    armorClass: p.characterData?.armorClass ?? 10,
-    currentHp: p.characterData?.hitPoints?.current ?? 0,
-    maxHp: p.characterData?.hitPoints?.max ?? 0,
-    dexterity: p.characterData?.abilities?.dexterity ?? 10,
-    avatarUrl: p.characterData?.avatar,
-    shareHpWithParty: p.characterData?.shareHpWithParty,
-  }));
+  const mappedPlayers = campaignPlayers.map(mapCampaignPlayer);
 
   // Build player sync timestamp map for freshness indicators
   const playerSyncMap = Object.fromEntries(

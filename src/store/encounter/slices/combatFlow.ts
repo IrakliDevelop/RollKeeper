@@ -13,9 +13,10 @@ import { createEncounterRuleEnv } from '@/store/encounter/ruleEnv';
 import type { EncounterSlice } from '@/store/encounter/types';
 import type { Encounter, EncounterEntity } from '@/types/encounter';
 
-function preserveMapCombatants(
+export function preserveMapCombatants(
   encounter: Encounter,
-  changedEntities: ReadonlyMap<string, EncounterEntity>
+  changedEntities: ReadonlyMap<string, EncounterEntity>,
+  ending = true
 ) {
   const sourceEncounters = new Set<string>();
   const maps = useBattleMapStore.getState();
@@ -41,10 +42,12 @@ function preserveMapCombatants(
             actor => changedEntities.get(actor.id) ?? actor
           ),
         }),
-        ...(generated && {
-          combatEncounterId: undefined,
-          linkedEncounterIds: sourceIds,
-        }),
+        updatedAt: new Date().toISOString(),
+        ...(generated &&
+          ending && {
+            combatEncounterId: undefined,
+            linkedEncounterIds: sourceIds,
+          }),
       });
     }
   }
