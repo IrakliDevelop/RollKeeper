@@ -9,6 +9,34 @@ const noop = () => {};
 describe('CombatRow', () => {
   afterEach(() => cleanup());
 
+  it('makes shared conditions available without a map token', () => {
+    render(
+      <CombatRow
+        entry={{
+          entityId: 'npc',
+          type: 'npc',
+          displayName: 'Captain',
+          isConcentrating: true,
+          conditions: [
+            {
+              name: 'Moon Curse',
+              description: 'Marked until dawn',
+              stackCount: 2,
+            },
+          ],
+        }}
+        characterId="viewer"
+        isCurrent={false}
+        enemyHpMode="off"
+        onEndTurn={noop}
+      />
+    );
+    expect(screen.getByText('Concentrating')).toBeInTheDocument();
+    screen.getByText('Conditions (1)').click();
+    expect(screen.getByText('Moon Curse ×2')).toBeVisible();
+    expect(screen.getByText('Marked until dawn')).toBeVisible();
+  });
+
   it('shows the HP-state word (not exact HP) for a player who opted out of sharing', () => {
     const entry: SharedTurnEntry = {
       entityId: 'pc-1',
