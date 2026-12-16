@@ -54,7 +54,7 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
         <DialogTrigger asChild>
           <Button size="sm">{action}</Button>
         </DialogTrigger>
-        <DialogContent size="sm">
+        <DialogContent size="md" className="max-w-xl">
           <DialogHeader>
             <DialogTitle>{action}</DialogTitle>
             <DialogDescription>
@@ -69,10 +69,13 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
             ) : (
               <ul className="divide-divider divide-y">
                 {candidates.map(({ entity, hidden, checked, initiative }) => (
-                  <li key={entity.id} className="flex items-center gap-3 py-2">
+                  <li
+                    key={entity.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"
+                  >
                     <Checkbox
                       className="ml-2"
-                      wrapperClassName="min-w-0 flex-1"
+                      wrapperClassName="min-w-0 wrap-anywhere"
                       size="sm"
                       label={entity.name}
                       description={
@@ -90,7 +93,7 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
                       }
                     />
                     <NumberInput
-                      className="w-20"
+                      wrapperClassName="w-20"
                       aria-label={`Initiative for ${entity.name}`}
                       value={initiative ?? undefined}
                       disabled={!checked}
@@ -112,7 +115,7 @@ export function MapCombatControls(options: MapCombatSetupOptions) {
               </p>
             )}
           </DialogBody>
-          <DialogFooter>
+          <DialogFooter className="sm:flex-wrap">
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>
             </DialogClose>
