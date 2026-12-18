@@ -68,7 +68,10 @@ describe('RollKeeper Field Notes VTT boundary', () => {
 
   beforeEach(() => {
     const context = new Proxy(
-      { canvas: null, measureText: () => ({ width: 0 }) },
+      {
+        canvas: { width: 800, height: 600 },
+        measureText: () => ({ width: 0 }),
+      },
       {
         get: (target, key) =>
           key in target ? target[key as keyof typeof target] : vi.fn(),
@@ -88,6 +91,32 @@ describe('RollKeeper Field Notes VTT boundary', () => {
   afterEach(() => {
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  // Chromium can crash after cache eviction if a JPEG used by a thumbnail or
+  // another canvas is later drawn as an ImageBitmap derived from that element.
+  it('does not convert loaded map images into bitmaps', async () => {
+    const image = document.createElement('img');
+    const convert = vi.fn().mockResolvedValue({ close: vi.fn() });
+    vi.stubGlobal('createImageBitmap', convert);
+    vi.stubGlobal(
+      'Image',
+      class {
+        constructor() {
+          return image;
+        }
+      }
+    );
+    const viewport = new Viewport(container);
+    try {
+      viewport.addImage('/crypt.jpg', { x: 0, y: 0 }, { w: 3640, h: 4760 });
+      await vi.waitFor(() => expect(image.onload).toBeTypeOf('function'));
+      image.dispatchEvent(new Event('load'));
+      expect(convert).not.toHaveBeenCalled();
+    } finally {
+      viewport.destroy();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('uses one token width per five feet without snapping and prefers explicit grid settings', () => {
