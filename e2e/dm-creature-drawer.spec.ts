@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
 
 import {
+  showMapToPlayers,
   seedDm,
   createCampaign,
   coordsForElement,
@@ -241,9 +242,7 @@ test.describe('DM creature drawer', () => {
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmPage);
     await waitForElementSynced(dmPage, TOKEN_ID);
   });
 
