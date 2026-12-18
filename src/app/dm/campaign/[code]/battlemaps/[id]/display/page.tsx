@@ -1,5 +1,6 @@
 'use client';
 
+import { fitPlayerCamera } from '@/components/ui/campaign/location-map/playerCameraFit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
@@ -32,11 +33,13 @@ import {
   installVttGridController,
 } from '@/lib/fieldnotesVtt';
 
-function DisplayCanvas() {
+import { useDisplayMap } from './useDisplayMap';
+
+function DisplayCanvas({ id, refresh }: { id: string; refresh: () => void }) {
   const params = useParams();
   const search = useSearchParams();
   const code = params.code as string;
-  const id = params.id as string;
+
   const displayKey = search.get('dk') ?? '';
 
   const [status, setStatus] = useState<BattleMapConnectionStatus>('connecting');
@@ -105,11 +108,17 @@ function DisplayCanvas() {
       onStatus: s => {
         setStatus(s);
         if (s === 'live') {
-          requestAnimationFrame(() => vp.fitToContent(60));
+          requestAnimationFrame(() =>
+            fitPlayerCamera(
+              vp,
+              fogManager.getState()?.definition.bounds ?? null
+            )
+          );
           awarenessRef.current?.announce();
         }
       },
       onPoke: feature => {
+        if (feature === 'initiative') refresh();
         if (feature === 'fog-appearance') {
           fetchAndApplyFogAppearance(
             vp,
@@ -241,10 +250,25 @@ function DisplayCanvas() {
   );
 }
 
+function FollowDisplay() {
+  const code = useParams().code as string;
+  const key = useSearchParams().get('dk') ?? '';
+  const { id, refresh, expired } = useDisplayMap(code, key);
+  if (!key || expired || !id)
+    return (
+      <main className="bg-surface text-muted type-body fixed inset-0 grid place-items-center">
+        {!key || expired
+          ? 'Reopen the TV display from Maps.'
+          : 'Waiting for the DM to show a map.'}
+      </main>
+    );
+  return <DisplayCanvas key={id} id={id} refresh={refresh} />;
+}
+
 export default function BattleMapDisplayPage() {
   return (
     <Suspense fallback={null}>
-      <DisplayCanvas />
+      <FollowDisplay />
     </Suspense>
   );
 }

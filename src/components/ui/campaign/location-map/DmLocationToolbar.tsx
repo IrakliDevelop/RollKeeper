@@ -110,6 +110,7 @@ export default function DmLocationToolbar({
   syncStatus,
   sharedWithPlayers,
   onToggleShareWithPlayers,
+  mapPresentation,
   arrangeMapsActive,
   onToggleArrangeMaps,
   exportControl,
@@ -394,26 +395,19 @@ export default function DmLocationToolbar({
             {mode === 'battlemap' && exportControl}
             {mode === 'battlemap' && viewsControl}
             {liveControls && presenceControl}
-            {liveControls && <LiveSyncChip status={syncStatus} />}
-            {mode === 'battlemap' && (
-              <Tooltip
-                content={
-                  sharedWithPlayers
-                    ? 'Players see the join banner — click to end'
-                    : 'Show a join banner on player character sheets'
-                }
+            {liveControls && (!mapPresentation || syncStatus !== 'live') && (
+              <LiveSyncChip status={syncStatus} />
+            )}
+            {mapPresentation}
+            {mode === 'battlemap' && onToggleShareWithPlayers && (
+              <Button
+                variant="secondary"
+                size="sm"
+                selected={sharedWithPlayers}
+                onClick={onToggleShareWithPlayers}
               >
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  selected={sharedWithPlayers}
-                  onClick={onToggleShareWithPlayers}
-                >
-                  {sharedWithPlayers
-                    ? 'Live for players'
-                    : 'Share with players'}
-                </Button>
-              </Tooltip>
+                {sharedWithPlayers ? 'Live for players' : 'Share with players'}
+              </Button>
             )}
             {mode !== 'battlemap' && (
               <Button

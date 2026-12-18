@@ -1,0 +1,58 @@
+diff --git a/node_modules/@fieldnotes/core/dist/index.js b/node_modules/@fieldnotes/core/dist/index.js
+--- a/node_modules/@fieldnotes/core/dist/index.js
++++ b/node_modules/@fieldnotes/core/dist/index.js
+@@ -7998,24 +7998,7 @@
+   const load = (img2) => {
+     img2.onload = () => {
+       if (imageCache.get(src) !== img2) return;
+-      if (typeof createImageBitmap === "undefined") {
+-        onImageLoad?.(src);
+-        return;
+-      }
+-      createImageBitmap(img2).then(
+-        (bitmap) => {
+-          if (imageCache.get(src) !== img2) {
+-            bitmap.close();
+-            return;
+-          }
+-          imageCache.set(src, bitmap);
+-          onImageLoad?.(src);
+-        },
+-        // keep HTMLImageElement fallback — handles CORS rejection
+-        () => {
+-          if (imageCache.get(src) === img2) onImageLoad?.(src);
+-        }
+-      );
++      onImageLoad?.(src);
+     };
+   };
+   const fail2 = (img2, event) => {
+diff --git a/node_modules/@fieldnotes/core/dist/index.cjs b/node_modules/@fieldnotes/core/dist/index.cjs
+--- a/node_modules/@fieldnotes/core/dist/index.cjs
++++ b/node_modules/@fieldnotes/core/dist/index.cjs
+@@ -8185,24 +8185,7 @@
+   const load = (img2) => {
+     img2.onload = () => {
+       if (imageCache.get(src) !== img2) return;
+-      if (typeof createImageBitmap === "undefined") {
+-        onImageLoad?.(src);
+-        return;
+-      }
+-      createImageBitmap(img2).then(
+-        (bitmap) => {
+-          if (imageCache.get(src) !== img2) {
+-            bitmap.close();
+-            return;
+-          }
+-          imageCache.set(src, bitmap);
+-          onImageLoad?.(src);
+-        },
+-        // keep HTMLImageElement fallback — handles CORS rejection
+-        () => {
+-          if (imageCache.get(src) === img2) onImageLoad?.(src);
+-        }
+-      );
++      onImageLoad?.(src);
+     };
+   };
+   const fail2 = (img2, event) => {

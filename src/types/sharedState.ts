@@ -160,6 +160,8 @@ export interface SharedTurnEntry {
 // Initiative/turn state pushed by the DM, read by players
 export interface SharedInitiativeState {
   encounterId: string;
+  /** Restrict map-published initiative to the map shown to players. */
+  battleMapId?: string;
   isActive: boolean;
   round: number;
   currentEntityId: string | null;
@@ -183,6 +185,8 @@ export interface TurnEndRequest {
 
 // DM → players request to roll initiative
 export interface InitiativeRollRequest {
+  battleMapId?: string;
+  playerIds?: string[];
   requestId: string; // crypto.randomUUID() per request; re-requesting mints a new one
   encounterId: string;
   encounterName: string; // shown in the player prompt

@@ -8,12 +8,16 @@ import {
 
 import type { CanvasElement, ElementStore } from '@fieldnotes/core';
 
-type Listener = (data: CanvasElement | null) => void;
+type Change =
+  | CanvasElement
+  | null
+  | { previous: CanvasElement; current: CanvasElement };
+type Listener = (data: Change) => void;
 
 function fakeStore(initial: CanvasElement[] = []) {
   const elements = new Map(initial.map(el => [el.id, el]));
   const listeners = new Map<string, Set<Listener>>();
-  const emit = (event: string, data: CanvasElement | null) =>
+  const emit = (event: string, data: Change) =>
     listeners.get(event)?.forEach(l => l(data));
   const store = {
     getAll: () => [...elements.values()],
@@ -29,6 +33,11 @@ function fakeStore(initial: CanvasElement[] = []) {
     addEl(el: CanvasElement) {
       elements.set(el.id, el);
       emit('add', el);
+    },
+    updateEl(current: CanvasElement) {
+      const previous = elements.get(current.id)!;
+      elements.set(current.id, current);
+      emit('update', { previous, current });
     },
     removeEl(id: string) {
       const el = elements.get(id)!;
@@ -87,16 +96,21 @@ describe('useCombatantTokens', () => {
     expect(result.current.size).toBe(0);
   });
 
-  it('subscribes to add/remove/clear but NOT update (drags stay cheap)', () => {
-    const f = fakeStore();
-    renderHook(() => useCombatantTokens(f.store));
-    const events = (f.store.on as ReturnType<typeof vi.fn>).mock.calls.map(
-      c => c[0]
+  it('tracks adoption and reassignment in place without rebuilding on drag', () => {
+    const f = fakeStore([plain('t')]);
+    const { result } = renderHook(() => useCombatantTokens(f.store));
+    act(() => f.updateEl(token('t', 'mira')));
+    expect(result.current.get('mira')).toEqual(['t']);
+    const index = result.current;
+    act(() =>
+      f.updateEl({ ...token('t', 'mira'), position: { x: 40, y: 50 } })
     );
-    expect(events).toContain('add');
-    expect(events).toContain('remove');
-    expect(events).toContain('clear');
-    expect(events).not.toContain('update');
+    expect(result.current).toBe(index);
+    act(() => f.updateEl(token('t', 'other')));
+    expect(result.current.has('mira')).toBe(false);
+    expect(result.current.get('other')).toEqual(['t']);
+    act(() => f.updateEl(plain('t')));
+    expect(result.current.size).toBe(0);
   });
 
   it('null store yields an empty index', () => {

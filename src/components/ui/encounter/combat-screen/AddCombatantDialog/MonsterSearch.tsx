@@ -24,10 +24,15 @@ interface MonsterSearchProps {
   onSelect: (m: ProcessedMonster) => void;
   onLoadMore: () => void;
   onRetryLoadMore: () => void;
-  savedMonsters?: {
-    creatures: CampaignNPC[];
-    onAdd: (creature: CampaignNPC) => void;
-  };
+  savedMonsters?: SavedCreatures;
+}
+
+interface SavedCreatures {
+  heading?: string;
+  searchLabel?: string;
+  actionLabel?: string;
+  creatures: CampaignNPC[];
+  onAdd: (creature: CampaignNPC) => void;
 }
 
 export function MonsterSearch({
@@ -59,35 +64,16 @@ export function MonsterSearch({
         value={query}
         onChange={event => onQueryChange(event.target.value)}
         placeholder="Goblin"
-        aria-label={savedMonsters ? 'Search monsters' : 'Search the bestiary'}
+        aria-label={
+          savedMonsters?.searchLabel ??
+          (savedMonsters ? 'Search monsters' : 'Search the bestiary')
+        }
         leftIcon={<Search size={16} />}
         size="sm"
       />
 
       {savedMonsters && savedMatches && savedMatches.length > 0 && (
-        <div>
-          <h3 className="text-heading text-sm font-bold">
-            Saved custom monsters
-          </h3>
-          <div className="divide-divider divide-y">
-            {savedMatches.map(creature => (
-              <Button
-                key={creature.id}
-                type="button"
-                variant="ghost"
-                fullWidth
-                className="justify-between px-0 text-left"
-                onClick={() => savedMonsters.onAdd(creature)}
-                aria-label={`Add ${creature.name}`}
-              >
-                <span className="truncate">{creature.name}</span>
-                <span className="text-muted shrink-0 text-xs">
-                  {creature.maxHp} HP · AC {creature.armorClass}
-                </span>
-              </Button>
-            ))}
-          </div>
-        </div>
+        <SavedCreatureMatches options={savedMonsters} matches={savedMatches} />
       )}
 
       <BestiarySearchFeedback
@@ -128,29 +114,86 @@ export function MonsterSearch({
       </div>
 
       {!loading && !error && hasMore && (
-        <div className="flex flex-col items-center gap-1 pt-1">
-          <p className="text-muted text-xs font-medium">
-            Showing {results.length} of {total}
-          </p>
-          {loadMoreError && (
-            <p role="alert" className="text-body text-sm">
-              More creatures didn&apos;t load.
-            </p>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={loadMoreError ? onRetryLoadMore : onLoadMore}
-            disabled={loadingMore}
-          >
-            {loadingMore
-              ? 'Loading…'
-              : loadMoreError
-                ? 'Retry load more'
-                : 'Load more'}
-          </Button>
-        </div>
+        <BestiarySearchPagination
+          count={results.length}
+          total={total}
+          loadingMore={loadingMore}
+          loadMoreError={loadMoreError}
+          onLoadMore={onLoadMore}
+          onRetryLoadMore={onRetryLoadMore}
+        />
       )}
+    </div>
+  );
+}
+
+function BestiarySearchPagination({
+  count,
+  total,
+  loadingMore,
+  loadMoreError,
+  onLoadMore,
+  onRetryLoadMore,
+}: Pick<
+  MonsterSearchProps,
+  'total' | 'loadingMore' | 'loadMoreError' | 'onLoadMore' | 'onRetryLoadMore'
+> & { count: number }) {
+  return (
+    <div className="flex flex-col items-center gap-1 pt-1">
+      <p className="text-muted text-xs font-medium">
+        Showing {count} of {total}
+      </p>
+      {loadMoreError && (
+        <p role="alert" className="text-body text-sm">
+          More creatures didn&apos;t load.
+        </p>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={loadMoreError ? onRetryLoadMore : onLoadMore}
+        disabled={loadingMore}
+      >
+        {loadingMore
+          ? 'Loading…'
+          : loadMoreError
+            ? 'Retry load more'
+            : 'Load more'}
+      </Button>
+    </div>
+  );
+}
+
+function SavedCreatureMatches({
+  options,
+  matches,
+}: {
+  options: SavedCreatures;
+  matches: CampaignNPC[];
+}) {
+  return (
+    <div>
+      <h3 className="text-heading text-sm font-bold">
+        {options.heading ?? 'Saved custom monsters'}
+      </h3>
+      <div className="divide-divider divide-y">
+        {matches.map(creature => (
+          <Button
+            key={creature.id}
+            type="button"
+            variant="ghost"
+            fullWidth
+            className="justify-between px-0 text-left"
+            onClick={() => options.onAdd(creature)}
+            aria-label={`${options.actionLabel ?? 'Add'} ${creature.name}`}
+          >
+            <span className="truncate">{creature.name}</span>
+            <span className="text-muted shrink-0 text-xs">
+              {creature.maxHp} HP · AC {creature.armorClass}
+            </span>
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }

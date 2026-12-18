@@ -334,14 +334,15 @@ describe('BattleMapDisplayPage: shared presence', () => {
   it('with no dk query param, nothing attaches', () => {
     stubCanvas();
     mockSearchParams = new URLSearchParams();
-    const vp = makeViewport();
-
-    render(<BattleMapDisplayPage />);
-    fireReady(vp);
-
+    const { getByText } = render(<BattleMapDisplayPage />);
+    expect(getByText('Reopen the TV display from Maps.')).toBeTruthy();
+    expect(FieldNotesCanvas).not.toHaveBeenCalled();
     expect(createManagedBattleMapConnection).not.toHaveBeenCalled();
     expect(attachAwarenessSync).not.toHaveBeenCalled();
-
-    vp.destroy();
   });
 });
+
+// These tests exercise the display canvas after the shared map resolves.
+vi.mock('../useDisplayMap', () => ({
+  useDisplayMap: () => ({ id: 'bm-1', refresh: vi.fn(), expired: false }),
+}));

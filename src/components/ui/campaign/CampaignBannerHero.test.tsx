@@ -18,7 +18,7 @@ const onBannerChange = vi.fn();
 describe('CampaignBannerHero', () => {
   afterEach(cleanup);
 
-  it('puts Locations and Battle maps before the banner links on the right', () => {
+  it('puts Locations and Maps before the banner links on the right', () => {
     render(
       <CampaignBannerHero
         code="K7QX2M"
@@ -30,7 +30,7 @@ describe('CampaignBannerHero', () => {
     const links = within(nav).getAllByRole('link');
     expect(links.map(link => link.textContent)).toEqual([
       'Locations',
-      'Battle maps',
+      'Maps',
       'Calendar',
       'Encounters',
     ]);

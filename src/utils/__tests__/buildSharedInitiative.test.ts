@@ -505,6 +505,27 @@ describe('buildSharedInitiative — enemy HP config', () => {
     { minPercent: 0, label: 'Bloodied' },
   ];
 
+  it.each(['off', 'label', 'bar', 'percent', 'exact'] as const)(
+    'keeps lairs in initiative without health or defeat status in %s mode',
+    enemyHpDisplay => {
+      const lair = entity({
+        id: 'lair',
+        type: 'lair',
+        name: 'Cavern',
+        currentHp: 0,
+        maxHp: 0,
+      });
+      const state = buildSharedInitiative(encounter([lair]), {
+        enemyHpDisplay,
+        hpStateBands: bands,
+        enemyConditionsDisplay: 'off',
+      });
+      expect(state.turnOrder).toEqual([
+        { entityId: 'lair', displayName: 'Cavern', type: 'lair' },
+      ]);
+    }
+  );
+
   it('defaults to off — non-players expose no HP and mode is "off"', () => {
     const result = buildSharedInitiative(enc());
     expect(result.enemyHpMode).toBe('off');

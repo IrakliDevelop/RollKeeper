@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/forms/input';
 
 export interface CombatAppBarProps {
   name: string;
-  backHref: string;
+  backHref?: string;
+  onBack?: () => void;
   onRename: (name: string) => void;
   onOpenAdd: () => void;
   onOpenConfig: () => void;
@@ -20,6 +21,7 @@ export interface CombatAppBarProps {
 export function CombatAppBar({
   name,
   backHref,
+  onBack,
   onRename,
   onOpenAdd,
   onOpenConfig,
@@ -57,14 +59,27 @@ export function CombatAppBar({
   return (
     <header className="border-divider flex flex-wrap items-center justify-between gap-3 border-b py-3">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-        <Button
-          asChild
-          variant="ghost"
-          size="sm"
-          leftIcon={<ArrowLeft size={16} />}
-        >
-          <Link href={backHref}>Back</Link>
-        </Button>
+        {onBack ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            leftIcon={<ArrowLeft size={16} />}
+          >
+            Back to map
+          </Button>
+        ) : (
+          backHref && (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              leftIcon={<ArrowLeft size={16} />}
+            >
+              <Link href={backHref}>Back</Link>
+            </Button>
+          )
+        )}
         {editing ? (
           <form
             className="flex min-w-0 flex-1 flex-wrap items-end gap-2"

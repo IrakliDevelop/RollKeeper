@@ -12,7 +12,7 @@ import type { Viewport } from '@fieldnotes/core';
 import type { ToastData } from '@/components/ui/feedback/Toast';
 import type { BattleMapConnectionStatus } from '@/lib/battlemapSync';
 import type { EncounterEntity } from '@/types/encounter';
-import type { DmTokenConfig } from './combatantToken';
+import type { ConfigureTokenPlacement, DmTokenConfig } from './combatantToken';
 import type { PendingTokenPlacement } from './TokenPlacementController';
 
 export type StudioTab = 'initiative' | 'selected';
@@ -21,6 +21,7 @@ interface UseDmVttPlacementAndSelectionOptions {
   status: BattleMapConnectionStatus;
   linkedEntities: EncounterEntity[];
   getViewport: () => Viewport | null;
+  configurePlacement?: ConfigureTokenPlacement;
   addToast: (toast: Omit<ToastData, 'id'>) => void;
 }
 
@@ -37,6 +38,7 @@ export function useDmVttPlacementAndSelection({
   status,
   linkedEntities,
   getViewport,
+  configurePlacement,
   addToast,
 }: UseDmVttPlacementAndSelectionOptions) {
   const [pendingPlacement, setPendingPlacement] =
@@ -63,13 +65,17 @@ export function useDmVttPlacementAndSelection({
         });
         return;
       }
+      const initialViewport = getViewport();
       const arm = (avatarUrl?: string) => {
+        const viewport = getViewport();
+        if (viewport !== initialViewport) return;
         const config: DmTokenConfig = {
           entityId: entity.id,
           name: entity.name,
           avatarUrl,
           color: entity.color ?? dispositionColor(entity),
           tokenSize: entity.tokenSize,
+          ...(viewport && configurePlacement?.(entity, viewport)),
           onPlaced: () => {
             setPendingPlacement(null); // SYNCHRONOUS — see comment above.
             selectEntity(entity.id);
@@ -80,7 +86,7 @@ export function useDmVttPlacementAndSelection({
       if (entity.avatarUrl) void prepareCombatantTokenAvatar(entity).then(arm);
       else arm();
     },
-    [status, addToast, selectEntity]
+    [status, addToast, selectEntity, getViewport, configurePlacement]
   );
 
   const cancelPlacement = useCallback(() => setPendingPlacement(null), []);

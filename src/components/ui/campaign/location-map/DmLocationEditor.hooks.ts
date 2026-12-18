@@ -632,7 +632,12 @@ export function useDmLocationEditor(
 
   // Share with players (battlemap mode only) — hydrated from server truth
   const { sharedWithPlayers, handleToggleShareWithPlayers } =
-    useShareWithPlayers(campaignCode, dmId, location, mode === 'battlemap');
+    useShareWithPlayers(
+      campaignCode,
+      dmId,
+      location,
+      mode === 'battlemap' && !props.renderMapPresentation
+    );
 
   // Build tools once. Battle-map setup also supports FieldNotes' stroke eraser.
   const tools = useMemo<Tool[]>(() => {
