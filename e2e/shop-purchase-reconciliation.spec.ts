@@ -9,6 +9,7 @@ import {
   waitForCharacterLoaded,
 } from './helpers';
 import {
+  showMapToPlayers,
   seedDm,
   createCampaign,
   joinCampaign,
@@ -389,9 +390,7 @@ test('DM opens a shop, a player buys, coins move, and the DM copy reconciles', a
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmMapPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmMapPage);
     await waitForElementSynced(dmMapPage, TOKEN_ID);
 
     // ---- DM (admin tab): price the item, list it for sale, open the shop —

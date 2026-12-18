@@ -8,6 +8,7 @@ import {
   waitForStoresReady,
   waitForCharacterLoaded,
 } from './helpers';
+import { showMapToPlayers } from './helpers/battlemapRelay';
 
 /**
  * End-to-end coverage for the whole locked-then-claim loot flow (slice
@@ -452,10 +453,8 @@ test('DM locks a loot container, publishes, and the player claims a partial gran
       }
     );
     console.log('[test] dm viewport ready');
-    await expect(dmPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
-    console.log('[test] dm relay live');
+    await showMapToPlayers(dmPage);
+    console.log('[test] dm map shared');
 
     // ---- Player: real character, real campaign join, open the map ----
     const characterUrl = await createCharacter(playerPage, 'Loot Hero');
@@ -665,16 +664,8 @@ test('DM locks a loot container, publishes, and the player claims a partial gran
  * `markerPanelState` from a fresh `handleMarkerActivate`-triggered
  * `refreshMarkers()` call — not from the WS poke this test targets.
  *
- * Root cause (see `stale-panel-fix-report.md`): the markers PUT/POST routes
- * called `sendBattleMapPoke`, which resolves the poke's target room from the
- * campaign's "active battle map" (`campaignSharedKey(code, 'battlemap')`,
- * written only by the DM's explicit "share battle map" action /
- * `useDmBattleMapSync.pushActive`), not from this route's own `id` param.
- * This test's player joins the map by direct URL (the same thing a real
- * session does when a DM never toggles that separate "activate" flag), so
- * `activeBattleMapId` is never set and the poke silently no-ops — the
- * player's live WebSocket connection is to the right room
- * (`${code}:${battleMapId}`), it simply never receives a nudge to refetch.
+ * The map must be shared before the player can join. Keep the panel open
+ * throughout the change so only a live update can refresh its contents.
  */
 test('DM locks a shared container while the player has it open — the open panel updates itself', async ({
   browser,
@@ -727,13 +718,9 @@ test('DM locks a shared container while the player has it open — the open pane
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmPage);
 
-    // ---- Player: real character, real campaign join, open the map by
-    // direct URL — the same thing a real session does when the DM never
-    // toggles the separate "share battle map" activation flag. ----
+    // Join the shared map directly as a player.
     const characterUrl = await createCharacter(playerPage, 'Loot Hero Two');
     const characterId = characterIdFromUrl(characterUrl);
     await joinCampaign(playerPage, code, characterId);
