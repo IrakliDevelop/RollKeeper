@@ -640,8 +640,8 @@ describe('PlayerBattleMapCanvas: claiming loot surfaces a partial grant', () => 
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Claim 8' }));
 
-    const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent(/claimed 4 of 8/i);
+    const status = await screen.findByText(/claimed 4 of 8/i);
+    expect(status).toHaveAttribute('role', 'status');
     expect(vi.mocked(globalThis.fetch)).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({

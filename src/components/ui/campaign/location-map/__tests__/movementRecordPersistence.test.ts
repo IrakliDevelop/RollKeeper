@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Viewport, createShape } from '@fieldnotes/core';
+import type { CanvasElement } from '@fieldnotes/core';
+import { isValidEnvelope } from '@fieldnotes/sync';
 import type { PathEmission } from '@fieldnotes/vtt';
 
 import '@/lib/fieldnotesVtt';
@@ -174,6 +176,42 @@ afterEach(() => {
 });
 
 describe('movement record persistence', () => {
+  it('keeps the final drag and first SDK movement record valid in one sync batch', () => {
+    stubCanvas();
+    const vp = makeViewport();
+    const [token, record] = JSON.parse(SDK_PLACED_STATE).elements as [
+      CanvasElement,
+      CanvasElement,
+    ];
+    const validBatch = () =>
+      isValidEnvelope({
+        from: 'player',
+        op: {
+          kind: 'batch',
+          ops: vp.store.getAll().map(element => ({ kind: 'upsert', element })),
+        },
+      });
+
+    vp.store.add(token);
+    configureMovement(
+      vp,
+      new Map([[token.id, { epoch: 'round-1', bands: [], visibility: 'all' }]])
+    );
+    vp.transaction(() => {
+      vp.store.update(token.id, { position: { x: 400, y: 260 } });
+      vp.store.add(record);
+    });
+    expect(vp.store.getById(record.id)?.version).toBe(1);
+    expect(validBatch()).toBe(true);
+    vp.undo();
+    expect(vp.store.getById(record.id)).toBeUndefined();
+    expect(vp.store.getById(token.id)?.position).toEqual(token.position);
+    vp.redo();
+    expect(vp.store.getById(record.id)).toBeDefined();
+    expect(validBatch()).toBe(true);
+    vp.destroy();
+  });
+
   it("a token's first recorded move survives an export and reload", () => {
     stubCanvas();
     const vp = makeViewport();
