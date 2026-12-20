@@ -3,6 +3,7 @@ import type { SharedCampaignState, ItemTransfer } from '@/types/sharedState';
 
 const POLL_INTERVAL_MS = 15000; // 15 seconds (idle / out of combat)
 const COMBAT_POLL_INTERVAL_MS = 5000; // 5 seconds while combat is active
+const REFETCH_INTERVAL_MS = 200;
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const ACTIVITY_EVENTS = [
   'mousemove',
@@ -58,7 +59,7 @@ interface UseSharedCampaignStateResult {
   acknowledgeXpAward: (receipt: string) => Promise<void>;
   pendingTransfers: ItemTransfer[];
   clearPendingTransfer: (transferId: string) => void;
-  /** Immediate refetch (e.g. on a relay poke). Debounced: at most one per second. */
+  /** Refresh immediately on a relay poke and coalesce bursts into a trailing refresh. */
   refetchNow: () => void;
 }
 
@@ -132,13 +133,23 @@ export function useSharedCampaignState(
     }
   }, [campaignCode, playerId]);
 
-  const REFETCH_DEBOUNCE_MS = 1000;
-  const lastRefetchNowRef = useRef(0);
+  const nextRefreshAt = useRef(0);
+  const queuedRefresh = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refetchNow = useCallback(() => {
-    const now = Date.now();
-    if (now - lastRefetchNowRef.current < REFETCH_DEBOUNCE_MS) return;
-    lastRefetchNowRef.current = now;
-    fetchSharedState();
+    // A second poke can represent another turn committed after the first
+    // request started. Keep one trailing read even when polling is paused.
+    const refresh = () => {
+      queuedRefresh.current = null;
+      nextRefreshAt.current = Date.now() + REFETCH_INTERVAL_MS;
+      void fetchSharedState();
+    };
+    const remaining = nextRefreshAt.current - Date.now();
+    if (remaining > 0) {
+      queuedRefresh.current ??= setTimeout(refresh, remaining);
+      return;
+    }
+    if (queuedRefresh.current !== null) clearTimeout(queuedRefresh.current);
+    refresh();
   }, [fetchSharedState]);
 
   const startPolling = useCallback(() => {
@@ -230,6 +241,9 @@ export function useSharedCampaignState(
 
     return () => {
       controller.abort();
+      if (queuedRefresh.current !== null) clearTimeout(queuedRefresh.current);
+      queuedRefresh.current = null;
+      nextRefreshAt.current = 0;
       stopPolling();
     };
   }, [campaignCode, fetchSharedState, startPolling, stopPolling]);
