@@ -15,7 +15,6 @@ import {
 import { Button } from '@/components/ui/forms/button';
 import { Input } from '@/components/ui/forms/input';
 
-import { modeStorageKey } from '@/components/ui/campaign/dm-vtt/useBattleMapMode';
 import { generateBattleMapId, useBattleMapStore } from '@/store/battleMapStore';
 import { useDmStore } from '@/store/dmStore';
 import { useDmBattleMapSync } from '@/hooks/useDmBattleMapSync';
@@ -87,13 +86,6 @@ export function BattleMapPickerDialog({
       createdAt: now,
       updatedAt: now,
     });
-    try {
-      // Fresh map with a linked encounter would auto-resolve to play mode —
-      // a blank canvas in play mode is wrong. Land the DM in setup.
-      window.localStorage.setItem(modeStorageKey(id), 'setup');
-    } catch {
-      // Ignore localStorage errors
-    }
     setNewName('');
     applyAndGo(id, false);
   }

@@ -9,6 +9,7 @@ import {
   waitForCharacterLoaded,
 } from './helpers';
 import {
+  showMapToPlayers,
   seedDm,
   createCampaign,
   joinCampaign,
@@ -364,7 +365,9 @@ test('DM opens a shop, a player buys, coins move, and the DM copy reconciles', a
       '/dm/campaign/warm/battlemaps/warm',
       '/player/characters/new',
     ]) {
-      await dmMapPage.goto(path, { waitUntil: 'networkidle' }).catch(() => {});
+      await dmMapPage
+        .goto(path, { waitUntil: 'domcontentloaded' })
+        .catch(() => {});
     }
     for (const p of [player1Page, player2Page]) {
       for (const path of [
@@ -389,14 +392,14 @@ test('DM opens a shop, a player buys, coins move, and the DM copy reconciles', a
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmMapPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmMapPage);
     await waitForElementSynced(dmMapPage, TOKEN_ID);
 
     // ---- DM (admin tab): price the item, list it for sale, open the shop —
     //      the real UI action this task exists to prove ----
-    await dmAdminPage.goto(dashboardUrl(code), { waitUntil: 'networkidle' });
+    await dmAdminPage.goto(dashboardUrl(code), {
+      waitUntil: 'domcontentloaded',
+    });
     await dmAdminPage
       .getByRole('button', { name: 'View', description: MERCHANT_NAME })
       .click();
@@ -560,7 +563,9 @@ test('DM opens a shop, a player buys, coins move, and the DM copy reconciles', a
     //      ShopSalesSyncProvider (mounted in the campaign route-group
     //      layout), which drains this NPC's un-applied sales immediately on
     //      mount — no fixed wait for the 10s poll interval needed. ----
-    await dmAdminPage.goto(dashboardUrl(code), { waitUntil: 'networkidle' });
+    await dmAdminPage.goto(dashboardUrl(code), {
+      waitUntil: 'domcontentloaded',
+    });
     await dmAdminPage
       .getByRole('button', { name: 'View', description: MERCHANT_NAME })
       .click();

@@ -21,8 +21,8 @@ export function BattleMapMovement(props: BattleMapMovementProps) {
     >
       <div className="flex items-center gap-1 whitespace-nowrap">
         <span className="text-body" title="Drag to move · F adds a waypoint">
-          {movement?.feet ?? 0} ft moved · {movement?.remaining ?? 0} ft
-          remaining
+          {Math.round((movement?.feet ?? 0) * 10) / 10} ft moved ·{' '}
+          {Math.round((movement?.remaining ?? 0) * 10) / 10} ft remaining
         </span>
         <Button
           variant="ghost"

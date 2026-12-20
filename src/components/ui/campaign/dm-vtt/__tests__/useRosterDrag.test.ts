@@ -91,7 +91,7 @@ describe('stampAtScreenPoint', () => {
     const canvasEl = fakeCanvasEl({ left: 100, top: 50 });
     const entity = makeEntity();
 
-    stampAtScreenPoint(vp, canvasEl, entity, { x: 150, y: 90 });
+    stampAtScreenPoint(vp, canvasEl, { entity, screen: { x: 150, y: 90 } });
 
     expect(added).toHaveLength(1);
     expect(added[0].position).toEqual({ x: 30, y: 20 }); // world (50,40) - half cell (20,20)
@@ -102,7 +102,7 @@ describe('stampAtScreenPoint', () => {
     const canvasEl = fakeCanvasEl({ left: 0, top: 0 });
     const entity = makeEntity({ color: '#a855f7', avatarUrl: undefined });
 
-    stampAtScreenPoint(vp, canvasEl, entity, { x: 10, y: 10 });
+    stampAtScreenPoint(vp, canvasEl, { entity, screen: { x: 10, y: 10 } });
 
     expect(added).toHaveLength(1);
     expect((added[0] as unknown as { fillColor?: string }).fillColor).toBe(

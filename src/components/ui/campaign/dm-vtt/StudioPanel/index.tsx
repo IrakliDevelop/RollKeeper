@@ -26,7 +26,7 @@ export interface StudioPanelProps {
   actions: EntityActions; // built by Task 8 via buildEntityActions
   activeTab: 'initiative' | 'selected';
   onTabChange: (tab: 'initiative' | 'selected') => void;
-  encounterHref: string; // "Encounter page" link, opens in a new tab
+  encounterHref?: string; // "Encounter page" link, opens in a new tab
   collapsed: boolean;
   onToggleCollapsed: () => void;
   /** "Following: {name}" when 2+ linked encounters are active; else null. */
@@ -138,22 +138,24 @@ export function StudioPanel({
           ))}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <Button
-            asChild
-            variant="link"
-            size="sm"
-            className="hidden px-1 whitespace-nowrap lg:inline-flex"
-            rightIcon={<ExternalLink size={14} />}
-          >
-            <Link
-              href={encounterHref}
-              target="_blank"
-              rel="noopener noreferrer"
+          {encounterHref && (
+            <Button
+              asChild
+              variant="link"
+              size="sm"
+              className="hidden px-1 whitespace-nowrap lg:inline-flex"
+              rightIcon={<ExternalLink size={14} />}
             >
-              Encounter page
-              <span className="sr-only"> (opens in a new tab)</span>
-            </Link>
-          </Button>
+              <Link
+                href={encounterHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Encounter page
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>
+            </Button>
+          )}
           <Tooltip content="Collapse combat panel">
             <Button
               ref={collapseRef}

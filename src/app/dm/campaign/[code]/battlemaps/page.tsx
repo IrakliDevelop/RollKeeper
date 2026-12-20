@@ -98,7 +98,7 @@ export default function CampaignBattleMapsPage() {
   if (!hasHydrated) {
     return (
       <div className="bg-surface flex min-h-screen items-center justify-center">
-        <p className="text-muted">Loading battle maps…</p>
+        <p className="text-muted">Loading maps…</p>
       </div>
     );
   }
@@ -110,17 +110,17 @@ export default function CampaignBattleMapsPage() {
           href: `/dm/campaign/${code}`,
           label: campaign?.name ?? 'Campaign',
         }}
-        title={<h1 className="type-heading text-heading">Battle maps</h1>}
+        title={<h1 className="type-heading text-heading">Maps</h1>}
         actions={
           <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
             <DialogTrigger asChild>
               <Button variant="primary" size="sm" leftIcon={<Plus size={16} />}>
-                New battle map
+                New map
               </Button>
             </DialogTrigger>
             <DialogContent size="sm">
               <DialogHeader>
-                <DialogTitle>New battle map</DialogTitle>
+                <DialogTitle>New map</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <DialogBody className="flex flex-col gap-4">
@@ -128,7 +128,7 @@ export default function CampaignBattleMapsPage() {
                     label="Name"
                     value={mapName}
                     onChange={e => setMapName(e.target.value)}
-                    placeholder="Goblin ambush"
+                    placeholder="Riverside tavern"
                     required
                     autoFocus
                   />
@@ -189,7 +189,7 @@ export default function CampaignBattleMapsPage() {
                     loading={uploading}
                     disabled={uploading || !mapName.trim() || !mapFile}
                   >
-                    {uploading ? 'Uploading…' : 'Create battle map'}
+                    {uploading ? 'Uploading…' : 'Create map'}
                   </Button>
                 </DialogFooter>
               </form>
@@ -201,15 +201,12 @@ export default function CampaignBattleMapsPage() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {battleMaps.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="type-subheading text-heading">
-              Add your first battle map
-            </p>
+            <p className="type-subheading text-heading">Add your first map</p>
             <p className="type-body text-muted mt-2">
-              Upload a map image to run encounters on and share with your
-              players.
+              Upload a map image for the party to explore.
             </p>
             <Button className="mt-4" onClick={() => setDialogOpen(true)}>
-              New battle map
+              New map
             </Button>
           </div>
         ) : (

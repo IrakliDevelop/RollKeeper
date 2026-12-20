@@ -1,3 +1,4 @@
+import { MAP_LAYER_ID } from '@/lib/mapLayers';
 import { getMovementVisibility } from '@fieldnotes/vtt';
 import {
   createManagedSyncConnection,
@@ -85,11 +86,31 @@ export async function mintBattleMapToken(
  * deletions and stay deleted — a DM reconnect can no longer discard seed
  * elements, and deleted-while-away elements are not resurrected.
  */
-const preserveHubUnknown: ResolveLocalOnly = context => ({
-  preserve: context.localOnly
-    .filter(entry => !entry.hubKnown)
-    .map(entry => entry.element.id),
-});
+function preserveHubUnknown(
+  context: Parameters<ResolveLocalOnly>[0],
+  fog?: FogManager
+) {
+  // An in-memory relay can restart mid-session and forget the entire room.
+  // The SDK removes tombstoned elements before this hook. Only reseed a
+  // completely empty room when the DM still has the locked map background.
+  const emptyMap =
+    context.snapshot.length === 0 &&
+    context.localOnly.some(
+      ({ element }) =>
+        element.type === 'image' &&
+        element.layerId === MAP_LAYER_ID &&
+        element.locked
+    );
+  // Publish the cover and its revealed tiles before any artwork. Restoring
+  // the generation sends both the definition and tiles via the fog plugin.
+  const cover = emptyMap && fog?.getState();
+  if (cover) fog?.restoreHistoryState(cover);
+  return {
+    preserve: context.localOnly
+      .filter(entry => emptyMap || !entry.hubKnown)
+      .map(entry => entry.element.id),
+  };
+}
 
 /** Parses a server-owned relay poke presence envelope. */
 export function pokeFeatureFromEnvelope(raw: string): string | null {
@@ -234,7 +255,9 @@ export function createManagedBattleMapConnection(
     // managed lifecycle persists hub knowledge across credential rebuilds and
     // calls the hook synchronously for every snapshot addressed to us, so no
     // raw-frame parsing or deferred reseeding is needed.
-    resolveLocalOnly: opts.seedLocal ? preserveHubUnknown : undefined,
+    resolveLocalOnly: opts.seedLocal
+      ? context => preserveHubUnknown(context, opts.fog?.manager)
+      : undefined,
     layers: opts.layers,
     elementRegistry: fieldnotesElementRegistry,
     plugins: opts.fog ? [createFogClientPlugin(opts.fog)] : undefined,

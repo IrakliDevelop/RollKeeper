@@ -166,6 +166,56 @@ describe('authorize', () => {
       })
     ).toBe(false);
   });
+  it('only the assigned player can move a DM-placed party token', () => {
+    const party = {
+      tokenKind: 'combatant',
+      characterId: 'p1',
+      entityId: 'actor-1',
+    };
+    const move = upsert('e1', {
+      ...party,
+      position: { x: 20, y: 20 },
+      version: 2,
+      editor: 'p1',
+    });
+    const context = {
+      ...base,
+      userId: 'p1',
+      role: 'player',
+      currentElement: el('e1', {
+        ...party,
+        ownerId: 'dm-1',
+        version: 1,
+        editor: 'dm-1',
+      }),
+    };
+    expect(authorize({ ...context, op: move })).toBe(true);
+    expect(authorize({ ...context, userId: 'p2', op: move })).toBe(false);
+    expect(
+      authorize({
+        ...context,
+        op: upsert('e1', { ...party, characterId: 'p2' }),
+      })
+    ).toBe(false);
+    expect(
+      authorize({
+        ...context,
+        op: { kind: 'remove', id: 'e1' },
+      })
+    ).toBe(false);
+    expect(
+      authorize({
+        ...context,
+        currentElement: el('e1', { ...party, audience: DM_AUDIENCE }),
+        op: move,
+      })
+    ).toBe(false);
+    expect(authorize({ ...context, currentElement: undefined, op: move })).toBe(
+      false
+    );
+    expect(seesUnderFog({ role: 'player', userId: 'p1' }, party)).toBe(true);
+    expect(seesUnderFog({ role: 'player', userId: 'p2' }, party)).toBe(false);
+  });
   it('player may not reveal a DM-hidden element by upserting it without audience', () => {
     // e1 is player-owned but the DM has hidden it (audience 'dm').
     // The player's op omits the audience field entirely — must still be denied.

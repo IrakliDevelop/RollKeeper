@@ -15,7 +15,7 @@ export interface InitiativeTabProps {
   encounter: Encounter | null;
   selectedEntityId: string | null;
   onSelectEntity: (entityId: string) => void;
-  encounterHref: string;
+  encounterHref?: string;
 }
 
 /**
@@ -39,6 +39,7 @@ export function InitiativeTab({
   }
 
   if (!encounter.isActive) {
+    if (!encounterHref) return null;
     return (
       <div className="space-y-2 px-3 py-4">
         <p className="type-small text-muted">

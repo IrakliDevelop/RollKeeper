@@ -113,6 +113,9 @@ function toEntry(
     return entry;
   }
 
+  // A lair takes a turn but has no health, even when exact HP is shared.
+  if (entity.type === 'lair') return entry;
+
   // Player-facing allegiance (disguise). Defaults to enemy for non-players.
   entry.disposition = entity.playerDisposition ?? 'enemy';
 

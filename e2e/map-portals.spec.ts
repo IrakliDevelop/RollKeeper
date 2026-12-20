@@ -378,7 +378,7 @@ for (const [colorScheme, background, foreground] of [
       const menu = page.locator('.fieldnotes-context-menu');
       await expect(menu).toBeVisible();
       await expect(menu).toHaveCSS('background-color', background);
-      await expect(menu.getByRole('button', { name: 'Duplicate' })).toHaveCSS(
+      await expect(menu.getByRole('menuitem', { name: 'Duplicate' })).toHaveCSS(
         'color',
         foreground
       );

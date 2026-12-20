@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { attachMapPersistence } from './mapPersistence';
 import { exposeStoreForE2E } from '@/lib/e2eStoreHandles';
 import {
   SelectTool,
@@ -28,12 +29,14 @@ import {
 } from '@/lib/battlemapSync';
 import { useBattleMapStore } from '@/store/battleMapStore';
 import { useLocationStore } from '@/store/locationStore';
+import { publishMapCastLayers } from '@/components/ui/campaign/dm-vtt/mapCastLayers';
 import {
   DmTokenTool,
   isCombatantToken,
   type DmTokenConfig,
 } from '@/components/ui/campaign/dm-vtt/combatantToken';
 import {
+  MAP_LAYER_ID,
   migrateCanvasToContract,
   subscribePinCanonicalLayers,
 } from '@/components/ui/campaign/location-map/layerContract';
@@ -245,6 +248,7 @@ export function useDmBattleMapCanvas({
     if (viewport) exposeStoreForE2E('viewport', viewport);
   }, [viewport]);
   const [status, setStatus] = useState<BattleMapConnectionStatus>('connecting');
+  const mapPersistenceCleanupRef = useRef<(() => void) | null>(null);
   const autoSaveRef = useRef<AutoSave | null>(null);
   const connectionRef = useRef<{ stop: () => void } | null>(null);
   const laserCleanupRef = useRef<(() => void) | null>(null);
@@ -747,6 +751,7 @@ export function useDmBattleMapCanvas({
 
   const handleReady = useCallback(
     (vp: Viewport) => {
+      mapPersistenceCleanupRef.current?.();
       setViewport(vp);
       viewportRef.current = vp;
       const fogManager = getViewportFogManager(vp);
@@ -778,7 +783,26 @@ export function useDmBattleMapCanvas({
       // attach so element moves don't trigger a full-JSON save per element;
       // if anything migrated, persist the result once.
       const migrated = migrateCanvasToContract(vp, 'dm');
-      if (migrated && !loadFailed) {
+      // Image uploads create a map record before any canvas has been saved.
+      // Seed the background before relay bootstrap so late viewers receive it.
+      const newBackground =
+        !battleMap?.canvasState?.trim() && battleMap?.mapImageUrl;
+      if (newBackground && battleMap) {
+        const src =
+          newBackground.includes('.s3.') &&
+          newBackground.includes('.amazonaws.com')
+            ? `/api/assets/proxy?url=${encodeURIComponent(newBackground)}`
+            : newBackground;
+        const backgroundId = vp.addImage(
+          src,
+          { x: 0, y: 0 },
+          battleMap.mapImageSize
+        );
+        vp.store.update(backgroundId, { locked: true });
+        vp.layerManager.moveElementToLayer(backgroundId, MAP_LAYER_ID);
+        vp.fitToContent(60);
+      }
+      if ((migrated || newBackground) && !loadFailed) {
         useBattleMapStore
           .getState()
           .updateBattleMap(campaignCode, battleMapId, {
@@ -805,21 +829,14 @@ export function useDmBattleMapCanvas({
       autoSave.start();
       autoSaveRef.current = autoSave;
 
-      // Remote-origin ops (relayed from another client) must not thrash
-      // zustand/localStorage on every incoming drag frame (mirrors the
-      // DmLocationEditor battlemap-mode save path).
-      const saveOnLocalOps = (_data: unknown, meta?: { origin?: string }) => {
-        if (meta?.origin !== undefined && meta.origin !== 'local') return;
+      mapPersistenceCleanupRef.current = attachMapPersistence(vp, () => {
         useBattleMapStore
           .getState()
           .updateBattleMap(campaignCode, battleMapId, {
             canvasState: vp.exportJSON(),
             updatedAt: new Date().toISOString(),
           });
-      };
-      vp.store.on('add', saveOnLocalOps);
-      vp.store.on('remove', saveOnLocalOps);
-      vp.store.on('update', saveOnLocalOps);
+      });
 
       fogPersistenceCleanupRef.current?.();
       fogPersistenceCleanupRef.current = attachFogPersistence(
@@ -1006,6 +1023,11 @@ export function useDmBattleMapCanvas({
         // it before connection.stop()).
         try {
           laserCleanupRef.current = attachConnectionScope(connection, scope => {
+            scope.push(
+              publishMapCastLayers(vp, layer =>
+                connection.publishLayerUpsert(layer)
+              )
+            );
             scope.push(attachRemoteLaserTrails(vp, connection));
             const remotePings = attachRemotePings(vp, connection);
             scope.push(remotePings.dispose);
@@ -1116,6 +1138,10 @@ export function useDmBattleMapCanvas({
         }
       }
 
+      if (!relayUrl) {
+        setStatus('unsupported');
+        onStatusProp?.('unsupported');
+      }
       onViewportReady?.(vp);
     },
     [
@@ -1132,6 +1158,7 @@ export function useDmBattleMapCanvas({
 
   useEffect(() => {
     return () => {
+      mapPersistenceCleanupRef.current?.();
       autoSaveRef.current?.stop();
       laserCleanupRef.current?.();
       movementCommitUnsubRef.current?.();

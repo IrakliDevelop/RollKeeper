@@ -28,6 +28,7 @@ export interface EncounterStoreState {
     encounterId: string,
     entity: Omit<EncounterEntity, 'id'>
   ) => string;
+  addMapCombatants: (encounterId: string, entities: EncounterEntity[]) => void;
   removeEntity: (encounterId: string, entityId: string) => void;
   updateEntity: (
     encounterId: string,
@@ -37,6 +38,11 @@ export interface EncounterStoreState {
 
   // Combat flow
   startCombat: (encounterId: string) => void;
+  startMapCombat: (
+    campaignCode: string,
+    battleMapId: string,
+    entities: EncounterEntity[]
+  ) => boolean;
   endCombat: (encounterId: string) => void;
   nextTurn: (encounterId: string) => void;
   prevTurn: (encounterId: string) => void;

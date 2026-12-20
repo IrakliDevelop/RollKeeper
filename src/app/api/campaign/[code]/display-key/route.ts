@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto';
 import {
   getRedis,
   campaignDisplayKeyKey,
+  campaignSharedKey,
   SLIDING_TTL_SECONDS,
 } from '@/lib/redis';
 import { verifyDmAuthority } from '@/lib/dmAuth';
@@ -47,4 +48,25 @@ export async function POST(
       { status: 500 }
     );
   }
+}
+
+// A TV needs only the shared map ID, never campaign documents or player data.
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ code: string }> }
+) {
+  const { code } = await params;
+  const key = request.headers.get('x-display-key');
+  const redis = getRedis();
+  if (!key || key !== (await redis.get(campaignDisplayKeyKey(code)))) {
+    return NextResponse.json({ error: 'Display expired' }, { status: 403 });
+  }
+  const raw = await redis.get<string | { activeBattleMapId?: string }>(
+    campaignSharedKey(code, 'battlemap')
+  );
+  const state = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  return NextResponse.json(
+    { id: state?.activeBattleMapId ?? null },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }

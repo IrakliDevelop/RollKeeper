@@ -11,7 +11,7 @@ export function PreCombatControls({
   onRollAllInitiatives,
   onRequestPlayerRolls,
   requestActive,
-  waitingNames,
+  waitingNames = [],
   canRequestRolls,
 }: Pick<
   CombatTurnBarProps,

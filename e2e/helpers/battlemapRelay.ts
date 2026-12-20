@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Shared cross-party battle-map relay helpers, moved out of
@@ -7,6 +7,14 @@ import type { Page } from '@playwright/test';
  * difference is that the spec-level `DM_ID` / `CAMPAIGN_NAME` constants the
  * originals closed over are now explicit parameters.
  */
+
+// Opening a DM map is private preparation until the DM explicitly shares it.
+export async function showMapToPlayers(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Show to players' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Stop showing' })
+  ).toBeVisible();
+}
 
 /** Seeds a fixed dmId into a fresh origin, before any page reads the store. */
 export async function seedDm(page: Page, dmId: string): Promise<void> {

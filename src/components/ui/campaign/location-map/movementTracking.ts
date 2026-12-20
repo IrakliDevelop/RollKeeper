@@ -13,6 +13,19 @@ const settings = new WeakMap<Viewport, Map<string, MovementTrackOptions>>();
 export function getMovementTracker(viewport: Viewport): MovementTracker {
   let tracker = trackers.get(viewport);
   if (!tracker) {
+    // VTT 0.23 creates the first drag/teleport record at version zero.
+    // Sync rejects the entire batch (including the token's final position)
+    // unless we advance it before the store is flushed.
+    viewport.store.on('add', (element, meta) => {
+      if (
+        (meta.origin === undefined || meta.origin === 'local') &&
+        element.type === 'extension' &&
+        element.extensionType === movementRecordTypeDefinition.type &&
+        element.version === 0
+      ) {
+        viewport.store.update(element.id, { version: 1 });
+      }
+    });
     tracker = new MovementTracker(viewport);
     trackers.set(viewport, tracker);
     settings.set(viewport, new Map());

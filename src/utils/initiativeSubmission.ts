@@ -19,7 +19,7 @@ export interface SubmissionResolution {
 export function resolveSubmissionTargets(
   submissions: Record<string, InitiativeSubmission>,
   request: Pick<InitiativeRollRequest, 'requestId' | 'encounterId'>,
-  encounter: Encounter
+  encounter: Pick<Encounter, 'id' | 'entities' | 'isActive'>
 ): SubmissionResolution {
   const result: SubmissionResolution = { apply: [], discard: [] };
   const blocked = encounter.isActive || encounter.id !== request.encounterId;

@@ -210,7 +210,12 @@ export default function DmLocationEditor(props: DmLocationEditorProps) {
               onOpenTvDisplay={handleOpenTvDisplay}
               syncStatus={syncStatus}
               sharedWithPlayers={sharedWithPlayers}
-              onToggleShareWithPlayers={handleToggleShareWithPlayers}
+              onToggleShareWithPlayers={
+                props.renderMapPresentation
+                  ? undefined
+                  : handleToggleShareWithPlayers
+              }
+              mapPresentation={props.renderMapPresentation?.(syncStatus)}
               arrangeMapsActive={arrangeMapsActive}
               onToggleArrangeMaps={handleToggleArrangeMaps}
               fogControls={fogControls}

@@ -97,7 +97,7 @@ describe('BattleMapListCard', () => {
     );
     await findConfirmDialog();
     expect(onDelete).not.toHaveBeenCalled();
-    await clickConfirmDialogButton('Delete battle map');
+    await clickConfirmDialogButton('Delete map');
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledWith('bm-1');
   });

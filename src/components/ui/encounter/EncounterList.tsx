@@ -164,6 +164,11 @@ function EncounterCard({
   linkedBattleMap?: BattleMap;
   onDelete: () => void;
 }) {
+  const { temporary, href } = encounterDestination(
+    campaignCode,
+    encounter,
+    linkedBattleMap
+  );
   const monsterCount = encounter.entities.filter(
     e => e.type === 'monster'
   ).length;
@@ -239,18 +244,30 @@ function EncounterCard({
 
         <div className="mt-auto flex items-center gap-2 pt-1">
           <Button asChild variant="secondary" size="sm" className="flex-1">
-            <Link
-              href={`/dm/campaign/${campaignCode}/encounters/${encounter.id}`}
-            >
+            <Link href={href}>
               Open <span className="sr-only">{encounter.name}</span>
             </Link>
           </Button>
-          <Button variant="danger" size="sm" onClick={onDelete}>
-            <Trash2 size={14} />
-            Delete <span className="sr-only">{encounter.name}</span>
-          </Button>
+          {!temporary && (
+            <Button variant="danger" size="sm" onClick={onDelete}>
+              <Trash2 size={14} />
+              Delete <span className="sr-only">{encounter.name}</span>
+            </Button>
+          )}
         </div>
       </div>
     </Card>
   );
+}
+
+function encounterDestination(
+  campaignCode: string,
+  encounter: Encounter,
+  linkedBattleMap?: BattleMap
+) {
+  const temporary = linkedBattleMap?.combatEncounterId === encounter.id;
+  const href = temporary
+    ? `/dm/campaign/${campaignCode}/battlemaps/${linkedBattleMap.id}`
+    : `/dm/campaign/${campaignCode}/encounters/${encounter.id}`;
+  return { temporary, href };
 }

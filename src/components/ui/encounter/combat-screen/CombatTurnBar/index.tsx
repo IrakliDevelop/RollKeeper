@@ -12,16 +12,16 @@ export interface CombatTurnBarProps {
   hidePlayerHp: boolean;
   /** Omit to leave out the hide-player-HP toggle (the landing page's sample fight). */
   onToggleHidePlayerHp?: () => void;
-  onStartCombat: () => void;
+  onStartCombat?: () => void;
   /** Omit to leave out the End combat button (the landing page's sample fight). */
   onEndCombat?: () => void;
   onNextTurn: () => void;
   onPrevTurn: () => void;
-  onRollAllInitiatives: () => void;
-  onRequestPlayerRolls: () => void;
-  requestActive: boolean;
-  waitingNames: string[];
-  canRequestRolls: boolean;
+  onRollAllInitiatives?: () => void;
+  onRequestPlayerRolls?: () => void;
+  requestActive?: boolean;
+  waitingNames?: string[];
+  canRequestRolls?: boolean;
 }
 
 export function CombatTurnBar({
@@ -62,15 +62,17 @@ export function CombatTurnBar({
           />
         )
       ) : (
-        <PreCombatControls
-          encounter={encounter}
-          onStartCombat={onStartCombat}
-          onRollAllInitiatives={onRollAllInitiatives}
-          onRequestPlayerRolls={onRequestPlayerRolls}
-          requestActive={requestActive}
-          waitingNames={waitingNames}
-          canRequestRolls={canRequestRolls}
-        />
+        onStartCombat && (
+          <PreCombatControls
+            encounter={encounter}
+            onStartCombat={onStartCombat}
+            onRollAllInitiatives={onRollAllInitiatives}
+            onRequestPlayerRolls={onRequestPlayerRolls}
+            requestActive={requestActive}
+            waitingNames={waitingNames}
+            canRequestRolls={canRequestRolls}
+          />
+        )
       )}
     </div>
   );

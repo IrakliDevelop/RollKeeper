@@ -1,117 +1,164 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { useBattleMapStore } from '@/store/battleMapStore';
 import { useEncounterStore, getSortedEntities } from '@/store/encounterStore';
+import { useActiveBattleMapId } from '@/hooks/useActiveBattleMapId';
 import { useDmInitiativeSync } from '@/hooks/useDmInitiativeSync';
+import { useTurnRequestSync } from '@/hooks/useTurnRequestSync';
 import { buildSharedInitiative } from '@/utils/buildSharedInitiative';
-
-import type { Encounter, EncounterEntity } from '@/types/encounter';
 
 interface UseDmVttInitiativeOptions {
   campaignCode: string;
   dmId: string;
   linkedEncounterIds: string[];
+  battleMapId?: string;
+  placedIndex?: ReadonlyMap<string, string[]>;
 }
 
-interface UseDmVttInitiativeResult {
-  encounter: Encounter | null;
-  followNote: string | null;
-  activeEntity: EncounterEntity | null;
-  handleNextTurn: () => void;
-  handlePrevTurn: () => void;
-  /** Re-sends the followed encounter's initiative if its last push failed. */
-  retryFailedInitiative: () => Promise<void>;
+interface PublishedCombat {
+  campaignCode: string;
+  battleMapId?: string;
+  encounterId: string;
 }
 
-/**
- * Resolve the encounter the DM VTT studio should follow: the first
- * campaign-linked encounter with combat started (`isActive`), else the
- * single RESOLVED linked encounter (not yet started), else null. Uses
- * `linked.length` (not `linkedEncounterIds.length`) so a stale/deleted
- * linked id doesn't block following the one real encounter.
- */
-function resolveFollowed(linked: Encounter[]): {
-  followed: Encounter | null;
-  started: Encounter[];
-} {
-  const started = linked.filter(e => e.isActive);
-  if (started.length > 0) return { followed: started[0], started };
-  if (linked.length === 1) {
-    return { followed: linked[0], started };
+function findHiddenCombatants(
+  placedIndex: UseDmVttInitiativeOptions['placedIndex'],
+  dmOnlyElements?: Readonly<Record<string, boolean>>
+) {
+  const ids = new Set<string>();
+  if (placedIndex && dmOnlyElements) {
+    for (const [entityId, tokens] of placedIndex) {
+      if (tokens.length && tokens.every(id => dmOnlyElements[id]))
+        ids.add(entityId);
+    }
   }
-  return { followed: null, started };
+  return ids;
 }
 
-/**
- * Drives the DM VTT studio's turn tracker: picks which linked encounter to
- * follow, exposes the currently-active entity, and pushes initiative state
- * to `/shared` (feature `initiative`) on every turn/round/entity change so
- * players get an instant WS-driven update — mirrors the push effect in
- * `EncounterView.tsx` verbatim (guard + dependency list).
- */
 export function useDmVttInitiative({
   campaignCode,
   dmId,
   linkedEncounterIds,
-}: UseDmVttInitiativeOptions): UseDmVttInitiativeResult {
+  battleMapId,
+  placedIndex,
+}: UseDmVttInitiativeOptions) {
   const encounters = useEncounterStore(state => state.encounters);
   const combatConfig = useEncounterStore(state => state.combatConfig);
   const nextTurn = useEncounterStore(state => state.nextTurn);
   const prevTurn = useEncounterStore(state => state.prevTurn);
-
-  const { pushInitiative, retryFailedInitiative } = useDmInitiativeSync({
-    campaignCode,
-    dmId,
-  });
-
-  const linked = useMemo(
-    () => encounters.filter(e => linkedEncounterIds.includes(e.id)),
-    [encounters, linkedEncounterIds]
+  const dmOnlyElements = useBattleMapStore(state =>
+    battleMapId
+      ? state.battleMaps[campaignCode]?.[battleMapId]?.dmOnlyElements
+      : undefined
   );
+  const shownMapId = useActiveBattleMapId(battleMapId ? campaignCode : null);
+  const canPublish = !battleMapId || shownMapId === battleMapId;
+  const lastCombat = useRef<PublishedCombat | null>(null);
+  const clearing = useRef(false);
+  const { pushInitiative, retryFailedInitiative: retryPush } =
+    useDmInitiativeSync({
+      campaignCode,
+      dmId,
+    });
 
-  const { followed: encounter, started } = useMemo(
-    () => resolveFollowed(linked),
-    [linked]
-  );
-
-  const followNote = useMemo(
-    () =>
-      encounter && started.length > 1 ? `Following: ${encounter.name}` : null,
-    [encounter, started]
-  );
+  const { encounter, activeCount } = useMemo(() => {
+    const linked = encounters.filter(e => linkedEncounterIds.includes(e.id));
+    const active = linked.filter(e => e.isActive);
+    return {
+      encounter: active[0] ?? (linked.length === 1 ? linked[0] : null),
+      activeCount: active.length,
+    };
+  }, [encounters, linkedEncounterIds]);
 
   const activeEntity = useMemo(() => {
-    if (!encounter || !encounter.isActive) return null;
+    if (!encounter?.isActive) return null;
     return getSortedEntities(encounter.entities)[encounter.currentTurn] ?? null;
   }, [encounter]);
 
-  // Push initiative state to Redis whenever turn/round/entities change.
-  // Only fires for campaign-linked encounters; safe when encounter is null.
+  const hiddenIds = useMemo(
+    () => findHiddenCombatants(placedIndex, dmOnlyElements),
+    [placedIndex, dmOnlyElements]
+  );
+
+  const active = encounter?.isActive && encounter.campaignCode === campaignCode;
+
   useEffect(() => {
-    if (!encounter || !encounter.campaignCode) return;
-    pushInitiative(buildSharedInitiative(encounter, combatConfig));
+    if (active && encounter) {
+      lastCombat.current = {
+        campaignCode,
+        battleMapId,
+        encounterId: encounter.id,
+      };
+      if (!canPublish || (battleMapId && !placedIndex)) return;
+      const state = buildSharedInitiative(encounter, combatConfig);
+      if (battleMapId) state.battleMapId = battleMapId;
+      state.turnOrder = state.turnOrder.filter(
+        entry => !hiddenIds.has(entry.entityId)
+      );
+      if (state.currentEntityId && hiddenIds.has(state.currentEntityId)) {
+        state.currentEntityId = null;
+      }
+      clearing.current = false;
+      void pushInitiative(state);
+      return;
+    }
+
+    const previous = lastCombat.current;
+    if (
+      previous?.campaignCode !== campaignCode ||
+      previous.battleMapId !== battleMapId
+    )
+      return;
+    lastCombat.current = null;
+    clearing.current = true;
+    // The API only clears a scoped tracker when it still represents this
+    // encounter, including when the DM closes a fight on a private map.
+    void pushInitiative({
+      encounterId: previous.encounterId,
+      battleMapId,
+      isActive: false,
+      round: 0,
+      currentEntityId: null,
+      turnOrder: [],
+      enemyHpMode: combatConfig.enemyHpDisplay,
+      enemyConditionsMode: combatConfig.enemyConditionsDisplay ?? 'off',
+      updatedAt: new Date().toISOString(),
+    });
   }, [
-    encounter,
-    encounter?.isActive,
-    encounter?.round,
-    encounter?.currentTurn,
-    encounter?.entities,
+    active,
+    battleMapId,
+    canPublish,
+    campaignCode,
     combatConfig,
+    encounter,
+    hiddenIds,
+    placedIndex,
     pushInitiative,
   ]);
 
+  useTurnRequestSync({
+    campaignCode,
+    encounterId: encounter?.id,
+    isActive: canPublish && !!active,
+  });
+
+  const retryFailedInitiative = useCallback(async () => {
+    if (canPublish || clearing.current) await retryPush();
+  }, [canPublish, retryPush]);
+
   const handleNextTurn = useCallback(() => {
-    if (!encounter) return;
-    nextTurn(encounter.id);
+    if (encounter?.isActive) nextTurn(encounter.id);
   }, [encounter, nextTurn]);
 
   const handlePrevTurn = useCallback(() => {
-    if (!encounter) return;
-    prevTurn(encounter.id);
+    if (encounter?.isActive) prevTurn(encounter.id);
   }, [encounter, prevTurn]);
 
   return {
+    canPublish,
     encounter,
-    followNote,
+    followNote:
+      encounter && activeCount > 1 ? `Following: ${encounter.name}` : null,
     activeEntity,
     handleNextTurn,
     handlePrevTurn,
