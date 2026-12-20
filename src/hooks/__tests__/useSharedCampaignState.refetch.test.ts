@@ -26,39 +26,62 @@ describe('useSharedCampaignState.refetchNow', () => {
     vi.unstubAllGlobals();
   });
 
-  it('triggers an immediate fetch, debounced to one per second', async () => {
+  it('fetches immediately and catches the final turn of a burst before the next poll', async () => {
     const { result, unmount } = renderHook(() =>
       useSharedCampaignState('CAMP1', 'player-1')
     );
-    // initial mount fetch
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    const baseline = fetchMock.mock.calls.length;
-    expect(baseline).toBeGreaterThanOrEqual(1);
-
-    act(() => {
-      result.current.refetchNow();
-      result.current.refetchNow(); // within the same second — swallowed
-      result.current.refetchNow();
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    expect(fetchMock.mock.calls.length).toBe(baseline + 1);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    fetchMock.mockClear();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1100);
-    });
-    const afterCooldown = fetchMock.mock.calls.length;
-    act(() => {
       result.current.refetchNow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(30);
+      fetchMock.mockImplementation(async () =>
+        Response.json({
+          ...EMPTY_STATE,
+          initiative: { isActive: true, currentEntityId: 'guard-2' },
+        })
+      );
+      result.current.refetchNow();
+      result.current.refetchNow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(250);
     });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    expect(fetchMock.mock.calls.length).toBe(afterCooldown + 1);
-
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.current.sharedState?.initiative?.currentEntityId).toBe(
+      'guard-2'
+    );
     unmount();
+  });
+
+  it('cancels queued refreshes and resets the cooldown on player change and unmount', async () => {
+    const { result, rerender, unmount } = renderHook(
+      player => useSharedCampaignState('CAMP1', player),
+      { initialProps: 'player-1' }
+    );
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    act(() => {
+      result.current.refetchNow();
+      result.current.refetchNow();
+    });
+    rerender('player-2');
+    fetchMock.mockClear();
+    await act(() => vi.advanceTimersByTimeAsync(50));
+    act(() => {
+      result.current.refetchNow();
+      result.current.refetchNow();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(250));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    act(() => {
+      result.current.refetchNow();
+      result.current.refetchNow();
+    });
+    unmount();
+    fetchMock.mockClear();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
