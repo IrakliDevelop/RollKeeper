@@ -13,7 +13,7 @@ const EMPTY_STATE = {
 };
 
 describe('useSharedCampaignState.refetchNow', () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
+  let fetchMock: ReturnType<typeof vi.fn<() => Promise<Response>>>;
 
   beforeEach(() => {
     vi.useFakeTimers();
