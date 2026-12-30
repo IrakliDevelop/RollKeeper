@@ -47,6 +47,7 @@ the user asks or a material risk needs explanation.
 
 ```bash
 npm run dev          # Development server with Turbopack
+npm run dev:seeded   # Own Redis + relay + dev server on :3100 with a seed dataset (docs/wiki/10-testing.md)
 npm run build        # Production build
 npm run lint         # ESLint
 npm run lint:fix     # ESLint with auto-fix

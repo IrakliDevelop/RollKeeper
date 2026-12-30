@@ -1,0 +1,33 @@
+# Redis for the seeded local setup (`npm run dev:seeded`). Its own compose
+# project (`-p rollkeeper-seed`), ports and named volume, so it never touches
+# the normal `docker-compose up` stack (6379/8079) and its data survives
+# restarts. `npm run dev:seeded -- --reset` deletes the volume.
+services:
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      # Loopback only; the battle-map relay connects here.
+      - '127.0.0.1:6389:6379'
+    volumes:
+      - seed-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  serverless-redis-http:
+    image: hiett/serverless-redis-http:latest
+    ports:
+      - '127.0.0.1:8089:80'
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: seed_dev_token
+      SRH_CONNECTION_STRING: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  seed-redis-data:
