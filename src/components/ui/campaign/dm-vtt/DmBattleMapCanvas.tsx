@@ -78,6 +78,7 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
     handleGoToCameraView,
     handleSendCameraView,
     markerControls,
+    tokenControls,
     selectedElementIsMarker,
     markerAudienceNotice,
     markerPanelOpen,
@@ -185,6 +186,7 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
             selectedElementIsMarker={selectedElementIsMarker}
             markerAudienceNotice={markerAudienceNotice}
             markerControls={markerControls}
+            tokenControls={tokenControls}
             measureSharing={{
               enabled: measureSharing,
               onChange: handleSetMeasureSharing,

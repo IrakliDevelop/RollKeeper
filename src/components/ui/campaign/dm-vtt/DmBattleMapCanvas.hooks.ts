@@ -33,6 +33,11 @@ import {
   isCombatantToken,
   type DmTokenConfig,
 } from '@/components/ui/campaign/dm-vtt/combatantToken';
+import { useStandaloneTokenControls } from '@/components/ui/campaign/dm-vtt/useStandaloneTokenControls';
+import {
+  StandaloneTokenTool,
+  isStandaloneToken,
+} from '@/components/ui/campaign/location-map/StandaloneTokenTool';
 import {
   migrateCanvasToContract,
   subscribePinCanonicalLayers,
@@ -107,7 +112,10 @@ import type {
   ResolvedPortalState,
 } from '@/components/ui/campaign/location-map/MarkerDetailPanel/MarkerDetailPanel.types';
 import { resolveDmPortalDestination } from '@/components/ui/campaign/location-map/markerPortal';
-import type { MarkerToolControls } from '@/components/ui/campaign/location-map/DmLocationToolOptions';
+import type {
+  MarkerToolControls,
+  StandaloneTokenControls,
+} from '@/components/ui/campaign/location-map/DmLocationToolOptions';
 import {
   getViewportFogManager,
   installVttGridController,
@@ -193,6 +201,8 @@ export interface DmBattleMapCanvasState {
   // ─── Markers (connection-independent; work with no relay URL) ───
   /** Kind + colour for the marker tool, mirrored into the refs it reads. */
   markerControls: MarkerToolControls;
+  /** Label / colour / size for the standalone token tool. */
+  tokenControls: StandaloneTokenControls;
   /** True when the selected element is a marker whose data is currently valid. */
   selectedElementIsMarker: boolean;
   /** Explanation for a refused audience transition, or null. */
@@ -398,6 +408,8 @@ export function useDmBattleMapCanvas({
   markerKindRef.current = markerKind;
   const markerColorRef = useRef<MarkerColorKey>(markerColor);
   markerColorRef.current = markerColor;
+  const { tokenControls, tokenConfigRef: standaloneTokenConfigRef } =
+    useStandaloneTokenControls();
 
   // `viewport` is state, so a plain closure over it would be null inside the
   // tool built on the first render. Mirror it into a ref instead.
@@ -707,7 +719,10 @@ export function useDmBattleMapCanvas({
   const tools = useMemo<Tool[]>(() => {
     const selectTool = new SelectTool();
     return [
-      new PlayerHandTool(selectTool, el => isCombatantToken(el)),
+      new PlayerHandTool(
+        selectTool,
+        el => isCombatantToken(el) || isStandaloneToken(el)
+      ),
       selectTool,
       new PencilTool({ color: '#F4C430', width: 2.6 }),
       new ArrowTool({ color: '#F4C430', width: 2 }),
@@ -742,8 +757,9 @@ export function useDmBattleMapCanvas({
       new DmMarkerTool(markerKindRef, markerColorRef, request =>
         handlePlaceMarkerRef.current(request)
       ),
+      new StandaloneTokenTool(standaloneTokenConfigRef),
     ];
-  }, [tokenConfigRef, resolveMovement]);
+  }, [tokenConfigRef, standaloneTokenConfigRef, resolveMovement]);
 
   const handleReady = useCallback(
     (vp: Viewport) => {
@@ -1266,6 +1282,7 @@ export function useDmBattleMapCanvas({
     handleGoToCameraView,
     handleSendCameraView,
     markerControls,
+    tokenControls,
     selectedElementIsMarker:
       selectedElementId !== null &&
       markerRefForElement(viewport?.store.getById(selectedElementId)) !== null,

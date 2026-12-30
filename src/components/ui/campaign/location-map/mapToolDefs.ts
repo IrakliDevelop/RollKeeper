@@ -5,6 +5,7 @@ import {
   Hand,
   Image as ImageIcon,
   CircleDashed,
+  CircleDot,
   CloudFog,
   MapPin,
   MousePointer2,
@@ -18,6 +19,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MARKER_TOOL_NAME } from './DmMarkerTool';
+import { STANDALONE_TOKEN_TOOL_NAME } from './StandaloneTokenTool';
 
 export interface MapToolMeta {
   label: string;
@@ -39,6 +41,7 @@ export const MAP_TOOL_META: Readonly<Partial<Record<string, MapToolMeta>>> = {
   image: { label: 'Image', Icon: ImageIcon },
   arrow: { label: 'Arrow', Icon: MoveUpRight },
   [MARKER_TOOL_NAME]: { label: 'Marker', Icon: Flag },
+  [STANDALONE_TOKEN_TOOL_NAME]: { label: 'Token', Icon: CircleDot },
   measure: { label: 'Measure', Icon: Ruler },
   path: { label: 'Move', Icon: Footprints },
   template: { label: 'Template', Icon: CircleDashed },
