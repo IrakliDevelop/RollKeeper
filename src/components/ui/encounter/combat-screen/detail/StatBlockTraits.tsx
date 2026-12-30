@@ -3,6 +3,7 @@
 import React from 'react';
 import { renderStatBlockEntryText } from '@/utils/statBlockText';
 import { StatBlockEntryRow } from './StatBlockEntryRow';
+import { SpellcastingBlock } from './SpellcastingBlock';
 import type {
   MonsterAbility,
   MonsterStatBlock,
@@ -58,52 +59,6 @@ function TraitBlock({
   );
 }
 
-interface SpellcastingBlockProps {
-  spellcasting: MonsterSpellcasting;
-}
-
-function SpellcastingBlock({ spellcasting: sc }: SpellcastingBlockProps) {
-  const perDayEntries = Object.entries(sc.perDay ?? {});
-  return (
-    <div className="space-y-1.5">
-      <h5 className="type-label-heading text-heading border-divider border-b pb-1">
-        Spellcasting
-      </h5>
-      <div className="text-body space-y-0.5 text-xs">
-        <p>
-          <span className="text-heading font-semibold">Ability:</span>{' '}
-          {sc.ability}
-        </p>
-        <p>
-          <span className="text-heading font-semibold">Save DC:</span> {sc.dc}
-          {' · '}
-          <span className="text-heading font-semibold">Attack:</span> +
-          {sc.toHit}
-        </p>
-        {(sc.atWill ?? []).length > 0 && (
-          <p>
-            <span className="text-heading font-semibold">At will:</span>{' '}
-            {(sc.atWill ?? []).join(', ')}
-          </p>
-        )}
-        {perDayEntries.map(([times, spells]) => (
-          <p key={times}>
-            <span className="text-heading font-semibold">{times}/day:</span>{' '}
-            {spells.join(', ')}
-          </p>
-        ))}
-        {sc.slots &&
-          Object.entries(sc.slots).map(([level, slot]) => (
-            <p key={level}>
-              <span className="text-heading font-semibold">Level {level}:</span>{' '}
-              {slot.max - slot.used}/{slot.max} slots
-            </p>
-          ))}
-      </div>
-    </div>
-  );
-}
-
 interface StatBlockTraitsProps {
   statBlock: MonsterStatBlock;
   spellcasting?: MonsterSpellcasting;
@@ -113,6 +68,12 @@ interface StatBlockTraitsProps {
   onUseEntry?: (entry: StatBlockEntry) => void;
   onUseAbilityEntry?: (entry: StatBlockEntry) => void;
   onRestoreAbilityEntry?: (entry: StatBlockEntry) => void;
+  /** Spend (delta > 0) or restore (delta < 0) one level's spell slots. */
+  onAdjustSpellSlot?: (level: number, delta: number) => void;
+  /** Set one level's spell slot total; 0 removes the level. */
+  onSetSpellSlotMax?: (level: number, max: number) => void;
+  /** The surrounding view's edit mode; undefined lets the block toggle its own. */
+  editing?: boolean;
 }
 
 export function StatBlockTraits({
@@ -124,6 +85,9 @@ export function StatBlockTraits({
   onUseEntry,
   onUseAbilityEntry,
   onRestoreAbilityEntry,
+  onAdjustSpellSlot,
+  onSetSpellSlotMax,
+  editing,
 }: StatBlockTraitsProps) {
   const hasSections =
     (statBlock.traits ?? []).length > 0 ||
@@ -187,7 +151,14 @@ export function StatBlockTraits({
         onUseAbilityEntry={onUseAbilityEntry}
         onRestoreAbilityEntry={onRestoreAbilityEntry}
       />
-      {spellcasting && <SpellcastingBlock spellcasting={spellcasting} />}
+      {spellcasting && (
+        <SpellcastingBlock
+          spellcasting={spellcasting}
+          onAdjustSlot={onAdjustSpellSlot}
+          onSetSlotMax={onSetSpellSlotMax}
+          editing={editing}
+        />
+      )}
     </div>
   );
 }

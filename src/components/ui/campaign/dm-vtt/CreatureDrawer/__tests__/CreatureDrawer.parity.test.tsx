@@ -74,6 +74,8 @@ function makeActions(): EntityActions {
     onRestoreAbility: vi.fn(),
     onSpendResource: vi.fn(() => true),
     onRestoreResource: vi.fn(),
+    onAdjustSpellSlot: vi.fn(),
+    onSetSpellSlotMax: vi.fn(),
     onUseLegendaryAction: vi.fn(),
     onResetLegendaryActions: vi.fn(),
     onSetConcentration: vi.fn(),
@@ -403,10 +405,39 @@ describe('CreatureDrawer parity — Actions tab', () => {
     expect(actions.onSpendResource).toHaveBeenCalledWith(ID, 'res-pool', 1);
   });
 
-  it('shows the spellcasting block read-only', () => {
+  it('shows the spellcasting block', () => {
     renderDrawer();
     expect(screen.getByText('Spellcasting')).toBeInTheDocument();
     expect(screen.getByText('minor illusion')).toBeInTheDocument();
+  });
+
+  it('spends and restores spell slots, and changes totals in Editing mode', async () => {
+    const { actions, user } = renderDrawer({
+      ...FULL_CREATURE,
+      spellcasting: {
+        ...FULL_CREATURE.spellcasting!,
+        slots: { '2': { max: 3, used: 1 } },
+      },
+    });
+    await user.click(
+      screen.getAllByRole('button', { name: 'Spend a level 2 slot' })[0]
+    );
+    expect(actions.onAdjustSpellSlot).toHaveBeenCalledWith(ID, 2, 1);
+    await user.click(
+      screen.getByRole('button', { name: 'Restore a level 2 slot' })
+    );
+    expect(actions.onAdjustSpellSlot).toHaveBeenCalledWith(ID, 2, -1);
+    expect(
+      screen.queryByRole('button', { name: 'Add a level 2 slot' })
+    ).toBeNull();
+
+    await startEditing(user);
+    await user.click(
+      screen.getByRole('button', { name: 'Add a level 2 slot' })
+    );
+    expect(actions.onSetSpellSlotMax).toHaveBeenCalledWith(ID, 2, 4);
+    await user.click(screen.getByRole('button', { name: 'Add level 1 slot' }));
+    expect(actions.onSetSpellSlotMax).toHaveBeenCalledWith(ID, 1, 1);
   });
 });
 

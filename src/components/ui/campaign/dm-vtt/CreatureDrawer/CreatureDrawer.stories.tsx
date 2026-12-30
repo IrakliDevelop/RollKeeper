@@ -28,6 +28,8 @@ const actions: EntityActions = {
   onRestoreAbility: fn(),
   onSpendResource: fn(() => true),
   onRestoreResource: fn(),
+  onAdjustSpellSlot: fn(),
+  onSetSpellSlotMax: fn(),
   onUseLegendaryAction: fn(),
   onResetLegendaryActions: fn(),
   onSetConcentration: fn(),
@@ -147,6 +149,30 @@ export const LibraryNpc: Story = {
     await expect(
       body().getByRole('button', { name: 'View Captain Vex in NPC library' })
     ).toBeInTheDocument();
+  },
+};
+
+/** A slotted caster: tap a pip to spend or restore a spell slot. */
+export const SpellSlots: Story = {
+  args: {
+    entity: {
+      ...FULL_CREATURE_STANDING,
+      spellcasting: {
+        ...FULL_CREATURE_STANDING.spellcasting!,
+        slots: { '1': { max: 4, used: 1 }, '2': { max: 3, used: 3 } },
+      },
+    },
+  },
+  play: async () => {
+    await expectDrawer(/captain vex sheet/i);
+    await userEvent.click(
+      body().getAllByRole('button', { name: 'Spend a level 1 slot' })[0]
+    );
+    await expect(actions.onAdjustSpellSlot).toHaveBeenCalledWith(
+      FULL_CREATURE_STANDING.id,
+      1,
+      1
+    );
   },
 };
 

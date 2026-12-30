@@ -26,6 +26,7 @@ import {
   mergeEncounterPersistedState,
 } from '@/store/encounter/persistence';
 import { createEncountersSlice } from '@/store/encounter/slices/encounters';
+import { createSpellSlotsSlice } from '@/store/encounter/slices/spellSlots';
 import { createEntityManagementSlice } from '@/store/encounter/slices/entityManagement';
 import { createCombatFlowSlice } from '@/store/encounter/slices/combatFlow';
 import { createInitiativeSlice } from '@/store/encounter/slices/initiative';
@@ -177,6 +178,9 @@ export const useEncounterStore = create<EncounterStoreState>()(
       ...createAbilityUsesSlice(set, get),
 
       ...createResourcesSlice(set, get),
+
+      // Spell slots
+      ...createSpellSlotsSlice(set, get),
 
       // Concentration
       ...createConcentrationSlice(set, get),

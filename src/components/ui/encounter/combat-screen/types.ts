@@ -33,6 +33,10 @@ export interface EntityActions {
   ) => void;
   onUseLegendaryAction: (entityId: string, actionId: string) => void;
   onResetLegendaryActions: (entityId: string) => void;
+  /** Spend (delta > 0) or restore (delta < 0) spell slots at one level. */
+  onAdjustSpellSlot?: (entityId: string, level: number, delta: number) => void;
+  /** Set one level's slot total; 0 removes the level. */
+  onSetSpellSlotMax?: (entityId: string, level: number, max: number) => void;
   onSetConcentration: (entityId: string, spellName: string | null) => void;
   onUseLairAction: (entityId: string, actionId: string) => void;
   onSetInitiative: (entityId: string, value: number) => void;

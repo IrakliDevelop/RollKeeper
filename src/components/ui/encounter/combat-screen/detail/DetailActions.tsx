@@ -80,8 +80,13 @@ export function DetailActions({ entity, actions }: DetailSectionProps) {
     dialog,
     canEdit: canEditBlock,
   } = useStatBlockEditDialog(entity, actions);
-  const { onUseEntry, onUseAbilityEntry, onRestoreAbilityEntry } =
-    statBlockEntryHandlers(entity, actions);
+  const {
+    onUseEntry,
+    onUseAbilityEntry,
+    onRestoreAbilityEntry,
+    onAdjustSpellSlot,
+    onSetSpellSlotMax,
+  } = statBlockEntryHandlers(entity, actions);
   const isLair = entity.type === 'lair';
 
   if (isLair) {
@@ -127,6 +132,8 @@ export function DetailActions({ entity, actions }: DetailSectionProps) {
             onUseEntry={onUseEntry}
             onUseAbilityEntry={onUseAbilityEntry}
             onRestoreAbilityEntry={onRestoreAbilityEntry}
+            onAdjustSpellSlot={onAdjustSpellSlot}
+            onSetSpellSlotMax={onSetSpellSlotMax}
           />
         </div>
       )}

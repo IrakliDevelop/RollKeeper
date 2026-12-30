@@ -70,6 +70,18 @@ interface Store {
     actionId: string
   ) => void;
   resetLegendaryActions: (encounterId: string, entityId: string) => void;
+  adjustEntitySpellSlot?: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    delta: number
+  ) => void;
+  setEntitySpellSlotMax?: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    max: number
+  ) => void;
   setConcentration: (
     encounterId: string,
     entityId: string,
@@ -225,6 +237,10 @@ export function buildEntityActions(
       store.useLegendaryAction(encounterId, entityId, actionId),
     onResetLegendaryActions: entityId =>
       store.resetLegendaryActions(encounterId, entityId),
+    onAdjustSpellSlot: (entityId, level, delta) =>
+      store.adjustEntitySpellSlot?.(encounterId, entityId, level, delta),
+    onSetSpellSlotMax: (entityId, level, max) =>
+      store.setEntitySpellSlotMax?.(encounterId, entityId, level, max),
     onSetConcentration: (entityId, spellName) =>
       store.setConcentration(encounterId, entityId, spellName),
     onUseLairAction: (entityId, actionId) =>

@@ -123,6 +123,22 @@ export interface EncounterStoreState {
   ) => void;
   resetLegendaryActions: (encounterId: string, entityId: string) => void;
 
+  // Spell slots (entity-local)
+  /** Spends (delta > 0) or restores (delta < 0) slots at one level, within 0…max. */
+  adjustEntitySpellSlot: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    delta: number
+  ) => void;
+  /** Sets one level's slot total (0 removes the level); spent slots clamp to it. */
+  setEntitySpellSlotMax: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    max: number
+  ) => void;
+
   // Concentration
   setConcentration: (
     encounterId: string,
