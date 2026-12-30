@@ -30,6 +30,16 @@ const meta: Meta<typeof CampaignSettingsSection> = {
     onStackableInspirationChange: fn(),
     customCounterLabel: 'Desperation',
     onCustomCounterLabelChange: fn(),
+    customConditions: [
+      {
+        id: 'cc-marked',
+        name: 'Marked by the Raven Queen',
+        description: 'Disadvantage on death saving throws.',
+        icon: 'trending-down',
+        kind: 'debuff',
+      },
+    ],
+    onCustomConditionsChange: fn(),
     npcSpellSlotMode: 'inline',
     onNpcSpellSlotModeChange: fn(),
   },
@@ -50,6 +60,9 @@ export const Open: Story = {
     await expect(
       canvas.getByRole('textbox', { name: 'Player counter' })
     ).toHaveValue('Desperation');
+    await expect(
+      canvas.getByRole('button', { name: 'Edit conditions' })
+    ).toBeInTheDocument();
     await expect(
       canvas.getByRole('radio', { name: 'Beside each spell level' })
     ).toBeChecked();

@@ -19,6 +19,7 @@ const onPageLayoutChange = vi.fn();
 const onStackableInspirationChange = vi.fn();
 const onCustomCounterLabelChange = vi.fn();
 const onNpcSpellSlotModeChange = vi.fn();
+const onCustomConditionsChange = vi.fn();
 
 function props(
   overrides: Partial<CampaignSettingsSectionProps> = {}
@@ -33,6 +34,8 @@ function props(
     stackableInspiration: false,
     onStackableInspirationChange,
     onCustomCounterLabelChange,
+    customConditions: [],
+    onCustomConditionsChange,
     npcSpellSlotMode: 'inline',
     onNpcSpellSlotModeChange,
     ...overrides,
@@ -195,6 +198,52 @@ describe('CampaignSettingsSection', () => {
       <CampaignSettingsSection {...props({ customCounterLabel: 'Doom' })} />
     );
     expect(field()).toHaveValue('Fear');
+  });
+
+  it('shows the custom condition count and edits the list in a dialog', async () => {
+    renderSettings({
+      customConditions: [
+        {
+          id: 'cc-marked',
+          name: 'Marked',
+          description: '',
+          icon: 'trending-down',
+          kind: 'debuff',
+        },
+      ],
+    });
+    expect(screen.getByText(/1 condition\.$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit conditions' }));
+    const dialog = screen.getByRole('dialog', { name: 'Custom conditions' });
+    expect(within(dialog).getByDisplayValue('Marked')).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Add condition' })
+    );
+    const names = within(dialog).getAllByRole('textbox', {
+      name: 'Condition name',
+    });
+    await user.type(names[names.length - 1], '  Hexed ');
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Save conditions' })
+    );
+    expect(onCustomConditionsChange).toHaveBeenCalledTimes(1);
+    const saved = onCustomConditionsChange.mock.calls[0][0];
+    expect(saved.map((c: { name: string }) => c.name)).toEqual([
+      'Marked',
+      'Hexed',
+    ]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('discards dialog edits on Cancel', async () => {
+    renderSettings();
+    expect(screen.getByText(/None yet\.$/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit conditions' }));
+    await user.click(screen.getByRole('button', { name: 'Add condition' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCustomConditionsChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Edit conditions' }));
+    expect(within(screen.getByRole('dialog')).queryByRole('group')).toBeNull();
   });
 
   it('offers the NPC spell slot setting as the last row', () => {

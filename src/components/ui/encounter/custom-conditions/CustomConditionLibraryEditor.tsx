@@ -13,11 +13,14 @@ import type { CustomCondition } from '@/types/encounter';
 export interface CustomConditionLibraryEditorProps {
   conditions: CustomCondition[];
   onChange: (next: CustomCondition[]) => void;
+  /** Hide the heading and explanation when a dialog already gives them. */
+  showIntro?: boolean;
 }
 
 export function CustomConditionLibraryEditor({
   conditions,
   onChange,
+  showIntro = true,
 }: CustomConditionLibraryEditorProps) {
   const addRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
@@ -39,14 +42,16 @@ export function CustomConditionLibraryEditor({
 
   return (
     <div className="space-y-3">
-      <div>
-        <h3 className="type-subheading text-heading">Custom conditions</h3>
-        <p className="text-muted mt-1 text-xs">
-          Reusable conditions for every combat. Names, icons and descriptions
-          are shown to players when the condition is on their character, or on a
-          creature whose conditions you share.
-        </p>
-      </div>
+      {showIntro && (
+        <div>
+          <h3 className="type-subheading text-heading">Custom conditions</h3>
+          <p className="text-muted mt-1 text-xs">
+            Reusable conditions for every combat. Names, icons and descriptions
+            are shown to players when the condition is on their character, or on
+            a creature whose conditions you share.
+          </p>
+        </div>
+      )}
 
       {conditions.length === 0 ? (
         <p className="text-muted text-sm">

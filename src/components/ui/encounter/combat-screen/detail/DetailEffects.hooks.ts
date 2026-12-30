@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { useDmStore } from '@/store/dmStore';
 import { useEncounterStore } from '@/store/encounterStore';
 import {
   EMPTY_CUSTOM_CONDITIONS,
@@ -21,10 +22,57 @@ export type PaletteTab = 'conditions' | 'buffs';
 // render and loops useSyncExternalStore.
 const EMPTY_ENTITIES: EncounterEntity[] = [];
 
-/** The DM library; persisted configs from before it existed lack the field. */
-export function useConditionLibrary(): CustomCondition[] {
-  return useEncounterStore(
+/**
+ * The campaign of the encounter this entity is in, when that campaign is
+ * known on this device; undefined otherwise.
+ */
+export function useEntityCampaignCode(entityId: string): string | undefined {
+  const code = useEncounterStore(
+    state =>
+      state.encounters.find(encounter =>
+        encounter.entities.some(e => e.id === entityId)
+      )?.campaignCode
+  );
+  const known = useDmStore(state =>
+    code ? state.campaigns.some(c => c.code === code) : false
+  );
+  return known ? code : undefined;
+}
+
+/** Campaign entries first, then device entries whose id and name are new. */
+export function mergeConditionLibraries(
+  campaign: CustomCondition[],
+  device: CustomCondition[]
+): CustomCondition[] {
+  if (campaign.length === 0) return device;
+  if (device.length === 0) return campaign;
+  const ids = new Set(campaign.map(c => c.id));
+  const names = new Set(campaign.map(c => c.name.toLowerCase()));
+  return [
+    ...campaign,
+    ...device.filter(c => !ids.has(c.id) && !names.has(c.name.toLowerCase())),
+  ];
+}
+
+/**
+ * The DM's conditions for this entity: its campaign's library (when its
+ * encounter belongs to a campaign) merged with the device library. Persisted
+ * configs from before the device library existed lack the field.
+ */
+export function useConditionLibrary(entityId: string): CustomCondition[] {
+  const device = useEncounterStore(
     state => state.combatConfig.customConditions ?? EMPTY_CUSTOM_CONDITIONS
+  );
+  const campaignCode = useEntityCampaignCode(entityId);
+  const campaign = useDmStore(state =>
+    campaignCode
+      ? (state.campaigns.find(c => c.code === campaignCode)?.customConditions ??
+        EMPTY_CUSTOM_CONDITIONS)
+      : EMPTY_CUSTOM_CONDITIONS
+  );
+  return useMemo(
+    () => mergeConditionLibraries(campaign, device),
+    [campaign, device]
   );
 }
 

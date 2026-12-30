@@ -13,7 +13,9 @@ import {
   isCampaignPageLayout,
   type CampaignPageLayout,
 } from '@/types/campaign';
+import type { CustomCondition } from '@/types/encounter';
 import { BannerImageControls } from './BannerImageControls';
+import { CampaignConditionsSetting } from './CampaignConditionsSetting';
 
 export type NpcSpellSlotMode = 'inline' | 'tracker';
 
@@ -29,6 +31,8 @@ export interface CampaignSettingsSectionProps {
   onStackableInspirationChange: (enabled: boolean) => void;
   customCounterLabel?: string;
   onCustomCounterLabelChange: (label: string | undefined) => void;
+  customConditions: CustomCondition[];
+  onCustomConditionsChange: (next: CustomCondition[]) => void;
   npcSpellSlotMode: NpcSpellSlotMode;
   onNpcSpellSlotModeChange: (mode: NpcSpellSlotMode) => void;
 }
@@ -104,6 +108,8 @@ export function CampaignSettingsSection({
   onStackableInspirationChange,
   customCounterLabel,
   onCustomCounterLabelChange,
+  customConditions,
+  onCustomConditionsChange,
   npcSpellSlotMode,
   onNpcSpellSlotModeChange,
 }: CampaignSettingsSectionProps) {
@@ -167,6 +173,10 @@ export function CampaignSettingsSection({
             onCommit={onCustomCounterLabelChange}
           />
         </div>
+        <CampaignConditionsSetting
+          conditions={customConditions}
+          onConditionsChange={onCustomConditionsChange}
+        />
         <div className="pt-4">
           <RadioGroupField
             label="NPC spell slots"
