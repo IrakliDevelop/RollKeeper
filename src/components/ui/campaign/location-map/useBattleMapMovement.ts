@@ -12,6 +12,7 @@ import { resolveDmMovement } from './movementLogging';
 import { resolveElementAudience } from './elementAudience';
 import { configureMovement, getMovementTracker } from './movementTracking';
 import { connectTeleportEffect, TELEPORT_KIND_ID } from './teleportEffect';
+import { noteTurnStart, turnStartPosition } from './movementOrigin';
 
 export interface BattleMapMovementProps {
   viewport: Viewport;
@@ -96,6 +97,7 @@ export function useBattleMapMovement({
               (identity.kind !== 'player' || identity.key !== characterId))
           )
             continue;
+          noteTurnStart(viewport, element.id, epoch);
           const speed =
             characterId && character?.id === characterId
               ? characterWalkingSpeed(character)
@@ -164,5 +166,13 @@ export function useBattleMapMovement({
     );
   });
   const movement = token ? tracker.getMovement(token.id) : null;
-  return { tracker, token, movement, epoch, placing, setPlacing };
+  const origin =
+    token && epoch ? turnStartPosition(viewport, token.id, epoch) : null;
+  const atOrigin =
+    !!origin &&
+    !!token &&
+    token.position.x === origin.x &&
+    token.position.y === origin.y;
+  const canReturn = !!origin && (!atOrigin || (movement?.feet ?? 0) > 0);
+  return { tracker, token, movement, epoch, placing, setPlacing, canReturn };
 }

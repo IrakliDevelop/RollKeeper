@@ -72,8 +72,14 @@ the turn changes.
 
 During a tracked drag, **F** adds a waypoint and **Backspace** removes one;
 touch/pen users can hold still to add a waypoint. The movement controls show
-feet spent and remaining. **Reset movement** leaves the token in place and
-is undoable. **Teleport** accepts a range in feet and starts destination
+feet spent and remaining. **Back to start** moves the token to where it
+stood when the turn began and zeroes its movement in one undo step
+(`movementOrigin.ts`: each client captures the position when it first tracks
+the token for that turn epoch and keeps it through later moves; after a
+reload it falls back to the record's first trail point, and the button is
+disabled when neither is known). **Reset** (accessible name "Reset
+movement") zeroes the count and path but leaves the token in place; it is
+also undoable. **Teleport** accepts a range in feet and starts destination
 placement; out-of-range destinations are refused, Escape/Cancel leaves the
 token in place, and a turn change cancels pending placement. Teleporting
 breaks the trail without spending movement. Position and movement records
