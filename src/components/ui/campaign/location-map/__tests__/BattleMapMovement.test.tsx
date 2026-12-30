@@ -131,6 +131,22 @@ function gesture(from: number, to: number) {
     vp.historyRecorder.commit();
   });
 }
+/** A fresh viewport holding the same token and movement record, like a page reload. */
+function reloadViewport() {
+  const kept = [id, movementRecordId(id)].flatMap(key => {
+    const element = vp.store.getById(key);
+    return element ? [element] : [];
+  });
+  getMovementTracker(vp).dispose();
+  vp.destroy();
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+  vp = makeViewport().vp;
+  getVttGridController(vp).add({ gridType: 'square', cellSize: 40 });
+  vp.setSnapToGrid(true);
+  vp.setTool('select');
+  kept.forEach(element => vp.store.add(element));
+}
 beforeEach(() => {
   vi.stubGlobal(
     'requestAnimationFrame',
@@ -202,7 +218,7 @@ describe('player turn movement with the real Fieldnotes SDK', () => {
     gesture(25, 105);
     const before = vp.store.getById(id)?.position;
     expect(
-      screen.getByRole('button', { name: 'Reset movement' })
+      screen.getByRole('button', { name: 'Clear movement path' })
     ).toHaveAttribute('data-variant', 'ghost');
     expect(screen.getByRole('button', { name: 'Teleport' })).toHaveAttribute(
       'data-variant',
@@ -238,13 +254,70 @@ describe('player turn movement with the real Fieldnotes SDK', () => {
     render(controls());
     gesture(25, 105);
     const before = vp.store.getById(id)?.position;
-    fireEvent.click(screen.getByRole('button', { name: 'Reset movement' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear movement path' })
+    );
     expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(0);
     expect(vp.store.getById(id)?.position).toEqual(before);
     act(() => {
       vp.undo();
     });
     expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(10);
+  });
+  it('moves the token back to its turn start and clears movement in one undo step', () => {
+    render(controls());
+    const back = () => screen.getByRole('button', { name: 'Back to start' });
+    const start = vp.store.getById(id)?.position;
+    expect(back()).toBeDisabled();
+    gesture(25, 105);
+    gesture(105, 185);
+    const moved = vp.store.getById(id)?.position;
+    expect(moved).not.toEqual(start);
+    expect(back()).toBeEnabled();
+    fireEvent.click(back());
+    expect(vp.store.getById(id)?.position).toEqual(start);
+    expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(0);
+    expect(back()).toBeDisabled();
+    act(() => {
+      vp.undo();
+    });
+    expect(vp.store.getById(id)?.position).toEqual(moved);
+    expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(20);
+  });
+  it('keeps the first turn-start capture when the token is moved remotely', () => {
+    render(controls());
+    const start = vp.store.getById(id)?.position;
+    act(() => {
+      vp.store.update(id, { position: { x: 200, y: 200 } });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Back to start' }));
+    expect(vp.store.getById(id)?.position).toEqual(start);
+  });
+  it('falls back to the first trail point when the turn start was not seen', () => {
+    const first = render(controls());
+    gesture(25, 105);
+    const moved = vp.store.getById(id)?.position;
+    first.unmount();
+    reloadViewport();
+    render(controls());
+    expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(10);
+    expect(vp.store.getById(id)?.position).toEqual(moved);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to start' }));
+    expect(vp.store.getById(id)?.position).toEqual({ x: 0, y: 0 });
+    expect(getMovementTracker(vp).getMovement(id)?.feet).toBe(0);
+  });
+  it('disables Back to start when a reloaded turn has no trail to fall back on', () => {
+    const first = render(controls());
+    gesture(25, 105);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Clear movement path' })
+    );
+    first.unmount();
+    reloadViewport();
+    render(controls());
+    expect(
+      screen.getByRole('button', { name: 'Back to start' })
+    ).toBeDisabled();
   });
 });
 

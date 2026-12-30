@@ -38,6 +38,18 @@ interface MonsterDetailProps {
   hasEdits: boolean;
 }
 
+/** For a stat block with no fixed HP: what it says, and the 1 HP fallback. */
+function MissingHpHint({ monster }: { monster: ProcessedMonster }) {
+  if (monster.hpAverage >= 1) return null;
+  return (
+    <p className="type-small text-ember-text">
+      {monster.hpSpecial
+        ? `Stat block HP: “${monster.hpSpecial}”. Enter HP, or it starts at 1.`
+        : 'The stat block has no HP. Enter HP, or it starts at 1.'}
+    </p>
+  );
+}
+
 export function MonsterDetail({
   selected,
   hp,
@@ -126,6 +138,8 @@ export function MonsterDetail({
             max={20}
           />
         </div>
+
+        <MissingHpHint monster={selected} />
 
         {/* Ability scores */}
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">

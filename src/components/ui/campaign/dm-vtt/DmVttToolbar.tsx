@@ -9,12 +9,14 @@ import DmLocationToolOptions, {
   type MarkerToolControls,
   type MeasureSharingControl,
   type MovementControls,
+  type StandaloneTokenControls,
 } from '@/components/ui/campaign/location-map/DmLocationToolOptions';
 import type {
   DmFogControls,
   FogPresetControls,
 } from '@/components/ui/campaign/location-map/fog';
 import { MARKER_TOOL_NAME } from '@/components/ui/campaign/location-map/DmMarkerTool';
+import { STANDALONE_TOKEN_TOOL_NAME } from '@/components/ui/campaign/location-map/StandaloneTokenTool';
 import { DisableableTooltip } from '@/components/ui/campaign/location-map/ToolOptionControls';
 import { mapToolDefs } from '@/components/ui/campaign/location-map/mapToolDefs';
 import { markerAudienceToggleTitle } from '@/components/ui/campaign/location-map/markerAudienceCopy';
@@ -40,6 +42,7 @@ const DM_TOOLS = mapToolDefs([
   'laser',
   'ping',
   MARKER_TOOL_NAME,
+  STANDALONE_TOKEN_TOOL_NAME,
 ]);
 
 /**
@@ -69,6 +72,8 @@ export interface DmVttToolbarProps {
   markerAudienceNotice?: string | null;
   /** Kind + colour for the marker tool; threaded to the shared options bar. */
   markerControls?: MarkerToolControls;
+  /** Label, colour and size for the standalone token tool. */
+  tokenControls?: StandaloneTokenControls;
   measureSharing?: MeasureSharingControl;
   movementControls?: MovementControls;
   exportControl?: ReactNode;
@@ -96,9 +101,9 @@ const TOKEN_INFO_LABEL: Record<TokenInfoMode, string> = {
  * collide. The player toolbar deliberately remains independent.
  *
  * The canvas tools structurally mirror
- * `PlayerBattleMapCanvas`'s `PlayerToolbar`, minus the token tool (placed via
- * the roster in Task 8, never through this toolbar) plus a Clear-drawings
- * action. The connection-status chip lives solely in `DmVttTopBar` now (see
+ * `PlayerBattleMapCanvas`'s `PlayerToolbar`, minus the player token tool
+ * (combatants are placed via the roster, never through this toolbar) plus a
+ * standalone Token tool and a Clear-drawings action. The connection-status chip lives solely in `DmVttTopBar` now (see
  * P7c) — this toolbar no longer duplicates it. */
 export function DmVttToolbar({
   sessionControls,
@@ -114,6 +119,7 @@ export function DmVttToolbar({
   selectedElementIsMarker,
   markerAudienceNotice,
   markerControls,
+  tokenControls,
   measureSharing,
   movementControls,
   exportControl,
@@ -352,6 +358,7 @@ export function DmVttToolbar({
             selectionControls
             measureSharing={measureSharing}
             markerControls={markerControls}
+            tokenControls={tokenControls}
             movementControls={movementControls}
             fogControls={fogControls}
             fogPresetControls={fogPresetControls}

@@ -110,7 +110,12 @@ export interface MonsterSpellcasting {
   atWill: string[];
   perDay: Record<string, string[]>; // "3": ["fireball", "lightning bolt"]
   slots?: Record<string, { max: number; used: number }>; // Spell slots by level
-  usedSpells: Record<string, number>; // Track per-day usage
+  /**
+   * Slotted spells by level ("1".."9" → plain names). Absent on creatures
+   * added before spell lists were kept.
+   */
+  spellsByLevel?: Record<string, string[]>;
+  usedSpells: Record<string, number>; // Per-day casts spent, by spell name
 }
 
 export type NPCSpellcastingAbility = 'intelligence' | 'wisdom' | 'charisma';
@@ -158,6 +163,8 @@ export interface MonsterStatBlock {
   languages: string;
   alignment: string;
   hpFormula: string;
+  /** Stat block HP text with no fixed number (summons scale with the caster). */
+  hpSpecial?: string;
   /**
    * Conditions this creature can inflict — FULL COPIES that keep a stable
    * official or library id (NPCs cloud-sync, combatConfig does not, so id-only
@@ -198,6 +205,12 @@ export interface EncounterEntity {
   tempHp: number;
   armorClass: number;
   tempAc?: number; // Temporary AC bonus (additive on top of armorClass)
+  /**
+   * Set when the creature was added without a usable base HP (its stat block
+   * has none, or a caster-dependent one) and got the 1 HP floor. Cleared when
+   * the DM sets max HP.
+   */
+  hpNeedsSetting?: true;
 
   // Conditions
   conditions: EncounterCondition[];

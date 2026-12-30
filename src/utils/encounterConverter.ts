@@ -1,4 +1,4 @@
-import { ProcessedMonster } from '@/types/bestiary';
+import { ProcessedMonster, ProcessedSpellcasting } from '@/types/bestiary';
 import {
   EncounterEntity,
   MonsterAbility,
@@ -125,30 +125,77 @@ function buildLegendaryActionPool(
   };
 }
 
+function addSpells(list: string[], spells: string[]): void {
+  for (const spell of spells) if (!list.includes(spell)) list.push(spell);
+}
+
+interface SpellLists {
+  atWill: string[];
+  perDay: Record<string, string[]>;
+  slots: Record<string, { max: number; used: number }>;
+  spellsByLevel: Record<string, string[]>;
+}
+
+/** `daily` keys are uses per day, with an "e" for "each" ("1e" → "1"). */
+function addDailySpells(
+  lists: SpellLists,
+  daily: Record<string, string[]> | undefined
+): void {
+  for (const [uses, spells] of Object.entries(daily ?? {})) {
+    const count = parseInt(uses, 10);
+    if (!Number.isFinite(count) || count <= 0) continue;
+    const key = String(count);
+    lists.perDay[key] = lists.perDay[key] ?? [];
+    addSpells(lists.perDay[key], spells ?? []);
+  }
+}
+
+/** Cantrips are at will; leveled spells are kept by level beside their slots. */
+function addLeveledSpells(
+  lists: SpellLists,
+  spells: ProcessedSpellcasting['spells'] | undefined
+): void {
+  for (const [level, data] of Object.entries(spells ?? {})) {
+    const names = data.spells ?? [];
+    if (level === '0') {
+      addSpells(lists.atWill, names);
+      continue;
+    }
+    const slots = data.slots ?? 0;
+    if (slots > 0 && !lists.slots[level]) {
+      lists.slots[level] = { max: slots, used: 0 };
+    }
+    if (names.length === 0) continue;
+    lists.spellsByLevel[level] = lists.spellsByLevel[level] ?? [];
+    addSpells(lists.spellsByLevel[level], names);
+  }
+}
+
+/**
+ * The encounter copy of a bestiary creature's spellcasting. Every entry
+ * (Spellcasting, Innate Spellcasting, …) is merged; the first entry gives
+ * the ability, save DC and attack bonus.
+ */
 function buildMonsterSpellcasting(
   monster: ProcessedMonster
 ): MonsterSpellcasting | undefined {
-  if (!monster.spellcastingEntries || monster.spellcastingEntries.length === 0)
-    return undefined;
+  const entries = monster.spellcastingEntries ?? [];
+  if (entries.length === 0) return undefined;
 
-  const primary = monster.spellcastingEntries[0];
-
-  const atWill: string[] = [];
-  const perDay: Record<string, string[]> = {};
-  const slots: Record<string, { max: number; used: number }> = {};
-
-  for (const [level, data] of Object.entries(primary.spells)) {
-    if (level === '0') {
-      // Cantrips are at-will
-      atWill.push(...data.spells);
-    } else if (data.slots !== undefined) {
-      slots[level] = { max: data.slots, used: 0 };
-    } else {
-      // No slots = innate/at-will for this level
-      perDay[level] = data.spells;
-    }
+  const primary = entries[0];
+  const lists: SpellLists = {
+    atWill: [],
+    perDay: {},
+    slots: {},
+    spellsByLevel: {},
+  };
+  for (const entry of entries) {
+    addSpells(lists.atWill, entry.will ?? []);
+    addDailySpells(lists, entry.daily);
+    addLeveledSpells(lists, entry.spells);
   }
 
+  const { atWill, perDay, slots, spellsByLevel } = lists;
   return {
     ability: primary.ability ?? 'Intelligence',
     dc: primary.dc ?? 10,
@@ -156,6 +203,7 @@ function buildMonsterSpellcasting(
     atWill,
     perDay,
     slots: Object.keys(slots).length > 0 ? slots : undefined,
+    ...(Object.keys(spellsByLevel).length > 0 ? { spellsByLevel } : {}),
     usedSpells: {},
   };
 }
@@ -239,7 +287,20 @@ export function buildMonsterStatBlock(
     languages: monster.languages,
     alignment: monster.alignment,
     hpFormula: monster.hpFormula,
+    ...(monster.hpSpecial ? { hpSpecial: monster.hpSpecial } : {}),
   };
+}
+
+/**
+ * Every 5e creature has at least 1 HP. A creature whose base HP is missing or
+ * below 1 (a caster-dependent summon, a story NPC with no stat line) starts at
+ * 1 HP and is flagged so the DM sets its real max HP.
+ */
+export function floorCreatureHp(hp: number): {
+  hp: number;
+  hpNeedsSetting?: true;
+} {
+  return hp >= 1 ? { hp } : { hp: 1, hpNeedsSetting: true };
 }
 
 export interface MonsterOverrides {
@@ -264,7 +325,9 @@ export function monsterToEncounterEntity(
   monster: ProcessedMonster,
   options?: MonsterOverrides
 ): Omit<EncounterEntity, 'id'> {
-  const hp = options?.hpOverride ?? monster.hpAverage;
+  const { hp, hpNeedsSetting } = floorCreatureHp(
+    options?.hpOverride ?? monster.hpAverage
+  );
   const ac = options?.acOverride ?? monster.acValue;
   const statBlock = ensureStatBlockEntryIds(
     options?.statBlockOverride ?? buildMonsterStatBlock(monster, options)
@@ -285,6 +348,7 @@ export function monsterToEncounterEntity(
       proficiencyBonusForCr(options?.statBlockOverride?.cr ?? monster.cr),
     currentHp: hp,
     maxHp: hp,
+    ...(hpNeedsSetting ? { hpNeedsSetting } : {}),
     tempHp: 0,
     armorClass: ac,
     conditions: [],

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
 import { NumberInput } from '@/components/ui/forms/NumberInput';
 import { OVERLAY_SURFACE } from '@/components/ui/primitives/variants';
@@ -8,10 +7,11 @@ import {
   type BattleMapMovementProps,
 } from './useBattleMapMovement';
 import { TELEPORT_KIND_ID } from './teleportEffect';
+import { returnToTurnStart } from './movementOrigin';
 
 export function BattleMapMovement(props: BattleMapMovementProps) {
   const [range, setRange] = useState<number | undefined>(30);
-  const { tracker, token, movement, epoch, placing, setPlacing } =
+  const { tracker, token, movement, epoch, placing, setPlacing, canReturn } =
     useBattleMapMovement(props);
   if (!epoch || !token) return null;
   return (
@@ -24,15 +24,27 @@ export function BattleMapMovement(props: BattleMapMovementProps) {
           {movement?.feet ?? 0} ft moved · {movement?.remaining ?? 0} ft
           remaining
         </span>
+      </div>
+      <div className="flex items-center gap-1 whitespace-nowrap">
         <Button
           variant="ghost"
           size="xs"
-          className="size-8 p-0"
-          aria-label="Reset movement"
-          title="Reset movement"
+          disabled={!canReturn}
+          title="Move the token back to where its turn started and clear its movement"
+          onClick={() =>
+            returnToTurnStart(props.viewport, tracker, token.id, epoch)
+          }
+        >
+          Back to start
+        </Button>
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-label="Clear movement path"
+          title="Clear the feet moved and the path. The token stays where it is."
           onClick={() => tracker.reset(token.id)}
         >
-          <RotateCcw className="size-3.5" aria-hidden="true" />
+          Clear path
         </Button>
       </div>
       <div className="flex items-center gap-1 whitespace-nowrap">

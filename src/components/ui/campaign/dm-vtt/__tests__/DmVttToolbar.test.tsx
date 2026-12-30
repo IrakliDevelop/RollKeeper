@@ -393,6 +393,31 @@ describe('DmVttToolbar', () => {
     expect(lastProps).toEqual(expect.objectContaining({ markerControls }));
   });
 
+  it('offers a Token tool button and threads tokenControls to the options bar', () => {
+    const tokenControls = {
+      config: { label: 'Cart', color: '#ef4444', size: 2 as const },
+      onChange: vi.fn(),
+    };
+    render(
+      <DmVttToolbar
+        onClearDrawings={vi.fn()}
+        tokenInfoToggle={{ mode: 'compact', onCycle: vi.fn() }}
+        hiddenPlacementActive={false}
+        onToggleHiddenPlacement={vi.fn()}
+        hiddenElementCount={0}
+        onRevealAll={vi.fn()}
+        selectedElementId={null}
+        selectedElementIsDmOnly={false}
+        onToggleSelectedDmOnly={vi.fn()}
+        tokenControls={tokenControls}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Token' })).toBeInTheDocument();
+    const lastProps = vi.mocked(DmLocationToolOptions).mock.calls.at(-1)?.[0];
+    expect(lastProps).toEqual(expect.objectContaining({ tokenControls }));
+  });
+
   it('surfaces a refused marker audience transition, and nothing when there is none', () => {
     const { unmount } = render(
       <DmVttToolbar

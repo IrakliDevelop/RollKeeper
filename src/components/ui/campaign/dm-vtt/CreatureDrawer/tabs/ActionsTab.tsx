@@ -31,10 +31,17 @@ function hasTraitContent(
  * traits/actions. The legendary, lair, and resource sections render their
  * own headings, so they carry no wrapper here.
  */
-export function ActionsTab({ entity, actions }: CreatureTabProps) {
+export function ActionsTab({ entity, actions, editing }: CreatureTabProps) {
   const sb = entity.monsterStatBlock;
-  const { onUseEntry, onUseAbilityEntry, onRestoreAbilityEntry } =
-    statBlockEntryHandlers(entity, actions);
+  const {
+    onUseEntry,
+    onUseAbilityEntry,
+    onRestoreAbilityEntry,
+    onAdjustSpellSlot,
+    onSetSpellSlotMax,
+    onCastSpell,
+    onRestoreSpellUse,
+  } = statBlockEntryHandlers(entity, actions);
 
   const hasLegendary = entity.legendaryActions != null;
   const hasLairActions = (entity.lairActions?.length ?? 0) > 0;
@@ -63,6 +70,11 @@ export function ActionsTab({ entity, actions }: CreatureTabProps) {
             onUseEntry={onUseEntry}
             onUseAbilityEntry={onUseAbilityEntry}
             onRestoreAbilityEntry={onRestoreAbilityEntry}
+            onAdjustSpellSlot={onAdjustSpellSlot}
+            onSetSpellSlotMax={onSetSpellSlotMax}
+            onCastSpell={onCastSpell}
+            onRestoreSpellUse={onRestoreSpellUse}
+            editing={editing}
           />
         </Section>
       )}

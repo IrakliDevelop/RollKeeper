@@ -1,18 +1,18 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/forms/button';
-import { Input } from '@/components/ui/forms/input';
 import { Badge } from '@/components/ui/layout/badge';
 import { SubTabs, type SubTabDefinition } from '@/components/ui/layout/SubTabs';
 import { ActiveEffectChip } from './ActiveEffectChip';
 import { CreatureConditionsRow } from './CreatureConditionsRow';
+import { CustomEffectInput } from './CustomEffectInput';
 import { effectSummary } from './effectSummary';
 import {
   buildEffectPalette,
   useConditionLibrary,
   useCreatureConditions,
+  useEntityCampaignCode,
   type PaletteTab,
 } from './DetailEffects.hooks';
 import { getConditionIcon } from '@/utils/conditionIcons';
@@ -28,7 +28,8 @@ export function DetailEffects({ entity, actions }: DetailSectionProps) {
   const [customInput, setCustomInput] = useState('');
   const pendingPaletteFocus = useRef<string | null>(null);
   const activePaletteRefs = useRef(new Map<string, HTMLSpanElement>());
-  const library = useConditionLibrary();
+  const library = useConditionLibrary(entity.id);
+  const campaignCode = useEntityCampaignCode(entity.id);
   const { conditions: officialConditions, loading: officialConditionsLoading } =
     useOfficialConditions();
   const { effects: spellEffects, loading: spellEffectsLoading } =
@@ -50,13 +51,6 @@ export function DetailEffects({ entity, actions }: DetailSectionProps) {
     officialConditions,
     spellEffects
   );
-
-  const handleAddCustom = () => {
-    const name = customInput.trim();
-    if (!name) return;
-    actions.onAddCondition(entity.id, { name, kind: 'neutral', source: 'dm' });
-    setCustomInput('');
-  };
 
   const handleApplyPalette = (entry: EffectPaletteEntry) => {
     pendingPaletteFocus.current = entry.name;
@@ -131,29 +125,12 @@ export function DetailEffects({ entity, actions }: DetailSectionProps) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={customInput}
-          onChange={e => setCustomInput(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter') handleAddCustom();
-          }}
-          placeholder="Custom effect…"
-          aria-label="Custom effect name"
-          size="sm"
-          wrapperClassName="min-w-0 flex-1"
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={handleAddCustom}
-          disabled={!customInput.trim()}
-        >
-          <Plus size={12} aria-hidden="true" />
-          Add effect
-        </Button>
-      </div>
+      <CustomEffectInput
+        campaignCode={campaignCode}
+        value={customInput}
+        onValueChange={setCustomInput}
+        onApply={condition => actions.onAddCondition(entity.id, condition)}
+      />
     </div>
   );
   const tabs: SubTabDefinition[] = [

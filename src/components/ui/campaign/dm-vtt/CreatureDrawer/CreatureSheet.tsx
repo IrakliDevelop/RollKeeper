@@ -101,7 +101,10 @@ export function CreatureSheet({
         >
           {!isLair && (
             <div className="space-y-6 px-5 py-4">
-              <CreatureHpCard {...tabProps} />
+              <CreatureHpCard
+                {...tabProps}
+                onStartEditing={() => setEditing(true)}
+              />
               <CreatureStatTiles {...tabProps} />
               <CreatureStatusRow {...tabProps} />
               <CreatureAbilities {...tabProps} />

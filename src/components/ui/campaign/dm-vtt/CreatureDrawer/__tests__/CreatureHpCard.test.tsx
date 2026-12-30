@@ -200,4 +200,37 @@ describe('CreatureHpCard', () => {
     fireEvent.click(clear);
     expect(actions.onUpdate).toHaveBeenCalledWith('e1', { tempHp: 0 });
   });
+
+  it('shows the max HP notice and its button turns on editing', async () => {
+    const onStartEditing = vi.fn();
+    render(
+      <CreatureHpCard
+        {...baseProps({
+          entity: makeEntity({ currentHp: 1, maxHp: 1, hpNeedsSetting: true }),
+          onStartEditing,
+        })}
+      />
+    );
+    expect(
+      screen.getByRole('note', { name: 'Max HP not set' })
+    ).toHaveTextContent('Its stat block has no HP.');
+    await userEvent.click(screen.getByRole('button', { name: 'Set max HP' }));
+    expect(onStartEditing).toHaveBeenCalled();
+  });
+
+  it('in editing mode the notice stays without its button and max HP takes focus', () => {
+    render(
+      <CreatureHpCard
+        {...baseProps({
+          entity: makeEntity({ currentHp: 1, maxHp: 1, hpNeedsSetting: true }),
+          editing: true,
+        })}
+      />
+    );
+    expect(screen.getByRole('note')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Set max HP' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Max HP' })).toHaveFocus();
+  });
 });

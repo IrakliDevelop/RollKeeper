@@ -1,4 +1,5 @@
 import type { EncounterEntity, EncounterCondition } from '@/types/encounter';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 
 export interface EntityActions {
   onUpdate: (entityId: string, updates: Partial<EncounterEntity>) => void;
@@ -33,6 +34,14 @@ export interface EntityActions {
   ) => void;
   onUseLegendaryAction: (entityId: string, actionId: string) => void;
   onResetLegendaryActions: (entityId: string) => void;
+  /** Spend (delta > 0) or restore (delta < 0) spell slots at one level. */
+  onAdjustSpellSlot?: (entityId: string, level: number, delta: number) => void;
+  /** Set one level's slot total; 0 removes the level. */
+  onSetSpellSlotMax?: (entityId: string, level: number, max: number) => void;
+  /** Mark a slotted or per-day spell cast, spending its slot or use. */
+  onCastSpell?: (entityId: string, cast: SpellCast) => void;
+  /** Undo one per-day cast of a spell. */
+  onRestoreSpellUse?: (entityId: string, spellName: string) => void;
   onSetConcentration: (entityId: string, spellName: string | null) => void;
   onUseLairAction: (entityId: string, actionId: string) => void;
   onSetInitiative: (entityId: string, value: number) => void;

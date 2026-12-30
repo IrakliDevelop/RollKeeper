@@ -1,4 +1,5 @@
 import { CharacterState } from './character';
+import type { CustomCondition } from './encounter';
 import type { FogPresetV1 } from './fogMaterial';
 
 export interface CampaignData {
@@ -46,6 +47,11 @@ export interface CampaignInfo {
   stackableInspiration?: boolean;
   /** Campaign fog preset library. DM-private; never projected to players. Absent when empty. */
   fogPresets?: FogPresetV1[];
+  /**
+   * Campaign custom condition library, offered in the conditions picker for
+   * creatures in this campaign's encounters. DM-private; absent when empty.
+   */
+  customConditions?: CustomCondition[];
   /** DM campaign page: collapsible dashboard sections (persisted in localStorage). */
   dmDashboardUi?: {
     playersSectionOpen?: boolean;

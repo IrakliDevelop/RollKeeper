@@ -9,6 +9,7 @@ import { useDraftValue } from './useDraftValue';
 interface CreatureMaxHpFieldProps {
   maxHp: number;
   onCommit: (maxHp: number) => void;
+  autoFocus?: boolean;
 }
 
 /**
@@ -20,6 +21,7 @@ interface CreatureMaxHpFieldProps {
 export function CreatureMaxHpField({
   maxHp,
   onCommit,
+  autoFocus,
 }: CreatureMaxHpFieldProps) {
   const [draft, setDraft, revert] = useDraftValue<number | undefined>(maxHp);
   const skipCommit = useRef(false);
@@ -52,6 +54,7 @@ export function CreatureMaxHpField({
       wrapperClassName="w-16"
       className="px-1 text-center tabular-nums"
       aria-label="Max HP"
+      autoFocus={autoFocus}
     />
   );
 }

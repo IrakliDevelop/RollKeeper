@@ -176,6 +176,7 @@ export function MonsterStatBlockPanel({
       <div className="border-divider space-y-0.5 border-t pt-2">
         <StatRow label="Speed" value={statBlock.speed} />
         <StatRow label="HP formula" value={statBlock.hpFormula} />
+        <StatRow label="HP" value={statBlock.hpSpecial} />
         <StatRow label="Saves" value={statBlock.saves} />
         <StatRow label="Skills" value={statBlock.skills} />
       </div>

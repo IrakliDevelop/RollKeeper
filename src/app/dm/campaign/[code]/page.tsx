@@ -31,6 +31,7 @@ import { useHydration } from '@/hooks/useHydration';
 import { useDmStore } from '@/store/dmStore';
 import { ToastContainer, useToast } from '@/components/ui/feedback/Toast';
 import { cn } from '@/utils/cn';
+import { EMPTY_CUSTOM_CONDITIONS } from '@/utils/customConditions';
 import { withViewTransition } from '@/utils/viewTransition';
 import { CampaignPlayerData, isCampaignPageLayout } from '@/types/campaign';
 
@@ -46,6 +47,7 @@ export default function CampaignViewPage() {
     adjustPlayerCounter,
     updateCampaign,
     setDmDashboardUi,
+    setCampaignCustomConditions,
   } = useDmStore();
   const localCampaign = getCampaign(code);
 
@@ -212,6 +214,12 @@ export default function CampaignViewPage() {
         onStackableInspirationChange={handleToggleStackableInspiration}
         customCounterLabel={customCounterLabel}
         onCustomCounterLabelChange={label => setCustomCounterLabel(code, label)}
+        customConditions={
+          localCampaign.customConditions ?? EMPTY_CUSTOM_CONDITIONS
+        }
+        onCustomConditionsChange={list =>
+          setCampaignCustomConditions(code, list)
+        }
         npcSpellSlotMode={npcSpellSlotMode}
         onNpcSpellSlotModeChange={mode =>
           setDmDashboardUi(

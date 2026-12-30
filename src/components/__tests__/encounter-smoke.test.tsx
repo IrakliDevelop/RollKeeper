@@ -329,6 +329,31 @@ describe('buildEntityActions › onSetMaxHp', () => {
     actions.onSetMaxHp('e1', 20);
     expect(store.setEntityHp).toHaveBeenCalledWith(BUILD_ENC_ID, 'e1', 10, 20);
   });
+
+  it('raises a 1 HP placeholder to the new max, less damage taken', () => {
+    const fresh: EncounterEntity = {
+      ...goblin,
+      id: 'e1',
+      currentHp: 1,
+      maxHp: 1,
+      hpNeedsSetting: true,
+    };
+    const store = makeStore();
+    const actions = buildEntityActions({
+      encounterId: BUILD_ENC_ID,
+      encounter: makeBuildEncounter([
+        fresh,
+        { ...fresh, id: 'e2', currentHp: 0 },
+      ]),
+      store,
+      syncPlayerEffects: vi.fn(),
+    });
+
+    actions.onSetMaxHp('e1', 40);
+    expect(store.setEntityHp).toHaveBeenCalledWith(BUILD_ENC_ID, 'e1', 40, 40);
+    actions.onSetMaxHp('e2', 40);
+    expect(store.setEntityHp).toHaveBeenCalledWith(BUILD_ENC_ID, 'e2', 39, 40);
+  });
 });
 
 // ── buildEntityActions › summon cascade ──────────────────────────────────────

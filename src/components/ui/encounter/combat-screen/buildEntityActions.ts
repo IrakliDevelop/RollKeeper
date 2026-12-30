@@ -3,6 +3,7 @@ import type {
   EncounterCondition,
   EncounterEntity,
 } from '@/types/encounter';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 import type { EntityActions } from './types';
 
 interface Store {
@@ -70,6 +71,28 @@ interface Store {
     actionId: string
   ) => void;
   resetLegendaryActions: (encounterId: string, entityId: string) => void;
+  adjustEntitySpellSlot?: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    delta: number
+  ) => void;
+  setEntitySpellSlotMax?: (
+    encounterId: string,
+    entityId: string,
+    level: number,
+    max: number
+  ) => void;
+  castEntitySpell?: (
+    encounterId: string,
+    entityId: string,
+    cast: SpellCast
+  ) => void;
+  restoreEntitySpellUse?: (
+    encounterId: string,
+    entityId: string,
+    spellName: string
+  ) => void;
   setConcentration: (
     encounterId: string,
     entityId: string,
@@ -141,12 +164,12 @@ export function buildEntityActions(
     onSetMaxHp: (entityId, max) => {
       const entity = encounter.entities.find(e => e.id === entityId);
       if (!entity) return;
-      store.setEntityHp(
-        encounterId,
-        entityId,
-        Math.min(entity.currentHp, max),
-        max
-      );
+      // A creature on the 1 HP placeholder starts at its new max, less any
+      // damage it already took.
+      const current = entity.hpNeedsSetting
+        ? Math.max(0, max - (entity.maxHp - entity.currentHp))
+        : Math.min(entity.currentHp, max);
+      store.setEntityHp(encounterId, entityId, current, max);
     },
 
     onAddCondition: (entityId, condition) => {
@@ -225,6 +248,14 @@ export function buildEntityActions(
       store.useLegendaryAction(encounterId, entityId, actionId),
     onResetLegendaryActions: entityId =>
       store.resetLegendaryActions(encounterId, entityId),
+    onAdjustSpellSlot: (entityId, level, delta) =>
+      store.adjustEntitySpellSlot?.(encounterId, entityId, level, delta),
+    onSetSpellSlotMax: (entityId, level, max) =>
+      store.setEntitySpellSlotMax?.(encounterId, entityId, level, max),
+    onCastSpell: (entityId, cast) =>
+      store.castEntitySpell?.(encounterId, entityId, cast),
+    onRestoreSpellUse: (entityId, spellName) =>
+      store.restoreEntitySpellUse?.(encounterId, entityId, spellName),
     onSetConcentration: (entityId, spellName) =>
       store.setConcentration(encounterId, entityId, spellName),
     onUseLairAction: (entityId, actionId) =>

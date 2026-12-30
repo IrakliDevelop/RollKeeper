@@ -8,7 +8,11 @@ import {
 } from '@testing-library/react';
 
 import DmLocationToolOptions from '@/components/ui/campaign/location-map/DmLocationToolOptions';
-import type { MarkerToolControls } from '@/components/ui/campaign/location-map/DmLocationToolOptions';
+import type {
+  MarkerToolControls,
+  StandaloneTokenControls,
+} from '@/components/ui/campaign/location-map/DmLocationToolOptions';
+import { STANDALONE_TOKEN_TOOL_NAME } from '@/components/ui/campaign/location-map/StandaloneTokenTool';
 import { DM_LOCATION_TOOL_NAMES } from '@/components/ui/campaign/location-map/DmLocationToolbar';
 import { DM_VTT_TOOL_NAMES } from '@/components/ui/campaign/dm-vtt/DmVttToolbar';
 import { MARKER_TOOL_NAME } from '@/components/ui/campaign/location-map/DmMarkerTool';
@@ -1153,4 +1157,77 @@ describe('DmLocationToolOptions trailing slot', () => {
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByText('hint')).not.toBeInTheDocument();
   });
+});
+
+describe('DmLocationToolOptions standalone token options', () => {
+  function makeControls(
+    overrides: Partial<StandaloneTokenControls> = {}
+  ): StandaloneTokenControls {
+    return {
+      config: { label: 'Token', color: '#334155', size: 1 },
+      onChange: vi.fn(),
+      ...overrides,
+    };
+  }
+
+  beforeEach(() => {
+    mockActiveTool = STANDALONE_TOKEN_TOOL_NAME;
+    mockToolOptions = {};
+    mockSelectedCount = 0;
+  });
+
+  afterEach(() => cleanup());
+
+  it('names the tool and shows label, colour and size controls', () => {
+    render(
+      <DmLocationToolOptions mode="battlemap" tokenControls={makeControls()} />
+    );
+    const group = screen.getByTestId('standalone-token-tool-options');
+    expect(screen.getByText('Token', { selector: 'span' })).toBeInTheDocument();
+    expect(within(group).getByLabelText('Token label')).toHaveValue('Token');
+    expect(
+      within(group).getByRole('group', { name: 'Token color' })
+    ).toBeInTheDocument();
+    expect(
+      within(group).getByRole('button', {
+        name: 'Token size: 1 by 1 squares',
+      })
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('routes label, colour and size changes through onChange', () => {
+    const controls = makeControls();
+    render(<DmLocationToolOptions mode="battlemap" tokenControls={controls} />);
+    fireEvent.change(screen.getByLabelText('Token label'), {
+      target: { value: 'Wolf' },
+    });
+    expect(controls.onChange).toHaveBeenCalledWith({ label: 'Wolf' });
+    fireEvent.click(screen.getByRole('button', { name: 'Red' }));
+    expect(controls.onChange).toHaveBeenCalledWith({ color: '#ef4444' });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Token size: 3 by 3 squares' })
+    );
+    expect(controls.onChange).toHaveBeenCalledWith({ size: 3 });
+  });
+
+  it('shows the name alone when no token controls are wired', () => {
+    const { container } = render(<DmLocationToolOptions mode="battlemap" />);
+    expectNameOnly(container, 'Token');
+  });
+
+  it.each(DM_VTT_TOOL_NAMES.filter(n => n !== STANDALONE_TOKEN_TOOL_NAME))(
+    'does not render token options for the %s tool',
+    toolName => {
+      mockActiveTool = toolName;
+      render(
+        <DmLocationToolOptions
+          mode="battlemap"
+          tokenControls={makeControls()}
+        />
+      );
+      expect(
+        screen.queryByTestId('standalone-token-tool-options')
+      ).not.toBeInTheDocument();
+    }
+  );
 });

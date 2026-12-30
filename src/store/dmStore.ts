@@ -4,9 +4,71 @@ import { CampaignInfo, type CampaignPageLayout } from '@/types/campaign';
 import { createSafeStorage } from '@/lib/safeStorage';
 import { keepPersistedState } from '@/store/persistMigrate';
 import { FOG_PRESET_LIMITS, parseFogPreset } from '@/lib/fogPreset';
+import {
+  cleanCustomConditions,
+  sanitizeCustomCondition,
+} from '@/utils/customConditions';
+import type { CustomCondition } from '@/types/encounter';
 import type { FogPresetV1 } from '@/types/fogMaterial';
 
 const DM_STORAGE_KEY = 'rollkeeper-dm-data';
+
+/** Most custom conditions one campaign keeps. */
+export const MAX_CAMPAIGN_CUSTOM_CONDITIONS = 100;
+
+/** Sanitized, deduped by name and capped; an empty list means no field. */
+function campaignConditionList(list: unknown[]): CustomCondition[] {
+  const ids = new Set<string>();
+  const valid: CustomCondition[] = [];
+  for (const entry of list) {
+    const clean = sanitizeCustomCondition(entry);
+    if (!clean || ids.has(clean.id)) continue;
+    ids.add(clean.id);
+    valid.push(clean);
+  }
+  return cleanCustomConditions(valid).slice(0, MAX_CAMPAIGN_CUSTOM_CONDITIONS);
+}
+
+function withCustomConditions(
+  campaign: CampaignInfo,
+  list: CustomCondition[]
+): CampaignInfo {
+  if (list.length > 0) return { ...campaign, customConditions: list };
+  if (!campaign.customConditions) return campaign;
+  const rest = { ...campaign };
+  delete rest.customConditions;
+  return rest;
+}
+
+function replaceCampaignConditions(
+  campaigns: CampaignInfo[],
+  code: string,
+  list: CustomCondition[]
+): CampaignInfo[] {
+  return campaigns.map(c =>
+    c.code === code ? withCustomConditions(c, campaignConditionList(list)) : c
+  );
+}
+
+/** The library entry named like `condition`, and the new list when it grew. */
+function appendCondition(
+  campaigns: CampaignInfo[],
+  code: string,
+  condition: CustomCondition
+): { entry: CustomCondition | null; campaigns?: CampaignInfo[] } {
+  const campaign = campaigns.find(c => c.code === code);
+  const clean = sanitizeCustomCondition(condition);
+  if (!campaign || !clean) return { entry: null };
+  const current = campaign.customConditions ?? [];
+  const key = clean.name.toLowerCase();
+  const existing = current.find(c => c.name.toLowerCase() === key);
+  if (existing) return { entry: existing };
+  if (current.length >= MAX_CAMPAIGN_CUSTOM_CONDITIONS) return { entry: null };
+  return {
+    entry: clean,
+    campaigns: replaceCampaignConditions(campaigns, code, [...current, clean]),
+  };
+}
 
 interface DmStoreState {
   dmId: string;
@@ -50,6 +112,19 @@ interface DmStoreState {
   upsertFogPreset: (code: string, preset: FogPresetV1) => void;
   /** Remove by id; an empty library removes the field entirely. */
   removeFogPreset: (code: string, presetId: string) => void;
+  /**
+   * Replace the campaign's custom condition library. Entries are sanitized,
+   * deduped by name and capped; an empty list removes the field.
+   */
+  setCampaignCustomConditions: (code: string, list: CustomCondition[]) => void;
+  /**
+   * Append one condition unless the name is already in the library or the
+   * library is full. Returns the library entry with that name, or null.
+   */
+  addCampaignCustomCondition: (
+    code: string,
+    condition: CustomCondition
+  ) => CustomCondition | null;
 }
 
 function generateDmId(): string {
@@ -178,6 +253,17 @@ export const useDmStore = create<DmStoreState>()(
             return { ...c, fogPresets: next };
           }),
         }));
+      },
+
+      setCampaignCustomConditions: (code, list) =>
+        set(state => ({
+          campaigns: replaceCampaignConditions(state.campaigns, code, list),
+        })),
+
+      addCampaignCustomCondition: (code, condition) => {
+        const result = appendCondition(get().campaigns, code, condition);
+        if (result.campaigns) set({ campaigns: result.campaigns });
+        return result.entry;
       },
     }),
     {

@@ -25,10 +25,19 @@ import {
   useToolOptions,
 } from '@fieldnotes/react';
 import { Button } from '@/components/ui/forms/button';
+import { Input } from '@/components/ui/forms/input';
 import { Switch } from '@/components/ui/forms/switch';
 import { TooltipProvider } from '@/components/ui/primitives/Tooltip';
 import DmSelectionOptions from './DmSelectionOptions';
 import { MARKER_TOOL_NAME } from './DmMarkerTool';
+import {
+  STANDALONE_TOKEN_DEFAULT_LABEL,
+  STANDALONE_TOKEN_LABEL_MAX,
+  STANDALONE_TOKEN_SIZES,
+  STANDALONE_TOKEN_TOOL_NAME,
+  type StandaloneTokenConfig,
+  type StandaloneTokenSize,
+} from './StandaloneTokenTool';
 import { MAP_TOOL_META } from './mapToolDefs';
 import {
   MARKER_COLOR_KEYS,
@@ -121,6 +130,13 @@ const MARKER_KIND_OPTIONS = MARKER_KINDS.map(kind => ({
   ariaLabel: `Marker kind: ${kind}`,
 }));
 
+// Footprint in grid squares, the same 1–4 a creature's size takes.
+const TOKEN_SIZE_OPTIONS = STANDALONE_TOKEN_SIZES.map(size => ({
+  value: String(size) as `${StandaloneTokenSize}`,
+  label: `${size}×${size}`,
+  ariaLabel: `Token size: ${size} by ${size} squares`,
+}));
+
 const SHAPE_OPTIONS = [
   { value: 'rectangle', label: 'Rectangle' },
   { value: 'ellipse', label: 'Ellipse' },
@@ -205,6 +221,16 @@ export interface MarkerToolControls {
   onColorChange(color: MarkerColorKey): void;
 }
 
+/**
+ * Label, colour and footprint for the DM's standalone token tool, owned by
+ * the battle-map hook and mirrored into the ref `StandaloneTokenTool` reads
+ * at placement time (it is not an SDK tool, so `useToolOptions` can't reach it).
+ */
+export interface StandaloneTokenControls {
+  config: StandaloneTokenConfig;
+  onChange(patch: Partial<StandaloneTokenConfig>): void;
+}
+
 interface DmLocationToolOptionsProps {
   mode?: EditorMode;
   measureSharing?: MeasureSharingControl;
@@ -212,6 +238,8 @@ interface DmLocationToolOptionsProps {
   selectionControls?: boolean;
   /** Enables the marker kind + colour branch (both modes). */
   markerControls?: MarkerToolControls;
+  /** Enables the standalone token tool's label / colour / size branch. */
+  tokenControls?: StandaloneTokenControls;
   /** Enables the movement (path) tool's diagonal rule / dash / sharing branch. */
   movementControls?: MovementControls;
   /** Shared DM fog controller. Omitted on player and non-battle-map surfaces. */
@@ -235,6 +263,7 @@ export default function DmLocationToolOptions({
   measureSharing,
   selectionControls,
   markerControls,
+  tokenControls,
   movementControls,
   fogControls,
   fogPresetControls,
@@ -303,12 +332,18 @@ export default function DmLocationToolOptions({
     activeTool === MARKER_TOOL_NAME &&
     markerControls !== undefined;
 
+  const showTokenOptions =
+    !showFogOptions &&
+    activeTool === STANDALONE_TOKEN_TOOL_NAME &&
+    tokenControls !== undefined;
+
   // Mirrors DmLocationToolbar's PRESENCE_TOOL_DEFS gate.
   const presenceToolsEnabled = mode === 'battlemap' || liveSyncConfigured;
 
   const hasOptions =
     showSelectionOptions ||
     showMarkerOptions ||
+    showTokenOptions ||
     showFogOptions ||
     (activeTool === 'pencil' && pencilOpts !== undefined) ||
     activeTool === 'arrow' ||
@@ -404,6 +439,10 @@ export default function DmLocationToolOptions({
 
             {showMarkerOptions && markerControls && (
               <MarkerOptions controls={markerControls} />
+            )}
+
+            {showTokenOptions && tokenControls && (
+              <TokenOptions controls={tokenControls} />
             )}
 
             {showFogOptions && fogControls && (
@@ -665,6 +704,52 @@ function MarkerOptions({ controls }: { controls: MarkerToolControls }) {
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+function TokenOptions({ controls }: { controls: StandaloneTokenControls }) {
+  const { config, onChange } = controls;
+  return (
+    <div
+      data-testid="standalone-token-tool-options"
+      role="group"
+      aria-label="Token options"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+    >
+      <OptionLabel>Label</OptionLabel>
+      <Input
+        size="sm"
+        aria-label="Token label"
+        placeholder={STANDALONE_TOKEN_DEFAULT_LABEL}
+        maxLength={STANDALONE_TOKEN_LABEL_MAX}
+        value={config.label}
+        onChange={event => onChange({ label: event.target.value })}
+        wrapperClassName="w-36"
+        className="pointer-coarse:h-11 pointer-coarse:text-base"
+      />
+      <OptionLabel>Color</OptionLabel>
+      <SwatchStrip
+        label="Token color"
+        colors={COLOR_SWATCHES}
+        names={COLOR_SWATCH_NAMES}
+        isSelected={color => config.color === color}
+        onSelect={color => onChange({ color })}
+      >
+        <CustomColorButton
+          value={config.color}
+          onChange={color => onChange({ color })}
+        />
+      </SwatchStrip>
+      <OptionLabel>Size</OptionLabel>
+      <SegmentedGroup
+        label="Token size"
+        options={TOKEN_SIZE_OPTIONS}
+        value={`${config.size}`}
+        onChange={value =>
+          onChange({ size: Number(value) as StandaloneTokenSize })
+        }
+      />
     </div>
   );
 }

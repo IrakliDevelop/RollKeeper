@@ -4,6 +4,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { DetailEffects } from '@/components/ui/encounter/combat-screen/detail/DetailEffects';
+import { useDmStore } from '@/store/dmStore';
 import { useEncounterStore } from '@/store/encounterStore';
 import { createMockEncounter } from '@/test/helpers';
 import { DEFAULT_COMBAT_CONFIG } from '@/types/encounter';
@@ -326,5 +327,122 @@ describe('DetailEffects — combatConfig.customConditions selector', () => {
     });
     render(<DetailEffects entity={entity} actions={makeActions()} />);
     expect(screen.queryByText('From creatures')).toBeNull();
+  });
+});
+
+describe('DetailEffects — campaign custom conditions', () => {
+  const marked: CustomCondition = {
+    id: 'cc-marked',
+    name: 'Marked',
+    description: 'Hunted by the cult.',
+    icon: 'trending-down',
+    kind: 'debuff',
+  };
+
+  beforeEach(() => {
+    useDmStore.setState({
+      campaigns: [
+        {
+          code: 'CAMP1',
+          name: 'Camp',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          customConditions: [marked],
+        },
+      ],
+    });
+    useEncounterStore.setState({
+      encounters: [
+        createMockEncounter({
+          id: 'enc-1',
+          campaignCode: 'CAMP1',
+          entities: [entity],
+        }),
+      ],
+      activeEncounterId: 'enc-1',
+      combatConfig: {
+        ...DEFAULT_COMBAT_CONFIG,
+        customConditions: [
+          { ...marked, id: 'cc-device-marked', description: 'Device copy' },
+          {
+            id: 'cc-hexed',
+            name: 'Hexed',
+            description: '',
+            icon: 'trending-down',
+            kind: 'debuff',
+          },
+        ],
+      },
+    });
+  });
+
+  it('lists campaign conditions first and skips device entries with the same name', () => {
+    render(<DetailEffects entity={entity} actions={makeActions()} />);
+    expect(screen.getAllByRole('button', { name: 'Marked' })).toHaveLength(1);
+    expect(screen.getByText('Hunted by the cult.')).toBeVisible();
+    expect(screen.queryByText('Device copy')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Hexed' })).toBeTruthy();
+  });
+
+  it('offers no campaign library outside a campaign encounter', () => {
+    useEncounterStore.setState({
+      encounters: [createMockEncounter({ id: 'enc-1', entities: [entity] })],
+    });
+    render(<DetailEffects entity={entity} actions={makeActions()} />);
+    expect(screen.queryByText('Hunted by the cult.')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Add and save to campaign' })
+    ).toBeNull();
+  });
+
+  it('applies a typed effect and saves it to the campaign in one action', async () => {
+    const user = userEvent.setup();
+    const actions = makeActions();
+    render(<DetailEffects entity={entity} actions={actions} />);
+    await user.type(
+      screen.getByRole('textbox', { name: 'Custom effect name' }),
+      ' Soaked '
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Add and save to campaign' })
+    );
+    const saved = useDmStore.getState().getCampaign('CAMP1')?.customConditions;
+    expect(saved?.map(c => c.name)).toEqual(['Marked', 'Soaked']);
+    expect(actions.onAddCondition).toHaveBeenCalledWith(
+      'npc-1',
+      expect.objectContaining({
+        name: 'Soaked',
+        kind: 'neutral',
+        source: 'dm',
+        origin: 'custom',
+      })
+    );
+    expect(
+      screen.getByRole('textbox', { name: 'Custom effect name' })
+    ).toHaveValue('');
+    // The saved entry now sits in the palette for the next creature.
+    expect(screen.getByRole('button', { name: 'Soaked' })).toBeTruthy();
+  });
+
+  it('applies the existing campaign entry when the typed name is already saved', async () => {
+    const user = userEvent.setup();
+    const actions = makeActions();
+    render(<DetailEffects entity={entity} actions={actions} />);
+    await user.type(
+      screen.getByRole('textbox', { name: 'Custom effect name' }),
+      'marked'
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Add and save to campaign' })
+    );
+    expect(
+      useDmStore.getState().getCampaign('CAMP1')?.customConditions
+    ).toEqual([marked]);
+    expect(actions.onAddCondition).toHaveBeenCalledWith(
+      'npc-1',
+      expect.objectContaining({
+        name: 'Marked',
+        description: 'Hunted by the cult.',
+      })
+    );
   });
 });

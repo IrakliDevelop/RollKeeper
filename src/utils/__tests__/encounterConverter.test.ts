@@ -50,6 +50,33 @@ describe('monsterToEncounterEntity', () => {
     expect(entity.maxHp).toBe(100);
   });
 
+  it('floors a creature with no base HP to 1 and flags it', () => {
+    const entity = monsterToEncounterEntity(
+      createMockProcessedMonster({
+        hpAverage: 0,
+        hpSpecial: '40 + 10 for each spell level above 4th',
+      })
+    );
+    expect(entity.currentHp).toBe(1);
+    expect(entity.maxHp).toBe(1);
+    expect(entity.hpNeedsSetting).toBe(true);
+    expect(entity.monsterStatBlock?.hpSpecial).toBe(
+      '40 + 10 for each spell level above 4th'
+    );
+  });
+
+  it('does not flag a creature with real HP or a usable override', () => {
+    expect(
+      monsterToEncounterEntity(createMockProcessedMonster()).hpNeedsSetting
+    ).toBeUndefined();
+    const overridden = monsterToEncounterEntity(
+      createMockProcessedMonster({ hpAverage: 0 }),
+      { hpOverride: 30 }
+    );
+    expect(overridden.maxHp).toBe(30);
+    expect(overridden.hpNeedsSetting).toBeUndefined();
+  });
+
   it('applies acOverride', () => {
     const entity = monsterToEncounterEntity(createMockProcessedMonster(), {
       acOverride: 25,
@@ -227,6 +254,62 @@ describe('monsterToEncounterEntity', () => {
     expect(sc.atWill).toEqual(['fire bolt', 'mage hand']);
     expect(sc.slots!['1']).toEqual({ max: 4, used: 0 });
     expect(sc.slots!['2']).toEqual({ max: 3, used: 0 });
+    expect(sc.spellsByLevel).toEqual({
+      '1': ['shield', 'magic missile'],
+      '2': ['misty step', 'scorching ray'],
+    });
+  });
+
+  it('merges at-will and daily spells from every spellcasting entry', () => {
+    const monster = createMockProcessedMonster({
+      spellcastingEntries: [
+        {
+          name: 'Spellcasting',
+          headerText: '',
+          ability: 'Wisdom',
+          dc: 13,
+          toHit: 5,
+          spells: { '1': { slots: 2, spells: ['bless'] } },
+        },
+        {
+          name: 'Innate Spellcasting',
+          headerText: '',
+          ability: 'Charisma',
+          dc: 11,
+          spells: {},
+          will: ['dancing lights'],
+          daily: { '1e': ['darkness', 'faerie fire'], '3': ['misty step'] },
+        },
+      ],
+    });
+    const sc = monsterToEncounterEntity(monster).spellcasting!;
+
+    expect(sc.ability).toBe('Wisdom');
+    expect(sc.dc).toBe(13);
+    expect(sc.atWill).toEqual(['dancing lights']);
+    expect(sc.perDay).toEqual({
+      '1': ['darkness', 'faerie fire'],
+      '3': ['misty step'],
+    });
+    expect(sc.slots).toEqual({ '1': { max: 2, used: 0 } });
+    expect(sc.spellsByLevel).toEqual({ '1': ['bless'] });
+  });
+
+  it('keeps a leveled spell list without slots out of per-day', () => {
+    const monster = createMockProcessedMonster({
+      spellcastingEntries: [
+        {
+          name: 'Spellcasting',
+          headerText: '',
+          spells: { '2': { spells: ['hold person'] } },
+        },
+      ],
+    });
+    const sc = monsterToEncounterEntity(monster).spellcasting!;
+
+    expect(sc.perDay).toEqual({});
+    expect(sc.slots).toBeUndefined();
+    expect(sc.spellsByLevel).toEqual({ '2': ['hold person'] });
   });
 
   it('returns undefined spellcasting when monster has none', () => {
@@ -278,6 +361,7 @@ describe('createLairEntity', () => {
     expect(entity.initiativeModifier).toBe(0);
     expect(entity.currentHp).toBe(0);
     expect(entity.maxHp).toBe(0);
+    expect(entity.hpNeedsSetting).toBeUndefined();
     expect(entity.lairActions).toHaveLength(1);
     expect(entity.lairActions![0].name).toBe('Magma Eruption');
     expect(entity.lairActions![0].usedThisRound).toBe(false);
