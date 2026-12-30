@@ -66,7 +66,7 @@ export function TurnControl({
         OVERLAY_SURFACE,
         'pointer-events-auto fixed flex max-w-[calc(100vw-1rem)] items-center gap-2 py-1.5 pr-2 pl-1 sm:pr-3',
         !position &&
-          'bottom-0 left-1/2 -translate-x-1/2 rounded-b-none border-b-0'
+          'bottom-0 left-1/2 max-w-[calc(100vw-300px)] -translate-x-1/2 rounded-b-none border-b-0'
       )}
     >
       <Button
