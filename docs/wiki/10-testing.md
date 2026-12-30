@@ -262,6 +262,76 @@ When the rule flags a floating promise:
    sure the function handles its own failure, then write `void doThing()`.
    `void` says "nothing to wait for here"; it does not catch anything.
 
+## Seeded local setup
+
+`npm run dev:seeded` starts a local RollKeeper with a rich, fixed dataset to
+test against, and keeps it between runs:
+
+- its own Redis (`docker-compose.seed.yml`, compose project
+  `rollkeeper-seed`, named volume `rollkeeper-seed_seed-redis-data`):
+  serverless-redis-http on `127.0.0.1:8089` (token `seed_dev_token`), raw
+  Redis on `127.0.0.1:6389` for the relay. The normal stack (6379/8079) is
+  untouched;
+- the battle-map relay (`relay/`) on port 8788;
+- `next dev` on port 3100 with `ROLLKEEPER_DEV_SEED=1`.
+
+All settings go to the children as process environment variables, which
+Next.js reads before `.env.local`, so `.env.local` (including real Redis or
+S3 values) is never used for Redis, the relay or the Supabase flags (all
+off). Next.js allows one `next dev` per checkout, so stop any other dev
+server in the same directory first.
+
+Open `http://seed.localhost:3100/dev/seed` and press **Load seed data**. The
+page resets the `SEEDCAMP` campaign in Redis, replaces this origin's
+RollKeeper localStorage (theme and UI preferences stay) and links to the DM
+campaign, the battle map and the player sheets. Use a `*.localhost` origin of
+its own so your normal `localhost` data is not touched.
+
+| Option | Effect |
+|---|---|
+| `--reset` | Delete the seed Redis volume first |
+| `--down` | Stop the seed Redis containers on exit (the volume stays) |
+| `--port <n>`, `--relay-port <n>` | Other ports |
+| `--no-docker` | Use `UPSTASH_REDIS_REST_URL`/`_TOKEN` (and `REDIS_URL` for the relay) from the environment |
+| `--no-relay` | Skip the relay |
+
+What the seed holds (`src/dev/seed/`, version `SEED_VERSION`):
+
+- Campaign `SEEDCAMP` "The Saltreed Marches", DM id `dm-seed-local` (the
+  same id in the dm store and the Redis record, so sync routes accept it),
+  custom counter, stackable inspiration and three campaign custom conditions.
+- Party of four, all joined and synced: Sereth Vael (Wizard 5 / Cleric 1,
+  spent slots, concentrating on Hold Person), Brakka Stonejaw (Fighter 6:
+  weapons, armor, attuned items, currency, Poisoned), Wren Ashgrove
+  (Warlock 5: pact slots, Hex, an innate spell), Pip Tallow (Rogue 2,
+  stacked inspiration).
+- NPC library: a slot caster with class levels and spells, a martial NPC with
+  resources and a once-per-rest ability, a shopkeeper (shop closed) and a
+  custom monster.
+- An active encounter (round 2, Sereth's turn) linked to the battle map:
+  the party, two library NPCs and bestiary creatures built by
+  `monsterToEncounterEntity` (MM Mage with slots, MM Drow with innate
+  spells, XMM Ogre, the caster-dependent Bestial Spirit at the 1 HP floor) and
+  the custom monster, with conditions and spent slots. A planned encounter
+  and its open combat log archive.
+- Battle map "Saltreed Bridge": grid, a token for every combatant, a
+  standalone token, trap (DM-only), loot and door markers, a note. A
+  location map with markers and a portal, a Harptos calendar with events,
+  and two library magic items.
+
+The players and the DM run in one browser profile here. What only the DM's
+open session publishes (shared initiative, the shared battle map pointer,
+battle-map metadata) appears once the DM opens the campaign and the map.
+
+`src/dev/seed/__tests__/` checks the seed is deterministic, hydrates every
+store without loss, loads in a Field Notes viewport and points its tokens at
+real combatants; `src/app/api/dev/seed/__tests__/` checks the route and page
+are 404 without the flag and in production.
+
+Agents: use the seeded setup when a change needs realistic DM or player data.
+It is not the manual browser gate; it can be that gate's data source, under
+the gate's own isolation rules.
+
 ## Manual browser acceptance (Claude-specific)
 
 For PRs touching browser-visible UI, navigation, auth, local persistence,

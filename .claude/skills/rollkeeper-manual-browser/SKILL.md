@@ -77,6 +77,12 @@ profiles, credentials, storage, or accounts.
 5. Copy the exact raw pairs into each required test origin before loading the
    app. Confirm identical key counts, bytes, and hashes before testing.
 
+When a PR needs a full DM and player dataset (party, NPCs, an active
+encounter, a battle map), `npm run dev:seeded` serves one: load it from
+`http://<synthetic-origin>.localhost:3100/dev/seed` on the synthetic origin
+only (see "Seeded local setup" in `docs/wiki/10-testing.md`). The isolation
+rules above still apply.
+
 For a single-profile PR, use `rk-pr-a.localhost`. For authority, migration,
 auth, offline, or cross-profile work, use at least two isolated origins: one
 untouched/control profile and one explicitly participating profile.
