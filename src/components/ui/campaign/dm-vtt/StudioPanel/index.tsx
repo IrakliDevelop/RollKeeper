@@ -112,10 +112,12 @@ export function StudioPanel({
     <div
       className={cn(
         OVERLAY_SURFACE,
-        'pointer-events-auto fixed top-[var(--dm-vtt-panel-top,8rem)] right-0 flex w-[min(390px,40vw)] flex-col overflow-hidden rounded-r-none border-r-0',
+        'pointer-events-auto fixed top-[var(--dm-vtt-panel-top,8rem)] right-0 flex flex-col overflow-hidden rounded-r-none border-r-0',
+        // The creature sheet needs room for six ability columns; the
+        // initiative list stays narrow to keep the map visible.
         activeTab === 'initiative'
-          ? 'max-h-[70vh]'
-          : 'max-h-[calc(100vh-var(--dm-vtt-panel-top,8rem)-0.75rem)]'
+          ? 'max-h-[70vh] w-[min(390px,40vw)]'
+          : 'max-h-[calc(100vh-var(--dm-vtt-panel-top,8rem)-0.75rem)] w-[min(480px,45vw)]'
       )}
       style={{ maxHeight: maxPanelHeight }}
       data-testid="dm-vtt-studio-panel"
