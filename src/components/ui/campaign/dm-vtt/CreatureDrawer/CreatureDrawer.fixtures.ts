@@ -166,6 +166,8 @@ export const FULL_CREATURE: EncounterEntity = {
     toHit: 5,
     atWill: ['minor illusion'],
     perDay: { '1': ['hold person'] },
+    slots: { '1': { max: 2, used: 0 }, '2': { max: 1, used: 0 } },
+    spellsByLevel: { '1': ['charm person', 'sleep'], '2': ['suggestion'] },
     usedSpells: {},
   },
 };

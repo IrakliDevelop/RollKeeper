@@ -62,6 +62,8 @@ export interface ProcessedSpellcasting {
   dc?: number;
   toHit?: number;
   spells: Record<string, ProcessedSpellLevel>; // key = spell level ("0", "1", etc.)
+  will?: string[]; // At-will spells, cleaned names
+  daily?: Record<string, string[]>; // key = uses per day ("1e", "3"), cleaned names
 }
 
 export interface ProcessedSpellLevel {

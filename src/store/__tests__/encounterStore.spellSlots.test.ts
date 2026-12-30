@@ -54,4 +54,57 @@ describe('encounterStore spell slots', () => {
     store().setEntitySpellSlotMax(ENC, 'missing', 1, 3);
     expect(encounters()).toBe(before);
   });
+
+  it('casts a spell with the lowest slot left at or above its level', () => {
+    seed(
+      entity({
+        spellcasting: spellcasting({
+          '3': { max: 1, used: 0 },
+          '5': { max: 1, used: 0 },
+        }),
+      })
+    );
+    const cast = { kind: 'slot' as const, spellName: 'fireball', level: 3 };
+    store().castEntitySpell(ENC, ENT, cast);
+    expect(current().spellcasting?.slots?.['3']).toEqual({ max: 1, used: 1 });
+    store().castEntitySpell(ENC, ENT, cast);
+    expect(current().spellcasting?.slots?.['5']).toEqual({ max: 1, used: 1 });
+    const before = encounters();
+    store().castEntitySpell(ENC, ENT, cast);
+    expect(encounters()).toBe(before);
+  });
+
+  it('spends per-day uses and refuses past the limit', () => {
+    seed(
+      entity({
+        spellcasting: {
+          ...spellcasting(undefined),
+          perDay: { '1': ['darkness'] },
+        },
+      })
+    );
+    const cast = { kind: 'perDay' as const, spellName: 'darkness' };
+    store().castEntitySpell(ENC, ENT, cast);
+    expect(current().spellcasting?.usedSpells).toEqual({ darkness: 1 });
+    const before = encounters();
+    store().castEntitySpell(ENC, ENT, cast);
+    expect(encounters()).toBe(before);
+  });
+
+  it('restores a per-day use and refuses at zero', () => {
+    seed(
+      entity({
+        spellcasting: {
+          ...spellcasting(undefined),
+          perDay: { '2': ['darkness'] },
+          usedSpells: { darkness: 1 },
+        },
+      })
+    );
+    store().restoreEntitySpellUse(ENC, ENT, 'darkness');
+    expect(current().spellcasting?.usedSpells).toEqual({});
+    const before = encounters();
+    store().restoreEntitySpellUse(ENC, ENT, 'darkness');
+    expect(encounters()).toBe(before);
+  });
 });

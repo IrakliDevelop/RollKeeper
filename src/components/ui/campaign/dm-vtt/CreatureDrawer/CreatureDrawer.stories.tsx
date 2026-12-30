@@ -30,6 +30,7 @@ const actions: EntityActions = {
   onRestoreResource: fn(),
   onAdjustSpellSlot: fn(),
   onSetSpellSlotMax: fn(),
+  onCastSpell: fn(),
   onUseLegendaryAction: fn(),
   onResetLegendaryActions: fn(),
   onSetConcentration: fn(),
@@ -152,7 +153,7 @@ export const LibraryNpc: Story = {
   },
 };
 
-/** A slotted caster: tap a pip to spend or restore a spell slot. */
+/** A slotted caster: tap a pip to spend or restore a slot, or cast a spell. */
 export const SpellSlots: Story = {
   args: {
     entity: {
@@ -173,6 +174,14 @@ export const SpellSlots: Story = {
       1,
       1
     );
+    await userEvent.click(body().getByRole('button', { name: 'Cast sleep' }));
+    await expect(actions.onCastSpell).toHaveBeenCalledWith(
+      FULL_CREATURE_STANDING.id,
+      { kind: 'slot', spellName: 'sleep', level: 1 }
+    );
+    await expect(
+      body().getByRole('button', { name: 'Cast suggestion' })
+    ).toBeDisabled();
   },
 };
 

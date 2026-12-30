@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   adjustSpellSlot,
+  castingSlotLevel,
+  castSpell,
   nextOpenSlotLevel,
+  perDayLimit,
+  restoreSpellUse,
   setSpellSlotMax,
 } from '@/domain/encounter/spellSlots';
 import type { EncounterEntity, MonsterSpellcasting } from '@/types/encounter';
@@ -107,5 +111,99 @@ describe('nextOpenSlotLevel', () => {
       Array.from({ length: 9 }, (_, i) => [String(i + 1), { max: 1, used: 0 }])
     );
     expect(nextOpenSlotLevel(full)).toBeNull();
+  });
+});
+
+describe('castingSlotLevel', () => {
+  const slots = {
+    '1': { max: 2, used: 2 },
+    '2': { max: 1, used: 0 },
+    '4': { max: 1, used: 0 },
+  };
+  it.each([
+    { level: 1, slot: 2 },
+    { level: 2, slot: 2 },
+    { level: 3, slot: 4 },
+    { level: 5, slot: null },
+  ])('a level $level spell uses slot $slot', ({ level, slot }) => {
+    expect(castingSlotLevel(slots, level)).toBe(slot);
+  });
+  it('is null without slots', () => {
+    expect(castingSlotLevel(undefined, 1)).toBeNull();
+  });
+});
+
+describe('castSpell', () => {
+  it('spends a slot at the spell level', () => {
+    const next = castSpell(caster({ '1': { max: 2, used: 0 } }), {
+      kind: 'slot',
+      spellName: 'shield',
+      level: 1,
+    });
+    expect(next.spellcasting?.slots?.['1']).toEqual({ max: 2, used: 1 });
+  });
+
+  it('upcasts with the next level up when the spell level is spent', () => {
+    const next = castSpell(
+      caster({ '1': { max: 1, used: 1 }, '3': { max: 2, used: 0 } }),
+      { kind: 'slot', spellName: 'shield', level: 1 }
+    );
+    expect(next.spellcasting?.slots?.['1']).toEqual({ max: 1, used: 1 });
+    expect(next.spellcasting?.slots?.['3']).toEqual({ max: 2, used: 1 });
+  });
+
+  it('returns the same entity with no slot left or a bad level', () => {
+    const entity = caster({ '2': { max: 1, used: 1 } });
+    expect(castSpell(entity, { kind: 'slot', spellName: 'x', level: 1 })).toBe(
+      entity
+    );
+    expect(castSpell(entity, { kind: 'slot', spellName: 'x', level: 0 })).toBe(
+      entity
+    );
+    expect(castSpell(entity, { kind: 'slot', spellName: 'x', level: 10 })).toBe(
+      entity
+    );
+  });
+
+  it('spends per-day uses up to the daily limit', () => {
+    const base = caster();
+    const entity = {
+      ...base,
+      spellcasting: { ...base.spellcasting!, perDay: { '2': ['darkness'] } },
+    };
+    const cast = { kind: 'perDay' as const, spellName: 'darkness' };
+    const once = castSpell(entity, cast);
+    const twice = castSpell(once, cast);
+    expect(twice.spellcasting?.usedSpells).toEqual({ darkness: 2 });
+    expect(castSpell(twice, cast)).toBe(twice);
+    expect(castSpell(entity, { kind: 'perDay', spellName: 'fly' })).toBe(
+      entity
+    );
+  });
+
+  it('reads daily limits from plain and 5etools keys', () => {
+    expect(perDayLimit({ '3e': ['bless'] }, 'bless')).toBe(3);
+    expect(perDayLimit({ '1': ['bless'] }, 'fly')).toBeNull();
+  });
+});
+
+describe('restoreSpellUse', () => {
+  const withUsed = (usedSpells: Record<string, number>) => {
+    const base = caster();
+    return {
+      ...base,
+      spellcasting: { ...base.spellcasting!, usedSpells },
+    };
+  };
+  it('gives back one use and drops the entry at zero', () => {
+    const once = restoreSpellUse(withUsed({ darkness: 2 }), 'darkness');
+    expect(once.spellcasting?.usedSpells).toEqual({ darkness: 1 });
+    expect(restoreSpellUse(once, 'darkness').spellcasting?.usedSpells).toEqual(
+      {}
+    );
+  });
+  it('returns the same entity when no use is spent', () => {
+    const entity = withUsed({});
+    expect(restoreSpellUse(entity, 'darkness')).toBe(entity);
   });
 });

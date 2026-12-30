@@ -7,11 +7,18 @@ import { SlotPipsButtons } from '@/components/ui/game/SlotPipsButtons';
 import {
   MAX_SLOTS_PER_LEVEL,
   nextOpenSlotLevel,
+  type SpellCast,
 } from '@/domain/encounter/spellSlots';
 import type { MonsterSpellcasting } from '@/types/encounter';
+import { LevelSpellList } from './LevelSpellList';
+import { listSpellLevels } from './spellSlotLevels';
 
 export interface SpellSlotListProps {
   slots: MonsterSpellcasting['slots'];
+  /** Slotted spells by level, listed under each level's pips. */
+  spellsByLevel?: MonsterSpellcasting['spellsByLevel'];
+  /** Mark a spell cast; spends the lowest slot left at or above its level. */
+  onCastSpell?: (cast: SpellCast) => void;
   /** Spend (delta > 0) or restore (delta < 0) one level's slots. */
   onAdjustSlot?: (level: number, delta: number) => void;
   /** Set one level's slot total; 0 removes the level. */
@@ -42,7 +49,7 @@ function SlotRow({
 }: SlotRowProps) {
   const available = Math.max(0, max - used);
   return (
-    <div className="border-divider flex flex-wrap items-center gap-x-3 border-b py-1 last:border-b-0 pointer-coarse:min-h-11">
+    <div className="flex flex-wrap items-center gap-x-3 py-1 pointer-coarse:min-h-11">
       <span className="text-heading min-w-14 font-semibold">Level {level}</span>
       <SlotPipsButtons
         total={max}
@@ -84,6 +91,8 @@ function SlotRow({
 /** A creature's spell slots by level: tap pips in play, change totals in edit mode. */
 export function SpellSlotList({
   slots,
+  spellsByLevel,
+  onCastSpell,
   onAdjustSlot,
   onSetSlotMax,
   editing: editingProp,
@@ -91,10 +100,7 @@ export function SpellSlotList({
   const [localEditing, setLocalEditing] = useState(false);
   const ownToggle = editingProp === undefined && onSetSlotMax != null;
   const editing = (editingProp ?? localEditing) && onSetSlotMax != null;
-  const levels = Object.entries(slots ?? {})
-    .map(([level, slot]) => ({ level: Number(level), ...slot }))
-    .filter(slot => Number.isInteger(slot.level) && slot.max > 0)
-    .sort((a, b) => a.level - b.level);
+  const levels = listSpellLevels(slots, spellsByLevel);
   const openLevel = editing ? nextOpenSlotLevel(slots) : null;
 
   if (levels.length === 0 && !editing && !ownToggle) return null;
@@ -114,16 +120,27 @@ export function SpellSlotList({
           </Button>
         )}
       </div>
-      {levels.map(slot => (
-        <SlotRow
-          key={slot.level}
-          level={slot.level}
-          max={slot.max}
-          used={slot.used}
-          editing={editing}
-          onAdjustSlot={onAdjustSlot}
-          onSetSlotMax={onSetSlotMax}
-        />
+      {levels.map(({ level, slot, spells }) => (
+        <div key={level} className="border-divider border-b last:border-b-0">
+          {slot ? (
+            <SlotRow
+              level={level}
+              max={slot.max}
+              used={slot.used}
+              editing={editing}
+              onAdjustSlot={onAdjustSlot}
+              onSetSlotMax={onSetSlotMax}
+            />
+          ) : (
+            <p className="text-heading py-1 font-semibold">Level {level}</p>
+          )}
+          <LevelSpellList
+            level={level}
+            spells={spells}
+            slots={slots}
+            onCastSpell={onCastSpell}
+          />
+        </div>
       ))}
       {openLevel != null && onSetSlotMax && (
         <Button

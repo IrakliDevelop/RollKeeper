@@ -86,6 +86,8 @@ export function DetailActions({ entity, actions }: DetailSectionProps) {
     onRestoreAbilityEntry,
     onAdjustSpellSlot,
     onSetSpellSlotMax,
+    onCastSpell,
+    onRestoreSpellUse,
   } = statBlockEntryHandlers(entity, actions);
   const isLair = entity.type === 'lair';
 
@@ -134,6 +136,8 @@ export function DetailActions({ entity, actions }: DetailSectionProps) {
             onRestoreAbilityEntry={onRestoreAbilityEntry}
             onAdjustSpellSlot={onAdjustSpellSlot}
             onSetSpellSlotMax={onSetSpellSlotMax}
+            onCastSpell={onCastSpell}
+            onRestoreSpellUse={onRestoreSpellUse}
           />
         </div>
       )}

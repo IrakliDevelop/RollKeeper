@@ -249,6 +249,11 @@ function processSpellcasting(raw: RawSpellcasting[]): ProcessedSpellcasting[] {
       }
     }
 
+    const daily: Record<string, string[]> = {};
+    for (const [uses, list] of Object.entries(entry.daily ?? {})) {
+      daily[uses] = (list ?? []).map(cleanSpellName);
+    }
+
     return {
       name: entry.name,
       headerText: cleanSpellName(headerText),
@@ -256,6 +261,8 @@ function processSpellcasting(raw: RawSpellcasting[]): ProcessedSpellcasting[] {
       dc: dcMatch ? parseInt(dcMatch[1], 10) : undefined,
       toHit: hitMatch ? parseInt(hitMatch[1], 10) : undefined,
       spells,
+      ...(entry.will?.length ? { will: entry.will.map(cleanSpellName) } : {}),
+      ...(Object.keys(daily).length > 0 ? { daily } : {}),
     };
   });
 }

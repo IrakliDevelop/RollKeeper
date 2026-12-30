@@ -110,7 +110,12 @@ export interface MonsterSpellcasting {
   atWill: string[];
   perDay: Record<string, string[]>; // "3": ["fireball", "lightning bolt"]
   slots?: Record<string, { max: number; used: number }>; // Spell slots by level
-  usedSpells: Record<string, number>; // Track per-day usage
+  /**
+   * Slotted spells by level ("1".."9" → plain names). Absent on creatures
+   * added before spell lists were kept.
+   */
+  spellsByLevel?: Record<string, string[]>;
+  usedSpells: Record<string, number>; // Per-day casts spent, by spell name
 }
 
 export type NPCSpellcastingAbility = 'intelligence' | 'wisdom' | 'charisma';

@@ -3,6 +3,8 @@
 // slots are copied in on add and not written back).
 import {
   adjustSpellSlot,
+  castSpell,
+  restoreSpellUse,
   setSpellSlotMax,
 } from '@/domain/encounter/spellSlots';
 import { updateEntityInEncounter } from '@/store/encounter/entities';
@@ -10,7 +12,10 @@ import type { EncounterEntity } from '@/types/encounter';
 import type { EncounterSlice } from '@/store/encounter/types';
 
 export const createSpellSlotsSlice: EncounterSlice<
-  'adjustEntitySpellSlot' | 'setEntitySpellSlotMax'
+  | 'adjustEntitySpellSlot'
+  | 'setEntitySpellSlotMax'
+  | 'castEntitySpell'
+  | 'restoreEntitySpellUse'
 > = (set, get) => {
   const update = (
     encounterId: string,
@@ -37,5 +42,9 @@ export const createSpellSlotsSlice: EncounterSlice<
       update(encounterId, entityId, e => adjustSpellSlot(e, level, delta)),
     setEntitySpellSlotMax: (encounterId, entityId, level, max) =>
       update(encounterId, entityId, e => setSpellSlotMax(e, level, max)),
+    castEntitySpell: (encounterId, entityId, cast) =>
+      update(encounterId, entityId, e => castSpell(e, cast)),
+    restoreEntitySpellUse: (encounterId, entityId, spellName) =>
+      update(encounterId, entityId, e => restoreSpellUse(e, spellName)),
   };
 };

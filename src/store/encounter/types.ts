@@ -7,6 +7,7 @@ import type {
   EncounterCondition,
   CombatConfig,
 } from '@/types/encounter';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 
 export interface EncounterStoreState {
   encounters: Encounter[];
@@ -137,6 +138,22 @@ export interface EncounterStoreState {
     entityId: string,
     level: number,
     max: number
+  ) => void;
+  /**
+   * Marks a spell cast: spends a slot at the lowest level at or above the
+   * spell's with one left, or one of a per-day spell's uses. Nothing left
+   * means no write.
+   */
+  castEntitySpell: (
+    encounterId: string,
+    entityId: string,
+    cast: SpellCast
+  ) => void;
+  /** Undoes one per-day cast of a spell; no write when none is spent. */
+  restoreEntitySpellUse: (
+    encounterId: string,
+    entityId: string,
+    spellName: string
   ) => void;
 
   // Concentration

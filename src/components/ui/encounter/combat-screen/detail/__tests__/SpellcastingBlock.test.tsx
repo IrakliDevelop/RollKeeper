@@ -97,4 +97,85 @@ describe('SpellcastingBlock', () => {
       screen.getByRole('button', { name: 'Add level 1 slot' })
     ).toBeInTheDocument();
   });
+
+  describe('casting named spells', () => {
+    const CASTER: MonsterSpellcasting = {
+      ...SC,
+      perDay: { '1': ['darkness', 'faerie fire'] },
+      usedSpells: { darkness: 1 },
+      slots: {
+        '1': { max: 2, used: 2 },
+        '2': { max: 1, used: 0 },
+        '3': { max: 1, used: 1 },
+      },
+      spellsByLevel: { '1': ['shield'], '3': ['fireball'] },
+    };
+
+    it('lists spell names as text without a cast handler', () => {
+      render(<SpellcastingBlock spellcasting={CASTER} />);
+      expect(screen.getByText('shield')).toBeInTheDocument();
+      expect(screen.getByText('fireball')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Cast/ })).toBeNull();
+    });
+
+    it('casts, upcasts and disables by what is left', async () => {
+      const user = userEvent.setup();
+      const onCastSpell = vi.fn();
+      render(
+        <SpellcastingBlock spellcasting={CASTER} onCastSpell={onCastSpell} />
+      );
+      const shield = screen.getByRole('button', {
+        name: 'Cast shield at level 2',
+      });
+      expect(shield).toHaveTextContent('Cast at level 2');
+      await user.click(shield);
+      expect(onCastSpell).toHaveBeenLastCalledWith({
+        kind: 'slot',
+        spellName: 'shield',
+        level: 1,
+      });
+      expect(
+        screen.getByRole('button', { name: 'Cast fireball' })
+      ).toBeDisabled();
+    });
+
+    it('shows per-day uses left and casts one', async () => {
+      const user = userEvent.setup();
+      const onCastSpell = vi.fn();
+      render(
+        <SpellcastingBlock spellcasting={CASTER} onCastSpell={onCastSpell} />
+      );
+      const perDay = screen.getByRole('list', { name: '1/day spells' });
+      expect(within(perDay).getByText('0 left')).toBeInTheDocument();
+      expect(
+        within(perDay).getByRole('button', { name: 'Cast darkness' })
+      ).toBeDisabled();
+      await user.click(
+        within(perDay).getByRole('button', { name: 'Cast faerie fire' })
+      );
+      expect(onCastSpell).toHaveBeenLastCalledWith({
+        kind: 'perDay',
+        spellName: 'faerie fire',
+      });
+    });
+
+    it('undoes a per-day cast only when a use is spent', async () => {
+      const user = userEvent.setup();
+      const onRestoreSpellUse = vi.fn();
+      render(
+        <SpellcastingBlock
+          spellcasting={CASTER}
+          onCastSpell={vi.fn()}
+          onRestoreSpellUse={onRestoreSpellUse}
+        />
+      );
+      expect(
+        screen.queryByRole('button', { name: 'Restore a use of faerie fire' })
+      ).toBeNull();
+      await user.click(
+        screen.getByRole('button', { name: 'Restore a use of darkness' })
+      );
+      expect(onRestoreSpellUse).toHaveBeenCalledWith('darkness');
+    });
+  });
 });

@@ -39,6 +39,8 @@ export function ActionsTab({ entity, actions, editing }: CreatureTabProps) {
     onRestoreAbilityEntry,
     onAdjustSpellSlot,
     onSetSpellSlotMax,
+    onCastSpell,
+    onRestoreSpellUse,
   } = statBlockEntryHandlers(entity, actions);
 
   const hasLegendary = entity.legendaryActions != null;
@@ -70,6 +72,8 @@ export function ActionsTab({ entity, actions, editing }: CreatureTabProps) {
             onRestoreAbilityEntry={onRestoreAbilityEntry}
             onAdjustSpellSlot={onAdjustSpellSlot}
             onSetSpellSlotMax={onSetSpellSlotMax}
+            onCastSpell={onCastSpell}
+            onRestoreSpellUse={onRestoreSpellUse}
             editing={editing}
           />
         </Section>

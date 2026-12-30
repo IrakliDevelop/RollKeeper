@@ -4,6 +4,7 @@ import React from 'react';
 import { renderStatBlockEntryText } from '@/utils/statBlockText';
 import { StatBlockEntryRow } from './StatBlockEntryRow';
 import { SpellcastingBlock } from './SpellcastingBlock';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 import type {
   MonsterAbility,
   MonsterStatBlock,
@@ -72,6 +73,10 @@ interface StatBlockTraitsProps {
   onAdjustSpellSlot?: (level: number, delta: number) => void;
   /** Set one level's spell slot total; 0 removes the level. */
   onSetSpellSlotMax?: (level: number, max: number) => void;
+  /** Mark a slotted or per-day spell cast. */
+  onCastSpell?: (cast: SpellCast) => void;
+  /** Undo one per-day cast of a spell. */
+  onRestoreSpellUse?: (spellName: string) => void;
   /** The surrounding view's edit mode; undefined lets the block toggle its own. */
   editing?: boolean;
 }
@@ -87,6 +92,8 @@ export function StatBlockTraits({
   onRestoreAbilityEntry,
   onAdjustSpellSlot,
   onSetSpellSlotMax,
+  onCastSpell,
+  onRestoreSpellUse,
   editing,
 }: StatBlockTraitsProps) {
   const hasSections =
@@ -156,6 +163,8 @@ export function StatBlockTraits({
           spellcasting={spellcasting}
           onAdjustSlot={onAdjustSpellSlot}
           onSetSlotMax={onSetSpellSlotMax}
+          onCastSpell={onCastSpell}
+          onRestoreSpellUse={onRestoreSpellUse}
           editing={editing}
         />
       )}

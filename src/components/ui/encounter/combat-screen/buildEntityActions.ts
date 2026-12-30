@@ -3,6 +3,7 @@ import type {
   EncounterCondition,
   EncounterEntity,
 } from '@/types/encounter';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 import type { EntityActions } from './types';
 
 interface Store {
@@ -81,6 +82,16 @@ interface Store {
     entityId: string,
     level: number,
     max: number
+  ) => void;
+  castEntitySpell?: (
+    encounterId: string,
+    entityId: string,
+    cast: SpellCast
+  ) => void;
+  restoreEntitySpellUse?: (
+    encounterId: string,
+    entityId: string,
+    spellName: string
   ) => void;
   setConcentration: (
     encounterId: string,
@@ -241,6 +252,10 @@ export function buildEntityActions(
       store.adjustEntitySpellSlot?.(encounterId, entityId, level, delta),
     onSetSpellSlotMax: (entityId, level, max) =>
       store.setEntitySpellSlotMax?.(encounterId, entityId, level, max),
+    onCastSpell: (entityId, cast) =>
+      store.castEntitySpell?.(encounterId, entityId, cast),
+    onRestoreSpellUse: (entityId, spellName) =>
+      store.restoreEntitySpellUse?.(encounterId, entityId, spellName),
     onSetConcentration: (entityId, spellName) =>
       store.setConcentration(encounterId, entityId, spellName),
     onUseLairAction: (entityId, actionId) =>

@@ -1,4 +1,4 @@
-import type { CampaignNPC } from '@/types/encounter';
+import type { CampaignNPC, MonsterSpellcasting } from '@/types/encounter';
 import type { Spell } from '@/types/character';
 import {
   getNPCSpellSlots,
@@ -33,6 +33,30 @@ function buildSlotMap(
   return map;
 }
 
+/** Leveled spells cast with slots (no free casts), by level. */
+function buildSpellsByLevel(spells: Spell[]): Record<string, string[]> {
+  const map: Record<string, string[]> = {};
+  for (const spell of spells) {
+    if (spell.level < 1 || spell.freeCastMax !== undefined) continue;
+    const key = String(spell.level);
+    if (!map[key]) map[key] = [];
+    if (!map[key].includes(spell.name)) map[key].push(spell.name);
+  }
+  return map;
+}
+
+/** Spells cast without limit: free casts marked at will, and cantrips. */
+function buildAtWill(spells: Spell[]): string[] {
+  const names: string[] = [];
+  for (const spell of spells) {
+    const atWill =
+      spell.freeCastMax === 0 ||
+      (spell.level === 0 && spell.freeCastMax === undefined);
+    if (atWill && !names.includes(spell.name)) names.push(spell.name);
+  }
+  return names;
+}
+
 function buildUsedSpellsMap(spells: Spell[]): Record<string, number> {
   const map: Record<string, number> = {};
   for (const spell of spells) {
@@ -43,17 +67,9 @@ function buildUsedSpellsMap(spells: Spell[]): Record<string, number> {
   return map;
 }
 
-export function buildNpcSpellcasting(npc: CampaignNPC):
-  | {
-      ability: string;
-      dc: number;
-      toHit: number;
-      atWill: string[];
-      perDay: Record<string, string[]>;
-      slots: Record<string, { max: number; used: number }>;
-      usedSpells: Record<string, number>;
-    }
-  | undefined {
+export function buildNpcSpellcasting(
+  npc: CampaignNPC
+): MonsterSpellcasting | undefined {
   if (!npc.spellcasting) return undefined;
   const sc = npc.spellcasting;
   const abilityScores = npc.monsterStatBlock ?? npc.abilityScores;
@@ -67,13 +83,15 @@ export function buildNpcSpellcasting(npc: CampaignNPC):
     ? getProficiencyBonusFromCR(npc.monsterStatBlock.cr)
     : (npc.proficiencyBonus ?? 2);
   const slots = getNPCSpellSlots(sc.casterLevel, sc.slotOverrides);
+  const spellsByLevel = buildSpellsByLevel(sc.spells ?? []);
   return {
     ability: sc.ability,
     dc: calculateNPCSpellDC(sc, abilityScore, profBonus),
     toHit: calculateNPCSpellAttack(sc, abilityScore, profBonus),
-    atWill: sc.spells.filter(s => s.freeCastMax === 0).map(s => s.name),
-    perDay: buildPerDayMap(sc.spells),
+    atWill: buildAtWill(sc.spells ?? []),
+    perDay: buildPerDayMap(sc.spells ?? []),
     slots: buildSlotMap(slots, sc.slotsUsed),
-    usedSpells: buildUsedSpellsMap(sc.spells),
+    ...(Object.keys(spellsByLevel).length > 0 ? { spellsByLevel } : {}),
+    usedSpells: buildUsedSpellsMap(sc.spells ?? []),
   };
 }

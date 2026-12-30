@@ -1,24 +1,28 @@
 'use client';
 
 import React from 'react';
-import { SpellSlotList, type SpellSlotListProps } from './SpellSlotList';
 import type { MonsterSpellcasting } from '@/types/encounter';
+import { PerDaySpellList } from './PerDaySpellList';
+import { SpellSlotList, type SpellSlotListProps } from './SpellSlotList';
 
 export interface SpellcastingBlockProps
-  extends Omit<SpellSlotListProps, 'slots'> {
+  extends Omit<SpellSlotListProps, 'slots' | 'spellsByLevel'> {
   spellcasting: MonsterSpellcasting;
+  /** Undo one per-day cast of a spell. */
+  onRestoreSpellUse?: (spellName: string) => void;
 }
 
 /**
  * A stat block's spellcasting: ability, DC, at-will and per-day spells, and
- * spell slots. With handlers the DM taps a pip to spend or restore a slot
- * and, in edit mode, changes how many slots each level has.
+ * spell slots with the spells cast from them. With handlers the DM taps a
+ * pip to spend or restore a slot, marks a spell cast (spending its slot or
+ * daily use) and, in edit mode, changes how many slots each level has.
  */
 export function SpellcastingBlock({
   spellcasting: sc,
+  onRestoreSpellUse,
   ...slotProps
 }: SpellcastingBlockProps) {
-  const perDayEntries = Object.entries(sc.perDay ?? {});
   return (
     <div className="space-y-1.5">
       <h5 className="type-label-heading text-heading border-divider border-b pb-1">
@@ -41,13 +45,17 @@ export function SpellcastingBlock({
             {(sc.atWill ?? []).join(', ')}
           </p>
         )}
-        {perDayEntries.map(([times, spells]) => (
-          <p key={times}>
-            <span className="text-heading font-semibold">{times}/day:</span>{' '}
-            {(spells ?? []).join(', ')}
-          </p>
-        ))}
-        <SpellSlotList slots={sc.slots} {...slotProps} />
+        <PerDaySpellList
+          perDay={sc.perDay}
+          usedSpells={sc.usedSpells}
+          onCastSpell={slotProps.onCastSpell}
+          onRestoreSpellUse={onRestoreSpellUse}
+        />
+        <SpellSlotList
+          slots={sc.slots}
+          spellsByLevel={sc.spellsByLevel}
+          {...slotProps}
+        />
       </div>
     </div>
   );

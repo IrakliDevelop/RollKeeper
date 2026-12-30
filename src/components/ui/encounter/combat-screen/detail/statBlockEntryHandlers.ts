@@ -1,4 +1,5 @@
 import type { EncounterEntity, StatBlockEntry } from '@/types/encounter';
+import type { SpellCast } from '@/domain/encounter/spellSlots';
 import type { EntityActions } from '../types';
 
 export interface StatBlockEntryHandlers {
@@ -7,6 +8,8 @@ export interface StatBlockEntryHandlers {
   onRestoreAbilityEntry: (entry: StatBlockEntry) => void;
   onAdjustSpellSlot?: (level: number, delta: number) => void;
   onSetSpellSlotMax?: (level: number, max: number) => void;
+  onCastSpell?: (cast: SpellCast) => void;
+  onRestoreSpellUse?: (spellName: string) => void;
 }
 
 /**
@@ -41,6 +44,12 @@ export function statBlockEntryHandlers(
       : undefined,
     onSetSpellSlotMax: actions.onSetSpellSlotMax
       ? (level, max) => actions.onSetSpellSlotMax?.(entity.id, level, max)
+      : undefined,
+    onCastSpell: actions.onCastSpell
+      ? cast => actions.onCastSpell?.(entity.id, cast)
+      : undefined,
+    onRestoreSpellUse: actions.onRestoreSpellUse
+      ? spellName => actions.onRestoreSpellUse?.(entity.id, spellName)
       : undefined,
   };
 }

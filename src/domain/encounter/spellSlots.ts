@@ -85,3 +85,89 @@ export function nextOpenSlotLevel(slots: Slots | undefined): number | null {
   }
   return null;
 }
+
+/** One cast the DM marks: a slotted spell at its level, or a per-day spell. */
+export type SpellCast =
+  | { kind: 'slot'; spellName: string; level: number }
+  | { kind: 'perDay'; spellName: string };
+
+/**
+ * The slot level a spell of `level` is cast with: the lowest level at or
+ * above it with a slot left, or null when none is left. Cantrips count as
+ * level 1 here; callers don't cast them with slots.
+ */
+export function castingSlotLevel(
+  slots: Slots | undefined,
+  level: number
+): number | null {
+  for (let l = Math.max(1, whole(level)); l <= MAX_SLOT_LEVEL; l++) {
+    const slot = slots?.[String(l)];
+    if (slot && whole(slot.max) - whole(slot.used) > 0) return l;
+  }
+  return null;
+}
+
+/** Uses per day from a `perDay` key ("3" or the 5etools "3e"); 0 if unreadable. */
+export function perDayUses(key: string): number {
+  const uses = parseInt(key, 10);
+  return Number.isFinite(uses) && uses > 0 ? uses : 0;
+}
+
+/** How many times a day the spell can be cast, or null when it isn't per-day. */
+export function perDayLimit(
+  perDay: Record<string, string[]> | undefined,
+  spellName: string
+): number | null {
+  for (const [key, spells] of Object.entries(perDay ?? {})) {
+    if ((spells ?? []).includes(spellName)) return perDayUses(key);
+  }
+  return null;
+}
+
+/**
+ * Marks a spell cast. A slotted spell spends one slot at the lowest level at
+ * or above its own with one left (upcasting when its level is spent); a
+ * per-day spell spends one of its daily uses. With nothing left the entity
+ * comes back unchanged.
+ */
+export function castSpell(
+  entity: EncounterEntity,
+  cast: SpellCast
+): EncounterEntity {
+  const sc = entity.spellcasting;
+  if (!sc) return entity;
+  if (cast.kind === 'slot') {
+    if (!isSlotLevel(whole(cast.level))) return entity;
+    const slotLevel = castingSlotLevel(sc.slots, cast.level);
+    if (slotLevel == null) return entity;
+    return adjustSpellSlot(entity, slotLevel, 1);
+  }
+  const limit = perDayLimit(sc.perDay, cast.spellName);
+  if (!limit) return entity;
+  const used = Math.max(0, whole(sc.usedSpells?.[cast.spellName] ?? 0));
+  if (used >= limit) return entity;
+  return {
+    ...entity,
+    spellcasting: {
+      ...sc,
+      usedSpells: { ...(sc.usedSpells ?? {}), [cast.spellName]: used + 1 },
+    },
+  };
+}
+
+/**
+ * Undoes one per-day cast of a spell. With no use spent the entity comes
+ * back unchanged; the last use removes the spell's entry.
+ */
+export function restoreSpellUse(
+  entity: EncounterEntity,
+  spellName: string
+): EncounterEntity {
+  const sc = entity.spellcasting;
+  const used = whole(sc?.usedSpells?.[spellName] ?? 0);
+  if (!sc || used <= 0) return entity;
+  const usedSpells = { ...(sc.usedSpells ?? {}) };
+  if (used === 1) delete usedSpells[spellName];
+  else usedSpells[spellName] = used - 1;
+  return { ...entity, spellcasting: { ...sc, usedSpells } };
+}
