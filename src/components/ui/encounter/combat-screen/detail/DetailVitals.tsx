@@ -11,7 +11,13 @@ import type { DetailSectionProps } from './DetailHeader';
 import { DamageControls } from './DamageControls';
 import { DeathSaves } from './DeathSaves';
 import { ConcentrationReaction } from './ConcentrationReaction';
+import { HpNeedsSettingNotice } from './HpNeedsSettingNotice';
 import { canSpendHitDie, showDeathSaves, spendHitDie } from './hitDie';
+
+/** On the 1 HP placeholder, start empty so the DM types the real value. */
+function maxHpEditorStart(entity: DetailSectionProps['entity']): string {
+  return entity.hpNeedsSetting ? '' : entity.maxHp.toString();
+}
 
 export function DetailVitals({ entity, actions }: DetailSectionProps) {
   const [editingMax, setEditingMax] = useState(false);
@@ -23,6 +29,11 @@ export function DetailVitals({ entity, actions }: DetailSectionProps) {
 
   const isPlayer = entity.type === 'player';
   const isNonPlayerNonSummon = !isPlayer && !entity.summonId;
+
+  const openMaxEditor = () => {
+    setMaxInput(maxHpEditorStart(entity));
+    setEditingMax(true);
+  };
 
   const commitMaxHp = (raw: string) => {
     const val = parseInt(raw, 10);
@@ -77,10 +88,7 @@ export function DetailVitals({ entity, actions }: DetailSectionProps) {
               type="button"
               variant="ghost"
               size="xs"
-              onClick={() => {
-                setMaxInput(entity.maxHp.toString());
-                setEditingMax(true);
-              }}
+              onClick={openMaxEditor}
               aria-label={`${entity.maxHp}, edit ${entity.name} max HP`}
               className="tabular-nums pointer-coarse:min-h-11"
             >
@@ -160,6 +168,11 @@ export function DetailVitals({ entity, actions }: DetailSectionProps) {
           )}
         </div>
       </div>
+
+      <HpNeedsSettingNotice
+        entity={entity}
+        onSetMaxHp={editingMax ? undefined : openMaxEditor}
+      />
 
       {/* HP bar */}
       <HPBar

@@ -908,6 +908,30 @@ describe('encounterStore', () => {
   // ── HP: setEntityHp ──
 
   describe('setEntityHp', () => {
+    it('clears the needs-HP flag when max HP is set', () => {
+      const encId = useEncounterStore.getState().createEncounter('Battle');
+      const entityId = useEncounterStore.getState().addEntity(
+        encId,
+        createMockEncounterEntity({
+          currentHp: 1,
+          maxHp: 1,
+          hpNeedsSetting: true,
+        })
+      );
+
+      useEncounterStore.getState().setEntityHp(encId, entityId, 1);
+      expect(
+        useEncounterStore.getState().getEncounter(encId)!.entities[0]
+          .hpNeedsSetting
+      ).toBe(true);
+
+      useEncounterStore.getState().setEntityHp(encId, entityId, 30, 30);
+      const entity = useEncounterStore.getState().getEncounter(encId)!
+        .entities[0];
+      expect(entity.maxHp).toBe(30);
+      expect(entity.hpNeedsSetting).toBeUndefined();
+    });
+
     it('sets current HP directly', () => {
       const encId = useEncounterStore.getState().createEncounter('Battle');
       const entityId = useEncounterStore

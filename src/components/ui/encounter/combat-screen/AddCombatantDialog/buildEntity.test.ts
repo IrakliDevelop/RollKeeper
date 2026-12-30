@@ -97,4 +97,27 @@ describe('encounter entity avatars', () => {
     expect(entity.type).toBe('monster');
     expect(entity.npcSourceId).toBe('npc-monster-1');
   });
+
+  it('gives a library NPC with no max HP 1 HP and flags it', () => {
+    const npc: CampaignNPC = {
+      id: 'npc-2',
+      campaignCode: 'TEST',
+      name: 'Jenks',
+      armorClass: '10',
+      maxHp: 0,
+      currentHp: 0,
+      speed: '30 ft.',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+
+    const entity = buildNpcEntity(npc, {
+      isHidden: false,
+      playerDisposition: 'neutral',
+    });
+
+    expect(entity.maxHp).toBe(1);
+    expect(entity.currentHp).toBe(1);
+    expect(entity.hpNeedsSetting).toBe(true);
+  });
 });

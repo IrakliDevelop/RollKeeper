@@ -50,6 +50,33 @@ describe('monsterToEncounterEntity', () => {
     expect(entity.maxHp).toBe(100);
   });
 
+  it('floors a creature with no base HP to 1 and flags it', () => {
+    const entity = monsterToEncounterEntity(
+      createMockProcessedMonster({
+        hpAverage: 0,
+        hpSpecial: '40 + 10 for each spell level above 4th',
+      })
+    );
+    expect(entity.currentHp).toBe(1);
+    expect(entity.maxHp).toBe(1);
+    expect(entity.hpNeedsSetting).toBe(true);
+    expect(entity.monsterStatBlock?.hpSpecial).toBe(
+      '40 + 10 for each spell level above 4th'
+    );
+  });
+
+  it('does not flag a creature with real HP or a usable override', () => {
+    expect(
+      monsterToEncounterEntity(createMockProcessedMonster()).hpNeedsSetting
+    ).toBeUndefined();
+    const overridden = monsterToEncounterEntity(
+      createMockProcessedMonster({ hpAverage: 0 }),
+      { hpOverride: 30 }
+    );
+    expect(overridden.maxHp).toBe(30);
+    expect(overridden.hpNeedsSetting).toBeUndefined();
+  });
+
   it('applies acOverride', () => {
     const entity = monsterToEncounterEntity(createMockProcessedMonster(), {
       acOverride: 25,
@@ -278,6 +305,7 @@ describe('createLairEntity', () => {
     expect(entity.initiativeModifier).toBe(0);
     expect(entity.currentHp).toBe(0);
     expect(entity.maxHp).toBe(0);
+    expect(entity.hpNeedsSetting).toBeUndefined();
     expect(entity.lairActions).toHaveLength(1);
     expect(entity.lairActions![0].name).toBe('Magma Eruption');
     expect(entity.lairActions![0].usedThisRound).toBe(false);

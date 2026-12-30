@@ -68,9 +68,34 @@ function formatAc(ac?: (number | { ac: number; from?: string[] })[]): string {
   return 'N/A';
 }
 
-function formatHp(hp?: { average: number; formula: string }): string {
+type RawHp = RawMonsterData['hp'];
+
+const PLAIN_HP_NUMBER = /^\s*(\d+)\s*$/;
+
+/**
+ * Numeric HP for encounters. Some stat blocks keep a plain number in
+ * `hp.special` ("58"); caster-dependent or missing HP gives 0.
+ */
+export function parseHpAverage(hp: RawHp): number {
+  if (typeof hp?.average === 'number') return hp.average;
+  const match = hp?.special?.match(PLAIN_HP_NUMBER);
+  return match ? parseInt(match[1], 10) : 0;
+}
+
+/** Stat block HP text that has no fixed number, e.g. a summon's scaling HP. */
+export function parseHpSpecial(hp: RawHp): string | undefined {
+  if (typeof hp?.average === 'number') return undefined;
+  const special = hp?.special?.trim();
+  if (!special || PLAIN_HP_NUMBER.test(special)) return undefined;
+  return special;
+}
+
+export function formatHp(hp: RawHp): string {
   if (!hp) return 'N/A';
-  return `${hp.average} (${hp.formula})`;
+  if (typeof hp.average === 'number') {
+    return hp.formula ? `${hp.average} (${hp.formula})` : `${hp.average}`;
+  }
+  return hp.special?.trim() || 'N/A';
 }
 
 function formatSpeed(speed?: {
@@ -302,8 +327,9 @@ export function processMonster(monster: RawMonsterData): ProcessedMonster {
 
     // Numeric encounter fields
     acValue: extractAcValue(monster.ac),
-    hpAverage: monster.hp?.average ?? 0,
+    hpAverage: parseHpAverage(monster.hp),
     hpFormula: monster.hp?.formula ?? '',
+    hpSpecial: parseHpSpecial(monster.hp),
     legendaryActionCount: hasLegendary
       ? (monster.legendaryActions ?? 3) // D&D 5e default is 3
       : 0,

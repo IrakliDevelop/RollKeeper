@@ -5,7 +5,10 @@ import type {
   MonsterStatBlock,
 } from '@/types/encounter';
 import type { ProcessedMonster } from '@/types/bestiary';
-import { monsterToEncounterEntity } from '@/utils/encounterConverter';
+import {
+  floorCreatureHp,
+  monsterToEncounterEntity,
+} from '@/utils/encounterConverter';
 import {
   ensureStatBlockEntryIds,
   buildAbilitiesFromNormalizedBlock,
@@ -79,6 +82,7 @@ export function buildNpcEntity(
   const abilities = statBlock
     ? buildAbilitiesFromNormalizedBlock(statBlock, npc.abilityUsage, 'npc')
     : [];
+  const { hp: maxHp, hpNeedsSetting } = floorCreatureHp(npc.maxHp);
 
   return {
     type: npc.kind === 'monster' ? 'monster' : 'npc',
@@ -93,8 +97,9 @@ export function buildNpcEntity(
             ? Math.floor((npc.abilityScores.dex - 10) / 2)
             : 0,
     proficiencyBonus: npc.proficiencyBonus,
-    currentHp: npc.currentHp ?? npc.maxHp,
-    maxHp: npc.maxHp,
+    currentHp: hpNeedsSetting ? maxHp : (npc.currentHp ?? maxHp),
+    maxHp,
+    ...(hpNeedsSetting ? { hpNeedsSetting } : {}),
     tempHp: npc.tempHp ?? 0,
     armorClass: parseArmorClass(npc.armorClass),
     tempAc: parseAcBonus(npc.tempAc) || undefined,

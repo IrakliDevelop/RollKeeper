@@ -308,6 +308,63 @@ describe('DetailVitals', () => {
     expect(actions.onSetMaxHp).not.toHaveBeenCalled();
   });
 
+  describe('creature with no base HP', () => {
+    const special = '40 + 10 for each spell level above 4th';
+    const placeholder: EncounterEntity = {
+      ...npcEntity,
+      currentHp: 1,
+      maxHp: 1,
+      hpNeedsSetting: true,
+      monsterStatBlock: {
+        hpSpecial: special,
+      } as EncounterEntity['monsterStatBlock'],
+    };
+
+    it('shows the notice with the stat block HP text', () => {
+      render(<DetailVitals entity={placeholder} actions={makeActions()} />);
+      const note = screen.getByRole('note', { name: 'Max HP not set' });
+      expect(note).toHaveTextContent("Set this creature's max HP");
+      expect(note).toHaveTextContent(special);
+    });
+
+    it('Set max HP opens the editor and commits; the notice goes once the flag clears', async () => {
+      const user = userEvent.setup();
+      const actions = makeActions();
+      const setMaxHp = vi.fn();
+      function Harness() {
+        const [entity, setEntity] = useState(placeholder);
+        const harnessActions: EntityActions = {
+          ...actions,
+          onSetMaxHp: (id, max) => {
+            setMaxHp(id, max);
+            setEntity(e => ({
+              ...e,
+              maxHp: max,
+              currentHp: max,
+              hpNeedsSetting: undefined,
+            }));
+          },
+        };
+        return <DetailVitals entity={entity} actions={harnessActions} />;
+      }
+      render(<Harness />);
+
+      await user.click(screen.getByRole('button', { name: 'Set max HP' }));
+      const input = screen.getByRole('textbox', { name: 'Max HP' });
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue('');
+      await user.type(input, '45{Enter}');
+
+      expect(setMaxHp).toHaveBeenCalledWith('npc-1', 45);
+      expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    });
+
+    it('no notice for a creature with real HP', () => {
+      render(<DetailVitals entity={npcEntity} actions={makeActions()} />);
+      expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    });
+  });
+
   it('includes the visible max-HP value in the edit button name', () => {
     render(<DetailVitals entity={npcEntity} actions={makeActions()} />);
     expect(

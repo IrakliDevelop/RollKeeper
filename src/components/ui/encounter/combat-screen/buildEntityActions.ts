@@ -153,12 +153,12 @@ export function buildEntityActions(
     onSetMaxHp: (entityId, max) => {
       const entity = encounter.entities.find(e => e.id === entityId);
       if (!entity) return;
-      store.setEntityHp(
-        encounterId,
-        entityId,
-        Math.min(entity.currentHp, max),
-        max
-      );
+      // A creature on the 1 HP placeholder starts at its new max, less any
+      // damage it already took.
+      const current = entity.hpNeedsSetting
+        ? Math.max(0, max - (entity.maxHp - entity.currentHp))
+        : Math.min(entity.currentHp, max);
+      store.setEntityHp(encounterId, entityId, current, max);
     },
 
     onAddCondition: (entityId, condition) => {

@@ -160,7 +160,9 @@ export const useEncounterStore = create<EncounterStoreState>()(
             e => ({
               ...e,
               currentHp: Math.max(0, Math.min(max ?? e.maxHp, current)),
-              ...(max !== undefined ? { maxHp: max } : {}),
+              ...(max !== undefined
+                ? { maxHp: max, hpNeedsSetting: undefined }
+                : {}),
             })
           ),
         }));

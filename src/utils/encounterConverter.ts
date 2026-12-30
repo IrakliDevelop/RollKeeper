@@ -239,7 +239,20 @@ export function buildMonsterStatBlock(
     languages: monster.languages,
     alignment: monster.alignment,
     hpFormula: monster.hpFormula,
+    ...(monster.hpSpecial ? { hpSpecial: monster.hpSpecial } : {}),
   };
+}
+
+/**
+ * Every 5e creature has at least 1 HP. A creature whose base HP is missing or
+ * below 1 (a caster-dependent summon, a story NPC with no stat line) starts at
+ * 1 HP and is flagged so the DM sets its real max HP.
+ */
+export function floorCreatureHp(hp: number): {
+  hp: number;
+  hpNeedsSetting?: true;
+} {
+  return hp >= 1 ? { hp } : { hp: 1, hpNeedsSetting: true };
 }
 
 export interface MonsterOverrides {
@@ -264,7 +277,9 @@ export function monsterToEncounterEntity(
   monster: ProcessedMonster,
   options?: MonsterOverrides
 ): Omit<EncounterEntity, 'id'> {
-  const hp = options?.hpOverride ?? monster.hpAverage;
+  const { hp, hpNeedsSetting } = floorCreatureHp(
+    options?.hpOverride ?? monster.hpAverage
+  );
   const ac = options?.acOverride ?? monster.acValue;
   const statBlock = ensureStatBlockEntryIds(
     options?.statBlockOverride ?? buildMonsterStatBlock(monster, options)
@@ -285,6 +300,7 @@ export function monsterToEncounterEntity(
       proficiencyBonusForCr(options?.statBlockOverride?.cr ?? monster.cr),
     currentHp: hp,
     maxHp: hp,
+    ...(hpNeedsSetting ? { hpNeedsSetting } : {}),
     tempHp: 0,
     armorClass: ac,
     conditions: [],

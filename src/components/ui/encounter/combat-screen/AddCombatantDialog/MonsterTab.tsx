@@ -75,7 +75,8 @@ export function MonsterTab({
 
   const handleSelect = (m: ProcessedMonster) => {
     onSelect(m);
-    onHpChange(m.hpAverage.toString());
+    // No fixed HP in the stat block: leave the field empty for the DM.
+    onHpChange(m.hpAverage >= 1 ? m.hpAverage.toString() : '');
     onAcChange(m.acValue.toString());
     onCountChange(1);
   };

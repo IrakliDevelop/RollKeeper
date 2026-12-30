@@ -43,6 +43,11 @@ export interface ProcessedMonster {
   acValue: number;
   hpAverage: number;
   hpFormula: string;
+  /**
+   * HP text from the stat block when it has no fixed number, e.g. a summon's
+   * "40 + 10 for each spell level above 4th". `hpAverage` is 0 then.
+   */
+  hpSpecial?: string;
   legendaryActionCount: number; // 0 if no legendary actions
   conditionImmunities: string[];
 
@@ -73,7 +78,7 @@ export interface RawMonsterData {
     | { alignment: string; chance?: number; entry?: string }
   )[];
   ac?: (number | { ac: number; from: string[] })[];
-  hp?: { average: number; formula: string };
+  hp?: { average?: number; formula?: string; special?: string };
   speed?: {
     [key: string]: number | boolean | { number: number; condition: string };
   };
