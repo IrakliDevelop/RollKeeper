@@ -8,6 +8,7 @@ import {
   ProcessedTrait,
   ProcessedSpellcasting,
   RawSpellcasting,
+  RawSpellRef,
 } from '@/types/bestiary';
 import { singleFlight } from '@/utils/gameDataServer';
 import { formatSourceForDisplay } from './sourceUtils';
@@ -224,9 +225,12 @@ function extractAcValue(
   return 10;
 }
 
-function cleanSpellName(spellRef: string): string {
+function cleanSpellName(spellRef: RawSpellRef): string {
+  // Some lists hold `{ entry, hidden }` objects instead of plain strings.
+  const text =
+    typeof spellRef === 'string' ? spellRef : (spellRef?.entry ?? '');
   // Remove {@spell name|source} tags → just the name
-  return spellRef.replace(/\{@spell\s+([^|}]+)(?:\|[^}]*)?\}/g, '$1').trim();
+  return text.replace(/\{@spell\s+([^|}]+)(?:\|[^}]*)?\}/g, '$1').trim();
 }
 
 function processSpellcasting(raw: RawSpellcasting[]): ProcessedSpellcasting[] {

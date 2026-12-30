@@ -59,4 +59,32 @@ describe('processMonster spellcasting', () => {
       '1e': ['darkness', 'levitate (self only)'],
     });
   });
+
+  test('reads hidden spell entries stored as objects', () => {
+    // 5etools data holds these objects despite the string[] typing.
+    const hidden = (entry: string) =>
+      ({ entry, hidden: true }) as unknown as string;
+    const m = processMonster(
+      makeRaw({
+        spellcasting: [
+          {
+            name: 'Spellcasting',
+            headerEntries: ['Its spellcasting ability is Intelligence.'],
+            will: [hidden('{@spell Shocking Grasp}')],
+            daily: { '1': [hidden('{@spell fire storm}')] },
+            spells: {
+              '1': {
+                slots: 2,
+                spells: ['{@spell shield}', hidden('{@spell Shield}')],
+              },
+            },
+          },
+        ],
+      })
+    );
+    const [entry] = m.spellcastingEntries ?? [];
+    expect(entry.will).toEqual(['Shocking Grasp']);
+    expect(entry.daily).toEqual({ '1': ['fire storm'] });
+    expect(entry.spells['1'].spells).toEqual(['shield', 'Shield']);
+  });
 });

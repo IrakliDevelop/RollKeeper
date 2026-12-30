@@ -124,6 +124,12 @@ export interface RawMonsterData {
   hasToken?: boolean;
 }
 
+/**
+ * A 5etools spell list entry. The lists are typed as strings, but some
+ * monsters store hidden entries as `{ entry, hidden }` objects.
+ */
+export type RawSpellRef = string | { entry: string; hidden?: boolean };
+
 export interface RawSpellcasting {
   name: string;
   type?: string;
