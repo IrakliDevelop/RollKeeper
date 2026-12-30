@@ -65,7 +65,11 @@ describe('TurnControl', () => {
     renderControl();
     const grip = screen.getByRole('button', { name: 'Move turn bar' });
     fireEvent.pointerDown(grip, { button: 0, clientX: 0, clientY: 0 });
-    fireEvent.pointerMove(document, { clientX: 200, clientY: 150 });
+    fireEvent.pointerMove(document, {
+      buttons: 1,
+      clientX: 200,
+      clientY: 150,
+    });
     fireEvent.pointerUp(document);
 
     const bar = screen.getByTestId('turn-control');
@@ -119,5 +123,22 @@ describe('TurnControl', () => {
     const bar = screen.getByTestId('turn-control');
     expect(bar.style.left).toBe(`${window.innerWidth - 8}px`);
     expect(bar.style.top).toBe(`${window.innerHeight - 8}px`);
+  });
+
+  it('stops following the pointer once no button is held', () => {
+    renderControl();
+    const grip = screen.getByRole('button', { name: 'Move turn bar' });
+    fireEvent.pointerDown(grip, { button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(document, { buttons: 1, clientX: 100, clientY: 90 });
+    // The release was lost; the next move arrives with no button held.
+    fireEvent.pointerMove(document, { buttons: 0, clientX: 300, clientY: 300 });
+    fireEvent.pointerMove(document, { buttons: 0, clientX: 400, clientY: 400 });
+
+    const bar = screen.getByTestId('turn-control');
+    expect(bar.style.left).toBe('100px');
+    expect(bar.style.top).toBe('90px');
+    expect(
+      JSON.parse(localStorage.getItem(TURN_CONTROL_POSITION_KEY)!)
+    ).toEqual({ x: 100, y: 90 });
   });
 });

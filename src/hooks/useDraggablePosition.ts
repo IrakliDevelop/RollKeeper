@@ -118,6 +118,13 @@ export function useDraggablePosition<T extends HTMLElement = HTMLDivElement>(
   const handlePointerMove = useCallback(
     (e: PointerEvent) => {
       if (!dragRef.current) return;
+      // No button held: the release never reached us (lost focus, a gesture
+      // the OS took over). End the drag instead of following the pointer.
+      if (e.buttons === 0) {
+        dragRef.current = null;
+        writeStored(storageKey, latest.current);
+        return;
+      }
       apply(
         clampToWindow({
           x: e.clientX - dragRef.current.dx,
@@ -125,7 +132,7 @@ export function useDraggablePosition<T extends HTMLElement = HTMLDivElement>(
         })
       );
     },
-    [apply, clampToWindow]
+    [apply, clampToWindow, storageKey]
   );
 
   const handlePointerUp = useCallback(() => {
@@ -140,6 +147,8 @@ export function useDraggablePosition<T extends HTMLElement = HTMLDivElement>(
     (e: ReactPointerEvent) => {
       if (e.button !== 0) return;
       e.preventDefault();
+      const target = e.currentTarget as Element;
+      target.setPointerCapture?.(e.pointerId);
       const rect = containerRef.current?.getBoundingClientRect();
       dragRef.current = {
         dx: e.clientX - (rect?.left ?? 0),
@@ -164,6 +173,7 @@ export function useDraggablePosition<T extends HTMLElement = HTMLDivElement>(
   );
 
   const reset = useCallback(() => {
+    dragRef.current = null;
     apply(null);
     writeStored(storageKey, null);
   }, [apply, storageKey]);
