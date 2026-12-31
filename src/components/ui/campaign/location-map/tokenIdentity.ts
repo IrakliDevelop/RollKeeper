@@ -64,3 +64,13 @@ export function playerTokenCharacterId(
     return characterId;
   return undefined;
 }
+
+/**
+ * Whether the player surface may delete this element locally. Combatant
+ * tokens (including party tokens the DM placed on the player's layer) stay
+ * the DM's: the relay rejects a player's remove, so deleting one would only
+ * flicker it away and leave a dead entry in the player's undo history.
+ */
+export function playerCanRemove(el: Readonly<CanvasElement>): boolean {
+  return (el as { tokenKind?: unknown }).tokenKind !== COMBATANT_TOKEN_KIND;
+}

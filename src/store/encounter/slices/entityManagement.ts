@@ -58,9 +58,9 @@ export const createEntityManagementSlice: EncounterSlice<
             added.push(entity);
           }
           if (!added.length) return encounter;
-          const currentId = getSortedEntities(encounter.entities)[
-            encounter.currentTurn
-          ]?.id;
+          // currentTurn indexes the stored list, which the tracker may have
+          // appended to without sorting.
+          const currentId = encounter.entities[encounter.currentTurn]?.id;
           const entities = getSortedEntities([...encounter.entities, ...added]);
           const currentTurn = Math.max(
             0,

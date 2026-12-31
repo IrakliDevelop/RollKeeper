@@ -102,6 +102,25 @@ describe('map combat', () => {
       entities: [{ id: bystander.id }, { id: enemy.id }, { id: player.id }],
     });
   });
+
+  it('keeps the current turn when the tracker list is out of initiative order', () => {
+    const store = useEncounterStore.getState();
+    store.startMapCombat(CAMPAIGN, MAP, [player, enemy]);
+    const id = useBattleMapStore.getState().getBattleMap(CAMPAIGN, MAP)!
+      .linkedEncounterIds[0];
+    // The tracker appends mid-fight without sorting.
+    store.addEntity(
+      id,
+      createMockEncounterEntity({ id: 'late', initiative: 30 })
+    );
+    store.nextTurn(id);
+    expect(store.getEncounter(id)?.entities[1].id).toBe(player.id);
+
+    store.addMapCombatants(id, [bystander]);
+
+    const encounter = store.getEncounter(id)!;
+    expect(encounter.entities[encounter.currentTurn].id).toBe(player.id);
+  });
 });
 
 describe('tracker changes in a map fight', () => {
