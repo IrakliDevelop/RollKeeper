@@ -79,12 +79,12 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('DM battle maps page', () => {
+describe('DM maps page', () => {
   it('shows the loading line before hydration', () => {
     mocks.hydrated.value = false;
     render(<CampaignBattleMapsPage />);
 
-    const loading = screen.getByText('Loading battle maps…');
+    const loading = screen.getByText('Loading maps…');
     expect(loading).toHaveClass('text-muted');
     expect(loading).not.toHaveClass('animate-pulse');
     expect(document.querySelector('.animate-pulse')).toBeNull();
@@ -94,14 +94,14 @@ describe('DM battle maps page', () => {
     const user = userEvent.setup();
     render(<CampaignBattleMapsPage />);
 
-    const heading = screen.getByText('Add your first battle map');
+    const heading = screen.getByText('Add your first map');
     expect(heading).toHaveClass('type-subheading', 'text-heading');
     const line = screen.getByText(
-      'Upload a map image to run encounters on and share with your players.'
+      'Upload a map image for the party to explore.'
     );
     expect(line).toHaveClass('type-body', 'text-muted');
 
-    const buttons = screen.getAllByRole('button', { name: 'New battle map' });
+    const buttons = screen.getAllByRole('button', { name: 'New map' });
     const emptyAction = buttons.find(b => b.closest('main'));
     expect(emptyAction).toBeDefined();
     expect(emptyAction).toHaveAttribute('data-variant', 'secondary');
@@ -111,19 +111,17 @@ describe('DM battle maps page', () => {
 
     await user.click(emptyAction!);
     expect(
-      await screen.findByRole('dialog', { name: 'New battle map' })
+      await screen.findByRole('dialog', { name: 'New map' })
     ).toBeInTheDocument();
   });
 
   it('labels the name field and reaches the image picker by keyboard', async () => {
     const user = userEvent.setup();
     render(<CampaignBattleMapsPage />);
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
 
     const name = await screen.findByRole('textbox', { name: /^Name/ });
-    expect(name).toHaveAttribute('placeholder', 'Goblin ambush');
+    expect(name).toHaveAttribute('placeholder', 'Riverside tavern');
     await waitFor(() => expect(name).toHaveFocus());
     expect(
       screen.getByRole('group', { name: 'Map image' })
@@ -142,12 +140,10 @@ describe('DM battle maps page', () => {
     clickSpy.mockRestore();
   });
 
-  it('keeps Create battle map disabled until a name and an image are set', async () => {
+  it('keeps Create map disabled until a name and an image are set', async () => {
     const user = userEvent.setup();
     render(<CampaignBattleMapsPage />);
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
 
     const fileInput = document.querySelector(
       'input[type="file"]'
@@ -157,7 +153,7 @@ describe('DM battle maps page', () => {
 
     const name = await screen.findByRole('textbox', { name: /^Name/ });
     await user.type(name, 'Cellar');
-    const submit = screen.getByRole('button', { name: 'Create battle map' });
+    const submit = screen.getByRole('button', { name: 'Create map' });
     expect(submit).toBeDisabled();
     const onSubmit = vi.fn();
     const form = document.querySelector('form') as HTMLFormElement;
@@ -175,18 +171,14 @@ describe('DM battle maps page', () => {
     expect(
       screen.getByRole('button', { name: 'Change image' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Create battle map' })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create map' })).toBeEnabled();
   });
 
   it('shows the upload error and clears it when the dialog closes', async () => {
     const user = userEvent.setup();
     vi.mocked(uploadAsset).mockRejectedValue(new Error('boom'));
     render(<CampaignBattleMapsPage />);
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
 
     await user.type(
       await screen.findByRole('textbox', { name: /^Name/ }),
@@ -196,7 +188,7 @@ describe('DM battle maps page', () => {
       document.querySelector('input[type="file"]') as HTMLInputElement,
       new File(['x'], 'ambush.png', { type: 'image/png' })
     );
-    await user.click(screen.getByRole('button', { name: 'Create battle map' }));
+    await user.click(screen.getByRole('button', { name: 'Create map' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(
@@ -204,17 +196,13 @@ describe('DM battle maps page', () => {
     );
     expect(alert).toHaveClass('text-blood-text');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Create battle map' })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create map' })).toBeEnabled();
     expect(mocks.push).not.toHaveBeenCalled();
     expect(useBattleMapStore.getState().battleMaps.K7QX2M ?? {}).toEqual({});
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
 
     expect(await screen.findByRole('textbox', { name: /^Name/ })).toHaveValue(
       ''
@@ -234,9 +222,7 @@ describe('DM battle maps page', () => {
       })
     );
     render(<CampaignBattleMapsPage />);
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
     await user.type(
       await screen.findByRole('textbox', { name: /^Name/ }),
       'Cellar'
@@ -245,22 +231,18 @@ describe('DM battle maps page', () => {
       document.querySelector('input[type="file"]') as HTMLInputElement,
       new File(['x'], 'ambush.png', { type: 'image/png' })
     );
-    await user.click(screen.getByRole('button', { name: 'Create battle map' }));
+    await user.click(screen.getByRole('button', { name: 'Create map' }));
 
     const submit = await screen.findByRole('button', { name: 'Uploading…' });
     expect(submit).toBeDisabled();
-    expect(
-      screen.queryByRole('button', { name: 'Create battle map' })
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Create map' })).toBeNull();
 
     rejectUpload(new Error('boom'));
     expect(await screen.findByRole('alert')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Create battle map' })
-    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Create map' })).toBeEnabled();
   });
 
-  describe('creating a battle map', () => {
+  describe('creating a map', () => {
     beforeEach(() => {
       vi.stubGlobal(
         'Image',
@@ -284,9 +266,7 @@ describe('DM battle maps page', () => {
       const user = userEvent.setup();
       vi.mocked(uploadAsset).mockResolvedValue('/uploads/cellar.png');
       render(<CampaignBattleMapsPage />);
-      await user.click(
-        screen.getAllByRole('button', { name: 'New battle map' })[0]
-      );
+      await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
       await user.type(
         await screen.findByRole('textbox', { name: /^Name/ }),
         'Cellar'
@@ -295,9 +275,7 @@ describe('DM battle maps page', () => {
         document.querySelector('input[type="file"]') as HTMLInputElement,
         new File(['x'], 'cellar.png', { type: 'image/png' })
       );
-      await user.click(
-        screen.getByRole('button', { name: 'Create battle map' })
-      );
+      await user.click(screen.getByRole('button', { name: 'Create map' }));
 
       await waitFor(() => expect(mocks.push).toHaveBeenCalledTimes(1));
       const maps = Object.values(
@@ -316,26 +294,26 @@ describe('DM battle maps page', () => {
     });
   });
 
-  it('lists saved battle maps as cards', () => {
+  it('lists saved maps as cards', () => {
     useBattleMapStore.setState({
       battleMaps: { K7QX2M: { 'bm-1': BATTLE_MAP } },
     });
     render(<CampaignBattleMapsPage />);
 
-    expect(screen.queryByText('Add your first battle map')).toBeNull();
+    expect(screen.queryByText('Add your first map')).toBeNull();
     expect(
       screen.getByRole('link', { name: 'Goblin Ambush' })
     ).toBeInTheDocument();
   });
 
-  describe('deleting a battle map', () => {
+  describe('deleting a map', () => {
     beforeEach(() => {
       useBattleMapStore.setState({
         battleMaps: { K7QX2M: { 'bm-1': BATTLE_MAP } },
       });
     });
 
-    it('removes the battle map and calls the delete API once confirmed', async () => {
+    it('removes the map and calls the delete API once confirmed', async () => {
       const fetchSpy = vi
         .spyOn(globalThis, 'fetch')
         .mockResolvedValue(new Response(null));
@@ -345,7 +323,7 @@ describe('DM battle maps page', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Delete Goblin Ambush' })
       );
-      await clickConfirmDialogButton('Delete battle map');
+      await clickConfirmDialogButton('Delete map');
 
       expect(
         useBattleMapStore.getState().battleMaps.K7QX2M?.['bm-1']
@@ -357,7 +335,7 @@ describe('DM battle maps page', () => {
       expect(JSON.parse(init?.body as string)).toEqual({ dmId: 'dm-test-1' });
     });
 
-    it('keeps the battle map and sends nothing when the confirm is cancelled', async () => {
+    it('keeps the map and sends nothing when the confirm is cancelled', async () => {
       const fetchSpy = vi
         .spyOn(globalThis, 'fetch')
         .mockResolvedValue(new Response(null));
@@ -382,7 +360,7 @@ describe('DM battle maps page', () => {
     const old = [
       'New Battle Map',
       'Battle Map Name',
-      'No battle maps yet',
+      'No maps yet',
       'Upload a map to get started.',
       'Failed to upload image',
       'PNG, JPG, or WebP',
@@ -394,9 +372,7 @@ describe('DM battle maps page', () => {
     const text = () => document.body.textContent ?? '';
     for (const s of old) expect(text()).not.toContain(s);
 
-    await user.click(
-      screen.getAllByRole('button', { name: 'New battle map' })[0]
-    );
+    await user.click(screen.getAllByRole('button', { name: 'New map' })[0]);
     await screen.findByRole('dialog');
     await user.upload(
       document.querySelector('input[type="file"]') as HTMLInputElement,

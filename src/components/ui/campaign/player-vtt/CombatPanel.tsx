@@ -60,6 +60,13 @@ export function CombatPanel({
   if (!state || !state.isActive) return null;
 
   if (collapsed) {
+    const current = state.turnOrder.find(
+      entry => entry.entityId === state.currentEntityId
+    );
+    const currentLabel =
+      current?.playerCharacterId === characterId
+        ? 'Your turn'
+        : current?.displayName;
     return (
       <Button
         ref={pillRef}
@@ -68,11 +75,14 @@ export function CombatPanel({
         aria-expanded={false}
         onClick={onToggleCollapsed}
         className={cn(
-          'bg-surface-elevated pointer-events-auto fixed left-4',
+          'bg-surface-elevated pointer-events-auto fixed left-4 max-w-[calc(100vw-9rem)] md:max-w-xs',
           PANEL_TOP
         )}
       >
-        Combat
+        <span className="shrink-0">Combat</span>{' '}
+        {currentLabel && (
+          <span className="text-muted truncate">{currentLabel}</span>
+        )}
       </Button>
     );
   }
@@ -81,7 +91,7 @@ export function CombatPanel({
     <div
       className={cn(
         OVERLAY_SURFACE,
-        'pointer-events-auto fixed left-4 flex w-[278px] flex-col overflow-hidden',
+        'pointer-events-auto fixed left-4 flex w-[min(278px,calc(100vw-2rem))] flex-col overflow-hidden',
         PANEL_TOP,
         PANEL_MAX_HEIGHT
       )}

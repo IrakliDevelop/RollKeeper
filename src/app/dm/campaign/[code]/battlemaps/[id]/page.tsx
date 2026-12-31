@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/forms/button';
 import { CampaignHeader } from '@/components/ui/campaign/CampaignHeader';
 import ErrorBoundary from '@/components/ui/feedback/ErrorBoundary';
 import DmLocationEditor from '@/components/ui/campaign/location-map/DmLocationEditor';
+import { MapPresentationControls } from '@/components/ui/campaign/dm-vtt/MapPresentationControls';
 import { DmVttScreen } from '@/components/ui/campaign/dm-vtt/DmVttScreen';
 import { VttErrorFallback } from '@/components/ui/campaign/dm-vtt/VttErrorFallback';
 import { useBattleMapMode } from '@/components/ui/campaign/dm-vtt/useBattleMapMode';
@@ -45,9 +46,7 @@ export default function BattleMapEditorPage() {
           It was deleted, or the link is out of date.
         </p>
         <Button asChild variant="ghost" leftIcon={<ArrowLeft size={16} />}>
-          <Link href={`/dm/campaign/${code}/battlemaps`}>
-            Back to battle maps
-          </Link>
+          <Link href={`/dm/campaign/${code}/battlemaps`}>Back to maps</Link>
         </Button>
       </div>
     );
@@ -57,6 +56,7 @@ export default function BattleMapEditorPage() {
     return (
       <ErrorBoundary fallback={<VttErrorFallback />}>
         <DmVttScreen
+          key={`${code}/${id}`}
           campaignCode={code}
           battleMapId={id}
           dmId={dmId}
@@ -84,7 +84,7 @@ export default function BattleMapEditorPage() {
       <CampaignHeader
         crumb={{
           href: `/dm/campaign/${code}/battlemaps`,
-          label: 'Battle maps',
+          label: 'Maps',
         }}
         title={
           <h1 className="type-heading text-heading truncate">
@@ -92,40 +92,32 @@ export default function BattleMapEditorPage() {
           </h1>
         }
         actions={
-          <div
-            role="group"
-            aria-label="Mode"
-            className="flex items-center gap-1"
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => handleModeChange('play')}
           >
-            <Button
-              variant="secondary"
-              size="sm"
-              selected={mode === 'setup'}
-              aria-pressed={mode === 'setup'}
-              onClick={() => handleModeChange('setup')}
-            >
-              Setup
-            </Button>
-            {/* The play branch returned above, so Play is never current here. */}
-            <Button
-              variant="secondary"
-              size="sm"
-              selected={false}
-              aria-pressed={false}
-              onClick={() => handleModeChange('play')}
-            >
-              Play
-            </Button>
-          </div>
+            Return to map
+          </Button>
         }
       />
 
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <DmLocationEditor
+          key={`${code}/${id}`}
           location={battleMap}
           campaignCode={code}
           dmId={dmId}
           mode="battlemap"
+          renderMapPresentation={status => (
+            <MapPresentationControls
+              campaignCode={code}
+              battleMapId={id}
+              dmId={dmId}
+              mapName={battleMap.name}
+              status={status}
+            />
+          )}
           onSave={handleSave}
           onSyncToPlayers={handleSyncToPlayers}
         />

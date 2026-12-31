@@ -33,6 +33,14 @@ function renderTopBar(overrides: Partial<typeof baseProps> = {}) {
 describe('DmVttTopBar', () => {
   beforeEach(() => {
     vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(
+          async () => new Response(JSON.stringify({ battleMap: null }))
+        )
+    );
+    vi.stubGlobal(
       'ResizeObserver',
       class {
         observe() {}
@@ -48,10 +56,11 @@ describe('DmVttTopBar', () => {
     vi.clearAllMocks();
   });
 
-  it('marks the current grid type and mode with aria-pressed', async () => {
+  it('marks the current grid type and opens the map editor', async () => {
     const user = userEvent.setup();
     const onSetGridMode = vi.fn();
-    renderTopBar({ onSetGridMode });
+    const onModeChange = vi.fn();
+    renderTopBar({ onSetGridMode, onModeChange });
 
     const grid = screen.getByRole('group', { name: 'Grid type' });
     const square = within(grid).getByRole('button', { name: 'Square' });
@@ -59,22 +68,18 @@ describe('DmVttTopBar', () => {
     expect(square).toHaveAttribute('aria-pressed', 'true');
     expect(hex).toHaveAttribute('aria-pressed', 'false');
 
-    const modeGroup = screen.getByRole('group', { name: 'Mode' });
-    const play = within(modeGroup).getByRole('button', { name: 'Play' });
-    const setup = within(modeGroup).getByRole('button', { name: 'Setup' });
-    expect(play).toHaveAttribute('aria-pressed', 'true');
-    expect(setup).toHaveAttribute('aria-pressed', 'false');
-
-    for (const button of [square, hex, play, setup]) {
+    const edit = screen.getByRole('button', { name: 'Edit map' });
+    for (const button of [square, hex, edit]) {
       expect(button).toHaveAttribute('data-variant', 'secondary');
     }
 
+    await user.click(edit);
+    expect(onModeChange).toHaveBeenCalledWith('setup');
     await user.click(hex);
     expect(onSetGridMode).toHaveBeenCalledWith('hex');
   });
 
   it.each([
-    ['live', 'Live'],
     ['connecting', 'Connecting…'],
     ['offline', 'Offline'],
     ['denied', 'Sync denied'],
@@ -86,17 +91,55 @@ describe('DmVttTopBar', () => {
     expect(screen.getByTestId('live-sync-chip')).toHaveTextContent(word);
   });
 
-  it('links back to battle maps and opens the TV display', async () => {
+  it('does not label a private relay connection as live for players', async () => {
+    renderTopBar();
+    expect(await screen.findByText('Players see: No map')).toBeInTheDocument();
+    expect(screen.queryByTestId('live-sync-chip')).toBeNull();
+  });
+
+  it('only updates what players see after a confirmed show or stop', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          battleMap: { activeBattleMapId: 'bm2', name: 'Tavern' },
+        })
+      )
+    );
+    renderTopBar();
+
+    expect(await screen.findByText('Players see: Tavern')).toBeInTheDocument();
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    await user.click(screen.getByRole('button', { name: 'Show to players' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't show the map"
+    );
+    expect(screen.queryByText('Players see: Crypt')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Show to players' }));
+    expect(await screen.findByText('Players see: Crypt')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Stop showing' }));
+    expect(await screen.findByText('Players see: No map')).toBeInTheDocument();
+    const [, stopRequest] = fetchMock.mock.calls.at(-1) ?? [];
+    expect(JSON.parse(String(stopRequest?.body))).toMatchObject({
+      expectedActiveBattleMapId: 'bm1',
+      data: { activeBattleMapId: null },
+    });
+  });
+
+  it('links back to maps and opens the TV display', async () => {
     const user = userEvent.setup();
     renderTopBar();
 
-    const back = screen.getByRole('link', { name: 'Back to battle maps' });
+    await user.click(screen.getByRole('button', { name: 'Maps' }));
+    const back = screen.getByRole('link', { name: 'All maps' });
     expect(back).toHaveAttribute('href', '/dm/campaign/ABC123/battlemaps');
     expect(back.querySelector('button')).toBeNull();
-    expect(
-      screen.queryByRole('button', { name: 'Back to battle maps' })
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back to maps' })).toBeNull();
 
+    await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Open TV display' }));
     expect(openTvDisplay).toHaveBeenCalledWith('ABC123', 'bm1', 'dm1');
   });

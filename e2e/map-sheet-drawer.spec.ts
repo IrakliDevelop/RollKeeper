@@ -9,6 +9,7 @@ import {
   waitForCharacterLoaded,
 } from './helpers';
 import {
+  showMapToPlayers,
   seedDm,
   createCampaign,
   joinCampaign,
@@ -241,9 +242,7 @@ test.describe('player map sheet drawer', () => {
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmPage);
 
     // ---- Player: real character, real join, open the map ----
     const characterUrl = await createCharacter(playerPage, CHARACTER_NAME);
@@ -753,9 +752,7 @@ test.describe('player map party limited view', () => {
       undefined,
       { timeout: 15_000 }
     );
-    await expect(dmPage.getByText('Live', { exact: true })).toBeVisible({
-      timeout: 20_000,
-    });
+    await showMapToPlayers(dmPage);
     await waitForElementSynced(dmPage, COMBATANT_TOKEN_ID);
 
     // ---- Player A: character + join ----

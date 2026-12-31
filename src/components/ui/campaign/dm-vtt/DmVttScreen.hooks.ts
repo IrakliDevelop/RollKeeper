@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/feedback/Toast';
 import { useNPCStore } from '@/store/npcStore';
 
+import { mapCastTokenOptions } from './mapCastPlacement';
 import { useCombatantTokens } from './useCombatantTokens';
 import { useCreatureDrawerState } from './useCreatureDrawerState';
 import { useDmVttActions } from './useDmVttActions';
@@ -18,6 +19,7 @@ import { useTokenIdentityUpdate } from './useTokenIdentityUpdate';
 
 import type { Viewport } from '@fieldnotes/core';
 import type { BattleMapConnectionStatus } from '@/lib/battlemapSync';
+import type { ConfigureTokenPlacement } from './combatantToken';
 import type { CampaignNPC } from '@/types/encounter';
 
 interface UseDmVttScreenOptions {
@@ -47,14 +49,38 @@ export function useDmVttScreen({
     battleMapId,
   });
 
+  const [viewport, setViewport] = useState<Viewport | null>(null);
+  const viewportRef = useRef<Viewport | null>(null);
+  viewportRef.current = viewport;
+  const [status, setStatus] = useState<BattleMapConnectionStatus>('connecting');
+  const getViewport = useCallback(() => viewportRef.current, []);
+  const configurePlacement = useCallback<ConfigureTokenPlacement>(
+    (entity, viewport) =>
+      mapCastTokenOptions({ campaignCode, battleMapId, viewport }, entity),
+    [campaignCode, battleMapId]
+  );
+  const getCanvasEl = useCallback(
+    () => viewportRef.current?.domLayer ?? null,
+    []
+  );
+
+  const placedIndex = useCombatantTokens(viewport?.store ?? null);
+
   const {
+    canPublish,
     encounter,
     followNote,
     activeEntity,
     handleNextTurn,
     handlePrevTurn,
     retryFailedInitiative,
-  } = useDmVttInitiative({ campaignCode, dmId, linkedEncounterIds });
+  } = useDmVttInitiative({
+    campaignCode,
+    dmId,
+    linkedEncounterIds,
+    battleMapId,
+    placedIndex: viewport ? placedIndex : undefined,
+  });
 
   const { onPlayersPoke, players } = useDmVttPlayersRefresh(
     campaignCode,
@@ -94,6 +120,7 @@ export function useDmVttScreen({
     dmId,
     encounter,
     onViewNPC,
+    onViewPlayer,
   });
 
   // Each players refresh (mount, poke, fallback poll) also re-sends an
@@ -105,18 +132,6 @@ export function useDmVttScreen({
   }, [players, retryFailedInitiative, retryFailedEffects]);
 
   const { toasts, addToast, dismissToast } = useToast();
-
-  const [viewport, setViewport] = useState<Viewport | null>(null);
-  const viewportRef = useRef<Viewport | null>(null);
-  viewportRef.current = viewport;
-  const [status, setStatus] = useState<BattleMapConnectionStatus>('connecting');
-  const getViewport = useCallback(() => viewportRef.current, []);
-  const getCanvasEl = useCallback(
-    () => viewportRef.current?.domLayer ?? null,
-    []
-  );
-
-  const placedIndex = useCombatantTokens(viewport?.store ?? null);
 
   const {
     pendingPlacement,
@@ -132,12 +147,18 @@ export function useDmVttScreen({
     status,
     linkedEntities,
     getViewport,
+    configurePlacement,
     addToast,
   });
+
+  useEffect(() => {
+    if (encounter?.isActive) setStudioTab('initiative');
+  }, [encounter?.isActive, setStudioTab]);
 
   const { drag, startDrag, wasDrag } = useDmVttDragPlacement({
     status,
     getViewport,
+    configurePlacement,
     getCanvasEl,
     addToast,
     selectEntity,
@@ -161,6 +182,7 @@ export function useDmVttScreen({
     linkedEncounterIds,
     linkedEntities,
     placedIndex,
+    canPublish,
     encounter,
     followNote,
     activeEntity,
@@ -199,6 +221,7 @@ export function useDmVttScreen({
     creatureDrawer,
     // Looked up at render time so each poke-driven players refresh
     // live-updates an open dialog (same freshness as the encounter page).
+    players,
     playerDialog: {
       player: players.find(p => p.playerId === viewingPlayerId) ?? null,
       onClose: () => setViewingPlayerId(null),

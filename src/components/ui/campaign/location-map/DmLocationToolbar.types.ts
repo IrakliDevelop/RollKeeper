@@ -44,6 +44,7 @@ export interface DmLocationToolbarProps {
   /** Whether the battle map is currently shared with players (battlemap mode only) */
   sharedWithPlayers?: boolean;
   onToggleShareWithPlayers?: () => void;
+  mapPresentation?: ReactNode;
   /** Add a map image onto the locked map layer (battlemap mode only). */
   onPickMapImage?: () => void;
   /** Whether arrange-maps mode is active (battlemap mode only). */

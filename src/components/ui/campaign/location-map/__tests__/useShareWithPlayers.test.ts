@@ -7,6 +7,7 @@ import { useActiveBattleMapId } from '@/hooks/useActiveBattleMapId';
 import { mockFetchResponse, resetFetch } from '@/test/mocks/fetch';
 
 vi.mock('@/hooks/useActiveBattleMapId', () => ({
+  notifyBattleMapPresentation: vi.fn(),
   useActiveBattleMapId: vi.fn(() => null),
 }));
 

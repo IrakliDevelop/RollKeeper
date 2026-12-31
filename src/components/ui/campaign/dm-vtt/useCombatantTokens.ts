@@ -20,31 +20,40 @@ export function combatantTokenIndex(
 
 /**
  * Live placed-state index. Recomputes on membership changes only
- * (add/remove/clear) — position updates during drags don't re-render.
+ * including a DM adopting a player token in place. Drags keep the same index.
  */
 export function useCombatantTokens(
   store: ElementStore | null
 ): Map<string, string[]> {
-  const [index, setIndex] = useState<Map<string, string[]>>(() =>
-    store ? combatantTokenIndex(store) : new Map()
-  );
+  const [snapshot, setSnapshot] = useState(() => ({
+    store,
+    index: store ? combatantTokenIndex(store) : new Map<string, string[]>(),
+  }));
 
   useEffect(() => {
     if (!store) {
-      setIndex(new Map());
+      setSnapshot({ store, index: new Map() });
       return;
     }
-    const recompute = () => setIndex(combatantTokenIndex(store));
+    const recompute = () =>
+      setSnapshot({ store, index: combatantTokenIndex(store) });
     recompute();
     const unsubs = [
       store.on('add', recompute),
       store.on('remove', recompute),
       store.on('clear', recompute),
+      store.on('batch', recompute),
+      store.on('update', ({ previous, current }) => {
+        const before = isCombatantToken(previous) ? previous.entityId : null;
+        const after = isCombatantToken(current) ? current.entityId : null;
+        if (before !== after) recompute();
+      }),
     ];
     return () => unsubs.forEach(u => u());
   }, [store]);
 
-  return index;
+  if (snapshot.store === store) return snapshot.index;
+  return store ? combatantTokenIndex(store) : new Map();
 }
 
 /** The entity behind the first combatant token in a selection, if any. */

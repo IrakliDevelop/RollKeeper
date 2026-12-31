@@ -417,7 +417,7 @@ describe('CombatPanel', () => {
       />
     );
 
-    const pill = screen.getByRole('button', { name: 'Combat' });
+    const pill = screen.getByRole('button', { name: 'Combat Goblin' });
     expect(pill).toHaveAttribute('aria-expanded', 'false');
     expect(pill).not.toHaveAttribute('title');
     expect(screen.queryByText('INIT')).not.toBeInTheDocument();
@@ -468,10 +468,12 @@ describe('CombatPanel', () => {
       screen.getByRole('button', { name: 'Collapse combat panel' })
     );
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Combat' })).toHaveFocus()
+      expect(
+        screen.getByRole('button', { name: 'Combat Goblin' })
+      ).toHaveFocus()
     );
 
-    await user.click(screen.getByRole('button', { name: 'Combat' }));
+    await user.click(screen.getByRole('button', { name: 'Combat Goblin' }));
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Collapse combat panel' })

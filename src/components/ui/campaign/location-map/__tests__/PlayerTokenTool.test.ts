@@ -194,6 +194,27 @@ describe('PlayerTokenTool sizing', () => {
     expect(el.index).toBe(TOKEN_ELEMENT_INDEX);
   });
 
+  it('does not place a second token when the DM has already placed this character', () => {
+    const { ctx, added, elements } = fakeCtx();
+    const partyToken = {
+      id: 'party-1',
+      tokenKind: 'combatant',
+      characterId: 'char-1',
+      entityId: 'actor-1',
+    } as unknown as CanvasElement;
+    elements.push(partyToken);
+    const tool = new PlayerTokenTool(
+      '#12855C',
+      { current: null },
+      { current: 'char-1' }
+    );
+
+    tool.onPointerDown(down(10, 10), ctx);
+
+    expect(added).toHaveLength(0);
+    expect(ctx.switchTool).toHaveBeenCalledWith('select');
+  });
+
   it('places an unstamped token when no characterId is known', () => {
     const { ctx, added } = fakeCtx();
     const tool = new PlayerTokenTool(

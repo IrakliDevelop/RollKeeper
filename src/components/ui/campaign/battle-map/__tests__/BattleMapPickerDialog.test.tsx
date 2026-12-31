@@ -114,7 +114,7 @@ describe('BattleMapPickerDialog', () => {
     expect(pushMock).not.toHaveBeenCalled();
   });
 
-  it('creates a named blank map, links it, stamps setup mode, navigates', () => {
+  it('creates a named blank map, links it and navigates', () => {
     renderDialog();
     fireEvent.change(screen.getByLabelText('New battle map name'), {
       target: { value: 'Cave of Chaos' },
@@ -127,9 +127,6 @@ describe('BattleMapPickerDialog', () => {
     expect(created).toBeDefined();
     expect(created?.linkedEncounterIds).toContain('e1');
     expect(created?.mapImageUrl).toBe('');
-    expect(
-      localStorage.getItem(`rollkeeper-battlemap-mode:${created?.id}`)
-    ).toBe('setup');
     expect(pushMock).toHaveBeenCalledWith(
       `/dm/campaign/ABC123/battlemaps/${created?.id}`
     );

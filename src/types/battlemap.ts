@@ -1,5 +1,6 @@
 import type { CameraView } from '@fieldnotes/core';
 import type { InventoryItem, MagicItem } from './character';
+import type { EncounterEntity } from './encounter';
 import type {
   AppliedCustomFogAppearanceV2,
   ProjectedCustomFogAppearanceV2,
@@ -196,6 +197,12 @@ export interface BattleMap {
   gridEnabled: boolean;
   gridSettings?: GridSettings;
   linkedEncounterIds: string[];
+  /** Map cast stored in DM state independently of initiative. */
+  actors?: EncounterEntity[];
+  /** Default DM-only audience for newly placed tokens from these map actors. */
+  hiddenActorIds?: Partial<Record<string, true>>;
+  /** The encounter created for the current fight on this map. */
+  combatEncounterId?: string;
   cameraViews?: SavedCameraView[];
   fogAppearance?: FogAppearance;
   /** Marker detail records keyed by their `ref` (see `MarkerDetail.id`).

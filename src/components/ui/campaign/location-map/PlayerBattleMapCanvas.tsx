@@ -47,6 +47,7 @@ import { toExportViewport } from './battleMapExport';
 import { canvasAssetResolver } from './canvasAssets';
 import { useBoardTheme } from './useBoardTheme';
 import { fitPlayerCamera } from './playerCameraFit';
+import { playerTokenCharacterId } from './tokenIdentity';
 import { PlayerHandTool } from './PlayerHandTool';
 import { PlayerEraserTool } from './PlayerEraserTool';
 import {
@@ -89,7 +90,6 @@ import { attachFocusReceiver } from './focusSync';
 import {
   PlayerTokenTool,
   PlayerTemplateTool,
-  PLAYER_TOKEN_KIND,
   tokenColorForId,
   tokenAvatarUrl,
   buildCircularTokenUrl,
@@ -285,6 +285,7 @@ export function PlayerToolbar({
                   ref={setToolRef(name)}
                   variant="ghost"
                   size="sm"
+                  disabled={name === 'token' && hasOwnToken}
                   selected={activeTool === name}
                   aria-pressed={activeTool === name}
                   onClick={() => setTool(name)}
@@ -350,7 +351,10 @@ export function PlayerToolbar({
             Width 0 so the options row never widens the island (tools would
             shift on every tool switch); min-w-full stretches it back to the
             tool row's width and the row wraps. */}
-        <div className="border-divider w-0 min-w-full border-t empty:hidden [&>div]:border-b-0">
+        <div
+          hidden={activeTool === 'hand' && !needsTokenHint}
+          className="border-divider w-0 min-w-full border-t empty:hidden [&>div]:border-b-0"
+        >
           <DmLocationToolOptions
             mode="battlemap"
             movementControls={movementControls}
@@ -418,6 +422,31 @@ export function PlayerBattleMapCanvas({
   // `characterId` (this route's prop) has already moved on — resolving to
   // null (→ the tool's own 30 ft default) until the store catches up avoids
   // stamping a path with the wrong character's name/speed.
+  // Local input lock only. Never publish this flag to the DM's player layer.
+  const waitingForTurn = Boolean(
+    initiative?.isActive &&
+      !initiative.turnOrder.some(
+        entry =>
+          entry.entityId === initiative.currentEntityId &&
+          entry.playerCharacterId === characterId
+      )
+  );
+  const waitingRef = useRef(waitingForTurn);
+  waitingRef.current = waitingForTurn;
+  useEffect(() => {
+    if (!viewport) return;
+    const layerId = playerLayerId(characterId);
+    if (!viewport.layerManager.getLayer(layerId)) return;
+    viewport.layerManager.updateLayerDirect(layerId, {
+      locked: waitingForTurn,
+    });
+    if (waitingForTurn) {
+      viewport.toolManager.getTool<SelectTool>('select')?.setSelection([]);
+      viewport.setTool('hand');
+    }
+    viewport.requestRender();
+  }, [viewport, characterId, waitingForTurn]);
+
   const ownMovementRef = useRef<MovementResolution | null>(null);
   const character = useCharacterStore(s => s.character);
   useEffect(() => {
@@ -582,18 +611,14 @@ export function PlayerBattleMapCanvas({
   const sheetTokens = useMemo(
     () => ({
       isActivatable: (el: Readonly<CanvasElement>) => {
-        const rec = el as Partial<{ tokenKind: unknown; characterId: unknown }>;
-        if (
-          rec.tokenKind !== PLAYER_TOKEN_KIND ||
-          typeof rec.characterId !== 'string'
-        )
-          return false;
-        return rec.characterId === characterId
+        const id = playerTokenCharacterId(el);
+        if (!id) return false;
+        return id === characterId
           ? onOpenOwnSheetRef.current !== undefined
           : onOpenPartySheetRef.current !== undefined;
       },
       onActivate: (e: ElementActivationEvent) => {
-        const id = (e.element as Partial<{ characterId: string }>).characterId;
+        const id = playerTokenCharacterId(e.element);
         if (!id) return;
         if (id === characterId) onOpenOwnSheetRef.current?.();
         else onOpenPartySheetRef.current?.(id);
@@ -607,7 +632,8 @@ export function PlayerBattleMapCanvas({
     gesture: 'single',
     markerDetails: publishedMarkers,
     onActivateMarker: handleMarkerActivate,
-    isExtraActivatable: isCombatantToken,
+    isExtraActivatable: element =>
+      isCombatantToken(element) && !playerTokenCharacterId(element),
     onActivateExtra: handleShopTokenActivate,
     sheetTokens,
   });
@@ -779,7 +805,11 @@ export function PlayerBattleMapCanvas({
       layers: {
         applyLayer: makeApplyRemoteLayer(vp, 'player', {
           ownLayerId,
-          onApplied: () => vp.requestRender(),
+          onApplied: () => {
+            if (waitingRef.current)
+              vp.layerManager.updateLayerDirect(ownLayerId, { locked: true });
+            vp.requestRender();
+          },
         }),
       },
       onStatus: s => {

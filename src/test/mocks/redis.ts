@@ -235,6 +235,24 @@ export const mockRedis = {
 
   // Emulates the production Lua scripts atomically against the in-memory maps.
   eval: vi.fn(async (script: string, keys: string[], args: string[]) => {
+    if (script.includes('campaign-shared-state-cas')) {
+      const [conditionKey, destinationKey] = keys;
+      const [expectedJson, next] = args;
+      const raw = store.get(conditionKey);
+      if (!raw) return 0;
+      const current = JSON.parse(raw);
+      const expected = Object.entries(JSON.parse(expectedJson));
+      if (expected.some(([field, value]) => current?.[field] !== value))
+        return 0;
+      const [, , , mapId, updatedAt] = args;
+      if (mapId) {
+        const saved = JSON.parse(store.get(destinationKey) ?? 'null');
+        if (saved?.battleMapId === mapId && saved.updatedAt > updatedAt)
+          return 0;
+      }
+      store.set(destinationKey, next);
+      return 1;
+    }
     if (script.includes('campaign-player-cas-v1')) {
       const [playerKey, playersKey, removedKey] = keys;
       const [

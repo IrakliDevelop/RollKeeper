@@ -20,6 +20,7 @@ const KEY_MOVES: Record<string, [number, number]> = {
 };
 
 interface TurnControlProps {
+  primary?: boolean;
   round: number;
   activeName: string;
   onNext: () => void;
@@ -36,6 +37,7 @@ interface TurnControlProps {
  * focused); the spot is saved per device. Double-click or Home docks it again.
  */
 export function TurnControl({
+  primary = true,
   round,
   activeName,
   onNext,
@@ -100,7 +102,7 @@ export function TurnControl({
       </Tooltip>
 
       <Button
-        variant="primary"
+        variant={primary ? 'primary' : 'secondary'}
         size="sm"
         onClick={onNext}
         rightIcon={<Play size={16} />}

@@ -65,15 +65,26 @@ export function useDmInitiativeSync({
   }, [campaignCode, pushInitiative]);
 
   const pushInitiativeRequest = useCallback(
-    async (data: InitiativeRollRequest | null) => {
+    async (data: InitiativeRollRequest | null, clearRequestId?: string) => {
       try {
-        await fetch(`/api/campaign/${campaignCode}/shared`, {
+        const response = await fetch(`/api/campaign/${campaignCode}/shared`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ feature: 'initiativeRequest', data, dmId }),
+          headers: {
+            'Content-Type': 'application/json',
+            'x-rollkeeper-csrf': '1',
+          },
+          body: JSON.stringify({
+            feature: 'initiativeRequest',
+            data,
+            dmId,
+            clearRequestId,
+          }),
+          keepalive: data === null,
         });
+        return response.ok;
       } catch (err) {
         console.warn('Failed to push initiative request:', err);
+        return false;
       }
     },
     [campaignCode, dmId]

@@ -42,12 +42,29 @@ const params = { params: Promise.resolve({ code: CODE }) };
 describe('membership-aware relay authority minting', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis(`campaign:${CODE}:shared:battlemap`, {
+      activeBattleMapId: 'map-a',
+    });
     vi.clearAllMocks();
     delete process.env.BATTLEMAP_FOG_PROTOCOL_REQUIRED;
     process.env.BATTLEMAP_RELAY_SECRET = 'synthetic-relay-secret';
     authorizeCampaignMembershipRoute.mockResolvedValue({ mode: 'legacy' });
     seedRedis(`campaign:${CODE}`, { dmId: 'dm-a', campaignName: 'Synthetic' });
     seedRedisSet(`campaign:${CODE}:players`, ['legacy-a', 'stale-a']);
+  });
+
+  it('refuses a private map even when a player labels it a location', async () => {
+    const response = await POST(
+      request({
+        role: 'player',
+        battleMapId: 'next-map',
+        playerId: 'legacy-a',
+        kind: 'location',
+      }),
+      params
+    );
+    expect(response.status).toBe(404);
+    expect(mockRedis.zadd).not.toHaveBeenCalled();
   });
 
   it('keeps untouched campaigns on byte-compatible Redis membership', async () => {
@@ -157,6 +174,9 @@ describe('membership-aware relay authority minting', () => {
 describe('live map room registration', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis(`campaign:${CODE}:shared:battlemap`, {
+      activeBattleMapId: 'map-a',
+    });
     vi.clearAllMocks();
     delete process.env.BATTLEMAP_FOG_PROTOCOL_REQUIRED;
     process.env.BATTLEMAP_RELAY_SECRET = 'synthetic-relay-secret';
@@ -182,6 +202,7 @@ describe('live map room registration', () => {
   });
 
   it('tags a location room in the registry when the request says kind: location', async () => {
+    seedRedis(`campaign:${CODE}:location:loc-a`, { id: 'loc-a' });
     const response = await POST(
       request({
         role: 'player',
@@ -263,6 +284,9 @@ describe('live map room registration', () => {
 describe('fog protocol capability gate', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis(`campaign:${CODE}:shared:battlemap`, {
+      activeBattleMapId: 'map-a',
+    });
     vi.clearAllMocks();
     process.env.BATTLEMAP_RELAY_SECRET = 'synthetic-relay-secret';
     authorizeCampaignMembershipRoute.mockResolvedValue({ mode: 'legacy' });
@@ -373,6 +397,9 @@ describe('fog protocol capability gate', () => {
 describe('fog appearance token metadata', () => {
   beforeEach(() => {
     resetRedis();
+    seedRedis(`campaign:${CODE}:shared:battlemap`, {
+      activeBattleMapId: 'map-a',
+    });
     vi.clearAllMocks();
     delete process.env.BATTLEMAP_FOG_PROTOCOL_REQUIRED;
     process.env.BATTLEMAP_RELAY_SECRET = 'synthetic-relay-secret';

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { buildEntityActions } from '@/components/ui/encounter/combat-screen/buildEntityActions';
 import { useDmEffectsSync } from '@/hooks/useDmEffectsSync';
+import { useDmStore } from '@/store/dmStore';
 import { useEncounterStore } from '@/store/encounterStore';
 
 import type { EntityActions } from '@/components/ui/encounter/combat-screen/types';
@@ -13,6 +14,7 @@ interface UseDmVttActionsOptions {
   campaignCode: string;
   dmId: string;
   encounter: Encounter | null;
+  onViewPlayer?: (id: string) => void;
   onViewNPC?: (npcSourceId: string, entityId: string) => void;
 }
 
@@ -37,6 +39,7 @@ export function useDmVttActions({
   dmId,
   encounter,
   onViewNPC,
+  onViewPlayer,
 }: UseDmVttActionsOptions): UseDmVttActionsResult {
   const { syncPlayerEffects, retryFailedEffects } = useDmEffectsSync({
     campaignCode,
@@ -52,9 +55,16 @@ export function useDmVttActions({
             store: useEncounterStore.getState(),
             syncPlayerEffects,
             onViewNPC,
+            onViewPlayer,
+            onChangePlayerColor: (id, color) =>
+              useDmStore.getState().setPlayerColor(campaignCode, id, color),
+            onAdjustCounter: (id, delta) =>
+              useDmStore
+                .getState()
+                .adjustPlayerCounter(campaignCode, id, delta),
           })
         : null,
-    [encounter, syncPlayerEffects, onViewNPC]
+    [encounter, syncPlayerEffects, onViewNPC, onViewPlayer, campaignCode]
   );
   return { actions, retryFailedEffects };
 }

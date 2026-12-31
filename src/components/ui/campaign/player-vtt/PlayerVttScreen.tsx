@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+import { useFollowMap } from './useFollowMap';
+import { Button } from '@/components/ui/forms/button';
 import { useCallback, useMemo, useState } from 'react';
 
 import { PlayerBattleMapCanvas } from '@/components/ui/campaign/location-map/PlayerBattleMapCanvas';
@@ -26,6 +29,7 @@ interface PlayerVttScreenProps {
   campaignCode: string;
   battleMapId: string;
   characterId: string;
+  followPresentation?: boolean;
 }
 
 /** Below this viewport width both side panels default to collapsed (spec §1a). */
@@ -42,6 +46,7 @@ export function PlayerVttScreen({
   campaignCode,
   battleMapId,
   characterId,
+  followPresentation = false,
 }: PlayerVttScreenProps) {
   const {
     character,
@@ -125,11 +130,34 @@ export function PlayerVttScreen({
     [requestPlacement, connectionStatus, pendingPlacement, cancelPlacement]
   );
 
+  const presentedId = followPresentation
+    ? sharedState?.battleMap?.activeBattleMapId
+    : battleMapId;
+  useFollowMap(campaignCode, presentedId, followPresentation, refetchNow);
+
+  if (!presentedId) {
+    return (
+      <main className="bg-surface text-body flex min-h-dvh flex-col items-center justify-center gap-3">
+        <p role="status" className="type-body">
+          {sharedState
+            ? 'Waiting for the DM to show a map.'
+            : 'Checking for a shared map…'}
+        </p>
+        <Button asChild variant="secondary">
+          <Link href={`/player/characters/${characterId}`}>
+            Back to character
+          </Link>
+        </Button>
+      </main>
+    );
+  }
+
   return (
     <PlayerBattleMapCanvas
+      key={presentedId}
       initiative={sharedState?.initiative}
       campaignCode={campaignCode}
-      battleMapId={battleMapId}
+      battleMapId={presentedId}
       characterId={characterId}
       characterName={character.name}
       characterAvatar={character.avatar}

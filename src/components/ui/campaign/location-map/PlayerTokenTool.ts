@@ -10,7 +10,9 @@ import { cellUnit } from './cellUnit';
 import { TOKEN_ELEMENT_INDEX, TEMPLATE_ELEMENT_INDEX } from './tokenSnap';
 import { uploadAsset } from '@/utils/uploadAsset';
 
-export const PLAYER_TOKEN_KIND = 'player';
+import { PLAYER_TOKEN_KIND, playerTokenCharacterId } from './tokenIdentity';
+
+export { PLAYER_TOKEN_KIND };
 
 /** Extra top-level keys stamped on player self-placed tokens (Task 2 stamps
  * them) — like CombatantTokenKeys, they survive store/export/sync round-trips. */
@@ -162,6 +164,14 @@ export class PlayerTokenTool implements Tool {
   ) {}
 
   onPointerDown(state: PointerState, ctx: ToolContext): void {
+    const characterId = this.characterIdRef.current;
+    if (
+      characterId &&
+      ctx.store.getAll().some(el => playerTokenCharacterId(el) === characterId)
+    ) {
+      ctx.switchTool?.('select');
+      return;
+    }
     const world = ctx.camera.screenToWorld({ x: state.x, y: state.y });
     const center = snapFootprintCenter(world, 1, ctx);
     const size = cellUnit(ctx);
@@ -186,7 +196,6 @@ export class PlayerTokenTool implements Tool {
           index: TOKEN_ELEMENT_INDEX,
         });
 
-    const characterId = this.characterIdRef.current;
     if (characterId) {
       const stamped: typeof base & PlayerTokenKeys = {
         ...base,

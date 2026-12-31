@@ -5,7 +5,7 @@ import { cn } from '@/utils/cn';
 
 export const CAMPAIGN_PAGES = [
   { label: 'Encounters', segment: 'encounters', Icon: Swords },
-  { label: 'Battle maps', segment: 'battlemaps', Icon: MapIcon },
+  { label: 'Maps', segment: 'battlemaps', Icon: MapIcon },
   { label: 'Locations', segment: 'locations', Icon: MapPin },
   { label: 'Calendar', segment: 'calendar', Icon: CalendarDays },
 ] as const;

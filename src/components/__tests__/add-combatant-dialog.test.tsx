@@ -613,3 +613,29 @@ describe('AddCombatantDialog', () => {
     expect(nameInputAfterReopen.value).toBe('');
   });
 });
+
+it('arms a private custom map placement without creating a tracker entry', () => {
+  const place = vi.fn();
+  render(
+    <AddCombatantDialog
+      open
+      onOpenChange={vi.fn()}
+      onPlace={place}
+      campaignCode="TEST"
+      campaignPlayers={[]}
+      npcs={[]}
+    />
+  );
+  expect(screen.queryByRole('tab', { name: 'Player' })).toBeNull();
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Custom' }), {
+    button: 0,
+  });
+  fireEvent.change(screen.getByPlaceholderText(/cursed statue/i), {
+    target: { value: 'Sentry' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Place NPC' }));
+  expect(place).toHaveBeenCalledWith(
+    [expect.objectContaining({ name: 'Sentry', type: 'npc' })],
+    true
+  );
+});

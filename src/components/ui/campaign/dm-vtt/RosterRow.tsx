@@ -16,6 +16,7 @@ import type { EncounterEntity } from '@/types/encounter';
 export interface RosterRowProps {
   entity: EncounterEntity;
   placed: boolean;
+  hidden?: boolean;
   armed: boolean;
   onArmPlacement: (entity: EncounterEntity) => void;
   onSelectEntity: (entityId: string) => void;
@@ -36,6 +37,7 @@ export interface RosterRowProps {
 export function RosterRow({
   entity,
   placed,
+  hidden,
   armed,
   onArmPlacement,
   onSelectEntity,
@@ -95,7 +97,7 @@ export function RosterRow({
             {firstName}
           </span>
           <span className="type-small text-muted block">
-            {placed ? 'On map' : 'Place on map'}
+            {placed ? (hidden ? 'Hidden' : 'On map') : 'Place on map'}
           </span>
         </span>
       </button>

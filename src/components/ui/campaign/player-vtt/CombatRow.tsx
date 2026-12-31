@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { CircleDot, Shield, Skull, User } from 'lucide-react';
+import { Castle, CircleDot, Shield, Skull, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/forms/button';
 import { HPBar } from '@/components/shared/combat/HPBar';
@@ -62,6 +62,13 @@ export function CombatRow({
       <div className="flex items-center gap-2">
         {isDead ? (
           <Skull size={13} className="text-blood-text shrink-0" aria-hidden />
+        ) : entry.type === 'lair' ? (
+          <Castle
+            size={13}
+            className="text-muted shrink-0"
+            role="img"
+            aria-label="Lair"
+          />
         ) : entry.type === 'player' ? (
           <User size={13} className="text-muted shrink-0" aria-hidden />
         ) : entry.disposition === 'ally' ? (
@@ -134,6 +141,29 @@ export function CombatRow({
           />
         ) : null}
       </div>
+      {entry.isConcentrating && (
+        <span className="type-small text-muted ml-[21px]">Concentrating</span>
+      )}
+      {!!entry.conditions?.length && (
+        <details className="type-small ml-[21px]">
+          <summary className="text-muted cursor-pointer">
+            Conditions ({entry.conditions.length})
+          </summary>
+          <ul className="space-y-1 wrap-anywhere">
+            {entry.conditions.map((condition, index) => (
+              <li key={condition.name + index}>
+                {condition.name}
+                {condition.stackCount &&
+                  condition.stackCount > 1 &&
+                  ` ×${condition.stackCount}`}
+                {condition.description && (
+                  <p className="text-muted">{condition.description}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {isMyActiveTurn && (
         <Button
           variant="primary"

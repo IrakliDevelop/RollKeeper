@@ -55,6 +55,20 @@ describe('DmVttToolbar', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows the fog confirmation while Pan is still active', () => {
+    mockActiveTool = 'hand';
+    const { container, rerender } = render(<DmVttToolbar {...baseProps} />);
+    const options = container.firstElementChild?.lastElementChild;
+    expect(options).toHaveAttribute('hidden');
+    rerender(
+      <DmVttToolbar
+        {...baseProps}
+        fogControls={{ pendingAction: 'enable' } as DmFogControls}
+      />
+    );
+    expect(options).not.toHaveAttribute('hidden');
+  });
+
   it('active tool and fog use the selected outline', () => {
     mockActiveTool = 'fog';
     const fogControls = { disabled: false, requestActivate: vi.fn() };
@@ -95,34 +109,6 @@ describe('DmVttToolbar', () => {
       screen.queryByRole('button', { name: 'Ping (look here)' })
     ).toBeNull();
     expect(container.querySelectorAll('[title]')).toHaveLength(0);
-  });
-
-  it('keeps the active tool in view', () => {
-    const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
-    const { rerender } = render(<DmVttToolbar {...baseProps} />);
-    spy.mockClear();
-
-    mockActiveTool = 'pencil';
-    rerender(<DmVttToolbar {...baseProps} />);
-
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(spy).toHaveBeenLastCalledWith({
-      block: 'nearest',
-      inline: 'nearest',
-    });
-    expect(spy.mock.contexts.at(-1)).toBe(
-      screen.getByRole('button', { name: 'Draw' })
-    );
-  });
-
-  it('does not scroll again when a rerender keeps the same active tool', () => {
-    const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
-    const { rerender } = render(<DmVttToolbar {...baseProps} />);
-    spy.mockClear();
-
-    rerender(<DmVttToolbar {...baseProps} hiddenElementCount={3} />);
-
-    expect(spy).not.toHaveBeenCalled();
   });
 
   it('Clear drawings is a danger icon button', () => {
@@ -248,8 +234,16 @@ describe('DmVttToolbar', () => {
     expect(dock.className).toContain('flex-col');
     expect(dock.className).toContain('inset-x-0');
     expect(dock.className).toContain('w-full');
-    expect(dock.className).toContain('2xl:flex-row');
-    expect(dock.querySelector('.overflow-x-auto')).toBeInTheDocument();
+    expect(dock.className).not.toContain('2xl:flex-row');
+    expect(dock.querySelector('.overflow-x-auto')).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Draw' }).closest('.flex-wrap')
+    ).toBeVisible();
+    expect(
+      screen
+        .getByRole('button', { name: 'Clear drawings' })
+        .closest('.flex-wrap')
+    ).toBeVisible();
   });
 
   it('toggles hidden placement and offers reveal all', () => {

@@ -11,50 +11,52 @@ import { CombatantRow } from './CombatantRow';
 import { CombatantDetail } from './detail/CombatantDetail';
 import { FocusLayout } from './FocusLayout';
 
-export interface CombatScreenProps {
+interface CommonProps {
   encounter: Encounter;
   playerSyncMap?: Record<string, string>;
   customCounterLabel?: string;
   playerCounterValues?: Record<string, number>;
   actions: EntityActions;
-  onStartCombat: () => void;
   onEndCombat: () => void;
   onNextTurn: () => void;
   onPrevTurn: () => void;
+  onRename: (name: string) => void;
+  onOpenAdd: () => void;
+  onOpenConfig: () => void;
+  backHref?: string;
+  onBack?: () => void;
+  /** Optional battle-map action rendered in the header before the Add button. */
+  mapAction?: React.ReactNode;
+}
+
+type SetupControls = {
+  onStartCombat: () => void;
   onRollAllInitiatives: () => void;
   onRequestPlayerRolls: () => void;
   requestActive: boolean;
   waitingNames: string[];
   canRequestRolls: boolean;
-  onRename: (name: string) => void;
-  onOpenAdd: () => void;
-  onOpenConfig: () => void;
-  backHref: string;
-  /** Optional battle-map action rendered in the header before the Add button. */
-  mapAction?: React.ReactNode;
-}
+};
+export type CombatScreenProps = CommonProps &
+  ({ activeOnly: true } | ({ activeOnly?: false } & SetupControls));
 
-export function CombatScreen({
-  encounter,
-  playerSyncMap,
-  customCounterLabel,
-  playerCounterValues,
-  actions,
-  onStartCombat,
-  onEndCombat,
-  onNextTurn,
-  onPrevTurn,
-  onRollAllInitiatives,
-  onRequestPlayerRolls,
-  requestActive,
-  waitingNames,
-  canRequestRolls,
-  onRename,
-  onOpenAdd,
-  onOpenConfig,
-  backHref,
-  mapAction,
-}: CombatScreenProps): React.JSX.Element {
+export function CombatScreen(props: CombatScreenProps): React.JSX.Element {
+  const {
+    encounter,
+    playerSyncMap,
+    customCounterLabel,
+    playerCounterValues,
+    actions,
+    onEndCombat,
+    onNextTurn,
+    onPrevTurn,
+    onRename,
+    onOpenAdd,
+    onOpenConfig,
+    backHref,
+    onBack,
+    mapAction,
+  } = props;
   const isRail = useMediaQuery('(min-width: 1024px)');
   const [railSelectionId, setRailSelectionId] = useState<string | null>(null);
   const [drawerId, setDrawerId] = useState<string | null>(null);
@@ -84,6 +86,7 @@ export function CombatScreen({
     <CombatAppBar
       name={encounter.name}
       backHref={backHref}
+      onBack={onBack}
       onRename={onRename}
       onOpenAdd={onOpenAdd}
       onOpenConfig={onOpenConfig}
@@ -94,19 +97,14 @@ export function CombatScreen({
 
   const turnBar = (
     <CombatTurnBar
+      {...(props.activeOnly ? {} : props)}
       encounter={encounter}
       layout={isRail ? 'rail' : 'focus'}
       hidePlayerHp={hidePlayerHp}
       onToggleHidePlayerHp={() => setHidePlayerHp(h => !h)}
-      onStartCombat={onStartCombat}
       onEndCombat={onEndCombat}
       onNextTurn={onNextTurn}
       onPrevTurn={onPrevTurn}
-      onRollAllInitiatives={onRollAllInitiatives}
-      onRequestPlayerRolls={onRequestPlayerRolls}
-      requestActive={requestActive}
-      waitingNames={waitingNames}
-      canRequestRolls={canRequestRolls}
     />
   );
 

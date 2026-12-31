@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRedis, campaignFogAppearanceKey } from '@/lib/redis';
+import {
+  getRedis,
+  campaignFogAppearanceKey,
+  campaignSharedKey,
+  campaignLocationKey,
+} from '@/lib/redis';
 import { signBattleMapToken } from '@/lib/battlemapToken';
 import { battleMapRelayRoom } from '@/lib/battlemapRoom';
 import { authorizeBattleMapSession } from '@/lib/battleMapSessionAuth';
@@ -78,6 +83,16 @@ export async function POST(
       );
     }
 
+    if (
+      session.role !== 'dm' &&
+      !(await canJoinMap(redis, code, battleMapId, {
+        role: session.role,
+        kind: body.kind,
+      }))
+    ) {
+      return NextResponse.json({ error: 'Map is not shared' }, { status: 404 });
+    }
+
     // Best-effort: record that this campaign/battle-map pair has a live
     // client, so a later poke can fan out to every live room instead of
     // only the campaign's activeBattleMapId. Runs only after authorization
@@ -127,4 +142,23 @@ export async function POST(
       { status: 500 }
     );
   }
+}
+
+// A client-supplied room kind alone is not proof of publication.
+async function canJoinMap(
+  redis: ReturnType<typeof getRedis>,
+  code: string,
+  battleMapId: string,
+  { role, kind }: { role: string; kind?: string }
+) {
+  const active = await redis.get<string | { activeBattleMapId?: string }>(
+    campaignSharedKey(code, 'battlemap')
+  );
+  const shown = typeof active === 'string' ? JSON.parse(active) : active;
+  if (shown?.activeBattleMapId === battleMapId) return true;
+  return (
+    role === 'player' &&
+    kind === 'location' &&
+    !!(await redis.get(campaignLocationKey(code, battleMapId)))
+  );
 }
