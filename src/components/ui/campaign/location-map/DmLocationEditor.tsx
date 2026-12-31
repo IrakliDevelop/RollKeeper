@@ -383,6 +383,7 @@ export default function DmLocationEditor(props: DmLocationEditorProps) {
               {viewport && mode === 'battlemap' && (
                 <div className="absolute bottom-3 left-3 z-20 max-w-[calc(100%-1.5rem)]">
                   <BattleMapMovement
+                    movable
                     viewport={viewport}
                     campaignCode={props.campaignCode}
                     battleMapId={props.location.id}

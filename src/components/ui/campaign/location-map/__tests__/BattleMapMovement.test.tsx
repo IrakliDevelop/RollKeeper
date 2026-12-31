@@ -11,7 +11,10 @@ import {
 import { Viewport, SelectTool, createShape } from '@fieldnotes/core';
 import type { PointerState } from '@fieldnotes/core';
 import { movementRecordId } from '@fieldnotes/vtt';
-import { BattleMapMovement } from '../BattleMapMovement';
+import {
+  BattleMapMovement,
+  MOVEMENT_BAR_POSITION_KEY,
+} from '../BattleMapMovement';
 import { getMovementTracker } from '../movementTracking';
 import { getVttGridController } from '@/lib/fieldnotesVtt';
 import { PLAYER_TOKEN_KIND } from '../PlayerTokenTool';
@@ -176,6 +179,43 @@ afterEach(() => {
   document.body.innerHTML = '';
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+describe('movement bar placement', () => {
+  it('has no grip unless movable', () => {
+    render(controls());
+    expect(
+      screen.queryByRole('button', { name: 'Move movement bar' })
+    ).not.toBeInTheDocument();
+  });
+  it('moves with the arrow keys, saves the spot and docks again on Home', () => {
+    localStorage.removeItem(MOVEMENT_BAR_POSITION_KEY);
+    render(
+      <BattleMapMovement
+        movable
+        viewport={vp}
+        campaignCode="TEST"
+        battleMapId="map"
+        characterId="pc"
+        initiative={initiative}
+        dash={false}
+      />
+    );
+    const bar = () => screen.getByLabelText('Turn movement');
+    const grip = () =>
+      screen.getByRole('button', { name: 'Move movement bar' });
+    expect(bar().style.left).toBe('');
+    fireEvent.keyDown(grip(), { key: 'ArrowRight' });
+    fireEvent.keyDown(grip(), { key: 'ArrowDown' });
+    expect(bar().style.left).not.toBe('');
+    expect(bar()).toHaveClass('fixed');
+    // Moved, it floats above the map's panels instead of inside the canvas.
+    expect(bar().parentElement).toBe(document.body);
+    expect(localStorage.getItem(MOVEMENT_BAR_POSITION_KEY)).not.toBeNull();
+    fireEvent.keyDown(grip(), { key: 'Home' });
+    expect(bar().style.left).toBe('');
+    expect(bar()).not.toHaveClass('fixed');
+    expect(localStorage.getItem(MOVEMENT_BAR_POSITION_KEY)).toBeNull();
+  });
 });
 describe('player turn movement with the real Fieldnotes SDK', () => {
   it('counts multiple select drags and keeps spent feet when Dash is enabled', () => {
