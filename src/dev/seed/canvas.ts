@@ -11,6 +11,13 @@
 export const CANVAS_STATE_VERSION = 6;
 export const MAP_LAYER_ID = 'layer-map';
 export const ANNOTATIONS_LAYER_ID = 'layer-annotations';
+/** Must equal PLAYER_BAND_ORDER in lib/mapLayers.ts (pinned in tests). */
+export const SEED_PLAYER_BAND_ORDER = 500;
+
+/** Must equal playerLayerId() in location-map/playerLayer.ts (pinned in tests). */
+export function seedPlayerLayerId(characterId: string): string {
+  return `player-${characterId}`;
+}
 
 /** Fractional z-order keys the app uses (see location-map/tokenSnap.ts). */
 const INDEX = {
@@ -98,13 +105,17 @@ export interface TokenPlacement {
   color: string;
 }
 
-function tokenShape(placement: TokenPlacement, cellSize: number): CanvasRecord {
+function tokenShape(
+  placement: TokenPlacement,
+  cellSize: number,
+  layerId: string = ANNOTATIONS_LAYER_ID
+): CanvasRecord {
   const side = placement.cells * cellSize;
   return {
     ...base(placement.elementId, 'shape', {
       x: placement.cell.col * cellSize,
       y: placement.cell.row * cellSize,
-      layerId: ANNOTATIONS_LAYER_ID,
+      layerId,
       index: INDEX.token,
     }),
     size: { w: side, h: side },
@@ -115,14 +126,25 @@ function tokenShape(placement: TokenPlacement, cellSize: number): CanvasRecord {
   };
 }
 
+/**
+ * A combatant token. A party token (`characterId` set) sits on that player's
+ * own layer and carries the character, as the DM's Place party does, so the
+ * player can move it on their turn.
+ */
 export function combatantToken(
   placement: TokenPlacement,
   entityId: string,
-  cellSize: number
+  cellSize: number,
+  characterId?: string
 ): CanvasRecord {
   return {
-    ...tokenShape(placement, cellSize),
+    ...tokenShape(
+      placement,
+      cellSize,
+      characterId ? seedPlayerLayerId(characterId) : ANNOTATIONS_LAYER_ID
+    ),
     entityId,
+    ...(characterId ? { characterId } : {}),
     tokenKind: SEED_COMBATANT_TOKEN_KIND,
   };
 }
@@ -212,7 +234,10 @@ export function stickyNote(
 }
 
 /** The serialized `canvasState` string a battle map or location stores. */
-export function canvasState(elements: CanvasRecord[]): string {
+export function canvasState(
+  elements: CanvasRecord[],
+  players: Array<{ characterId: string; name: string }> = []
+): string {
   return JSON.stringify({
     version: CANVAS_STATE_VERSION,
     camera: { position: { x: 0, y: 0 }, zoom: 1 },
@@ -234,6 +259,14 @@ export function canvasState(elements: CanvasRecord[]): string {
         order: 100,
         opacity: 1,
       },
+      ...players.map(player => ({
+        id: seedPlayerLayerId(player.characterId),
+        name: player.name,
+        visible: true,
+        locked: false,
+        order: SEED_PLAYER_BAND_ORDER,
+        opacity: 1,
+      })),
     ],
     activeLayerId: ANNOTATIONS_LAYER_ID,
   });

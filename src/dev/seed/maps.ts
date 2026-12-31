@@ -109,7 +109,8 @@ function battleMapElements(active: Encounter) {
         color: tokenColor(entity),
       },
       entity.id,
-      CELL
+      CELL,
+      entity.type === 'player' ? entity.playerCharacterId : undefined
     );
   });
   return [
@@ -172,7 +173,14 @@ export function buildSeedBattleMap(encounters: Encounter[]): BattleMap {
     name: 'Saltreed Bridge',
     mapImageUrl: MAP_IMAGE.src,
     mapImageSize: { w: MAP_IMAGE.w, h: MAP_IMAGE.h },
-    canvasState: canvasState(battleMapElements(active)),
+    canvasState: canvasState(
+      battleMapElements(active),
+      active.entities.flatMap(entity =>
+        entity.type === 'player' && entity.playerCharacterId
+          ? [{ characterId: entity.playerCharacterId, name: entity.name }]
+          : []
+      )
+    ),
     // The trap pin is DM-only; players never see it.
     dmOnlyElements: { 'el-seed-snare': true },
     gridEnabled: true,
