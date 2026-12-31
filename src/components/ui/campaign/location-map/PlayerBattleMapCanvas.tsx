@@ -47,7 +47,7 @@ import { toExportViewport } from './battleMapExport';
 import { canvasAssetResolver } from './canvasAssets';
 import { useBoardTheme } from './useBoardTheme';
 import { fitPlayerCamera } from './playerCameraFit';
-import { playerTokenCharacterId } from './tokenIdentity';
+import { playerCanRemove, playerTokenCharacterId } from './tokenIdentity';
 import { PlayerHandTool } from './PlayerHandTool';
 import { PlayerEraserTool } from './PlayerEraserTool';
 import {
@@ -370,6 +370,14 @@ export function PlayerToolbar({
       </div>
     </TooltipProvider>
   );
+}
+
+/** Selected ids that still exist and that the player may delete. */
+function removableSelection(vp: Viewport, ids: readonly string[]): string[] {
+  return ids.filter(id => {
+    const element = vp.store.getById(id);
+    return element !== undefined && playerCanRemove(element);
+  });
 }
 
 export function PlayerBattleMapCanvas({
@@ -745,18 +753,19 @@ export function PlayerBattleMapCanvas({
     // writes to it anyway).
     subscribePinCanonicalLayers(vp, () => ({ annotationsLocked: true }));
 
-    // Selection state for the touch-friendly delete button.
+    // Selection state for the touch-friendly delete button. Only elements
+    // the player may remove count, so a selected party token alone hides it.
     const selectTool = vp.toolManager.getTool<SelectTool>('select');
+    const hasRemovable = () =>
+      removableSelection(vp, selectTool?.selectedIds ?? []).length > 0;
     if (selectTool) {
       selectTool.onSelectionChange(() => {
-        setHasSelection(selectTool.selectedIds.length > 0);
+        setHasSelection(hasRemovable());
       });
     }
     vp.toolManager.onChange(() => {
       const active = vp.toolManager.activeTool?.name === 'select';
-      setHasSelection(
-        active ? (selectTool?.selectedIds.length ?? 0) > 0 : false
-      );
+      setHasSelection(active ? hasRemovable() : false);
     });
 
     // Movement commit: connection-independent — moving a token needs no
@@ -932,7 +941,7 @@ export function PlayerBattleMapCanvas({
     if (!vp) return;
     const selectTool = vp.toolManager.getTool<SelectTool>('select');
     if (!selectTool) return;
-    const ids = selectTool.selectedIds.filter(id => vp.store.getById(id));
+    const ids = removableSelection(vp, selectTool.selectedIds);
     if (ids.length === 0) return;
     vp.removeElements(ids);
     selectTool.setSelection([]);
