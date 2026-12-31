@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { IncomingMessage } from 'node:http';
 import type { SyncOp } from '@fieldnotes/sync';
+import { withMovementAuthorize } from '@fieldnotes/vtt/server';
 import { makePolicies, DM_AUDIENCE } from './policies.js';
 import { signBattleMapToken } from './token.js';
 
@@ -250,6 +251,57 @@ describe('authorize', () => {
         currentElement: el('e1', { ownerId: 'p1', audience: DM_AUDIENCE }),
       })
     ).toBe(true);
+  });
+  it('lets the assigned player update a DM-created movement record for their party token', async () => {
+    // The DM dragged the party token first (or reset its path), so the hub
+    // stamps the record with the DM as owner. The movement wrapper authorizes
+    // the record as its target token, so the player keeps writing it.
+    const party = el('tok-1', {
+      tokenKind: 'combatant',
+      characterId: 'p1',
+      entityId: 'actor-1',
+      ownerId: 'dm-1',
+    });
+    const record = (editor: string) =>
+      ({
+        id: 'vtt-movement:tok-1',
+        type: 'extension',
+        extensionType: 'vtt:movement',
+        position: { x: 0, y: 0 },
+        zIndex: 0,
+        locked: false,
+        layerId: 'l1',
+        ownerId: 'dm-1',
+        editor,
+        data: {
+          targetId: 'tok-1',
+          epoch: 'turn-1',
+          feet: 10,
+          diagonals: 0,
+          visibility: 'all',
+          trail: [
+            [
+              { x: 0, y: 0 },
+              { x: 10, y: 0 },
+            ],
+          ],
+        },
+      }) as never;
+    const authorizeMovement = withMovementAuthorize(authorize, {
+      getElement: async (_room, id) => (id === 'tok-1' ? party : undefined),
+    });
+    const context = {
+      ...base,
+      role: 'player',
+      op: { kind: 'upsert', element: record('p1') } as SyncOp,
+      currentElement: record('dm-1'),
+    };
+    await expect(authorizeMovement({ ...context, userId: 'p1' })).resolves.toBe(
+      true
+    );
+    await expect(authorizeMovement({ ...context, userId: 'p2' })).resolves.toBe(
+      false
+    );
   });
   it('unknown op kinds fail closed for players', () => {
     // authorize is only ever invoked for upsert/remove/clear by the hub;
