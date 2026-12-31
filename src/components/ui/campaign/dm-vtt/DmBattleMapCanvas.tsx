@@ -151,6 +151,7 @@ export function DmBattleMapCanvas(props: DmBattleMapCanvasProps) {
         {viewport && (
           <div className="absolute bottom-16 left-3 z-20">
             <BattleMapMovement
+              movable
               viewport={viewport}
               campaignCode={campaignCode}
               battleMapId={battleMapId}
