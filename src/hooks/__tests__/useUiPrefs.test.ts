@@ -52,6 +52,7 @@ describe('parseUiPrefs', () => {
       abilityLayout: 'classic',
       collapsed: {},
       spellSlotsExpanded: false,
+      effectDescriptions: false,
     });
   });
 
@@ -62,6 +63,7 @@ describe('parseUiPrefs', () => {
       abilityLayout: 'classic',
       collapsed: {},
       spellSlotsExpanded: false,
+      effectDescriptions: false,
     });
   });
 
@@ -74,6 +76,7 @@ describe('parseUiPrefs', () => {
         abilityLayout: 'classic',
         collapsed: {},
         spellSlotsExpanded: false,
+        effectDescriptions: false,
       });
     }
   );
@@ -87,6 +90,7 @@ describe('parseUiPrefs', () => {
         abilityLayout: 'classic',
         collapsed: {},
         spellSlotsExpanded: false,
+        effectDescriptions: false,
       });
     }
   );
@@ -98,6 +102,7 @@ describe('parseUiPrefs', () => {
       abilityLayout: 'classic',
       collapsed: {},
       spellSlotsExpanded: false,
+      effectDescriptions: false,
     });
   });
 });
@@ -167,6 +172,7 @@ describe('useUiPrefs', () => {
       abilityLayout: 'classic',
       collapsed: {},
       spellSlotsExpanded: false,
+      effectDescriptions: false,
     });
     expect(result.current.localChange).toBe(false);
   });
@@ -326,6 +332,7 @@ it('retains visit-local choices across preference keys when writes are refused',
     abilityLayout: 'classic',
     collapsed: { spells: true },
     spellSlotsExpanded: false,
+    effectDescriptions: false,
   });
   act(() =>
     result.current.setPref('collapsed', {
@@ -349,6 +356,7 @@ it('retains visit-local choices across preference keys when writes are refused',
     abilityLayout: 'classic',
     collapsed: { other: true },
     spellSlotsExpanded: false,
+    effectDescriptions: false,
   });
   cleanup();
   localStorage.clear();

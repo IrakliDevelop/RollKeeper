@@ -1,13 +1,12 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Button } from '@/components/ui/forms/button';
-import { Badge } from '@/components/ui/layout/badge';
+import { Switch } from '@/components/ui/forms/switch';
 import { SubTabs, type SubTabDefinition } from '@/components/ui/layout/SubTabs';
 import { ActiveEffectChip } from './ActiveEffectChip';
 import { CreatureConditionsRow } from './CreatureConditionsRow';
 import { CustomEffectInput } from './CustomEffectInput';
-import { effectSummary } from './effectSummary';
+import { PaletteEntryRow } from './PaletteEntryRow';
 import {
   buildEffectPalette,
   useConditionLibrary,
@@ -15,9 +14,9 @@ import {
   useEntityCampaignCode,
   type PaletteTab,
 } from './DetailEffects.hooks';
-import { getConditionIcon } from '@/utils/conditionIcons';
 import { toAppliedCondition } from '@/utils/customConditions';
 import { useOfficialConditions } from '@/hooks/useOfficialConditions';
+import { useUiPrefs } from '@/hooks/useUiPrefs';
 import { usePaletteSpellEffects } from '@/hooks/usePaletteSpellEffects';
 import type { DetailSectionProps } from './DetailHeader';
 import type { EffectPaletteEntry } from '../effectPalettes';
@@ -35,6 +34,8 @@ export function DetailEffects({ entity, actions }: DetailSectionProps) {
   const { effects: spellEffects, loading: spellEffectsLoading } =
     usePaletteSpellEffects();
   const creatureConditions = useCreatureConditions(entity.id, library);
+  const { prefs, setPref } = useUiPrefs();
+  const showDescriptions = prefs.effectDescriptions;
 
   const activeConditions = entity.conditions ?? [];
   const activeNames = new Set(activeConditions.map(c => c.name));
@@ -71,58 +72,33 @@ export function DetailEffects({ entity, actions }: DetailSectionProps) {
 
   const paletteContent = (
     <div className="space-y-3">
-      <div className="grid gap-2">
-        {palette.map(entry => {
-          const isActive = activeNames.has(entry.name);
-          const isWaitingForRules =
-            (entry.origin === 'official' && officialConditionsLoading) ||
-            (entry.origin === 'spell' && spellEffectsLoading);
-          const Icon = entry.condition
-            ? getConditionIcon(entry.name, entry.kind, entry.condition.icon)
-            : null;
-          const description = effectSummary(
-            entry.condition?.description || entry.description || ''
-          );
-          return (
-            <div
-              key={entry.condition?.id ?? entry.name}
-              className="border-divider flex flex-wrap items-center gap-x-2 gap-y-1 border-b pb-2 last:border-b-0"
-            >
-              {isActive ? (
-                <span
-                  tabIndex={-1}
-                  ref={node => {
-                    if (node) activePaletteRefs.current.set(entry.name, node);
-                    else activePaletteRefs.current.delete(entry.name);
-                  }}
-                >
-                  <Badge
-                    variant={tab === 'buffs' ? 'success' : 'warning'}
-                    size="sm"
-                  >
-                    {entry.name} · Active
-                  </Badge>
-                </span>
-              ) : (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="xs"
-                  disabled={isWaitingForRules}
-                  onClick={() => handleApplyPalette(entry)}
-                >
-                  {Icon && <Icon size={12} aria-hidden="true" />}
-                  {entry.name}
-                </Button>
-              )}
-              {description && (
-                <span className="text-muted line-clamp-1 min-w-0 flex-1 text-xs">
-                  {description}
-                </span>
-              )}
-            </div>
-          );
-        })}
+      <Switch
+        size="sm"
+        label="Show descriptions"
+        checked={showDescriptions}
+        onCheckedChange={checked => setPref('effectDescriptions', checked)}
+      />
+      <div
+        className={showDescriptions ? 'grid gap-2' : 'flex flex-wrap gap-1.5'}
+      >
+        {palette.map(entry => (
+          <PaletteEntryRow
+            key={entry.condition?.id ?? entry.name}
+            entry={entry}
+            active={activeNames.has(entry.name)}
+            waiting={
+              (entry.origin === 'official' && officialConditionsLoading) ||
+              (entry.origin === 'spell' && spellEffectsLoading)
+            }
+            buff={tab === 'buffs'}
+            showDescription={showDescriptions}
+            activeRef={node => {
+              if (node) activePaletteRefs.current.set(entry.name, node);
+              else activePaletteRefs.current.delete(entry.name);
+            }}
+            onApply={handleApplyPalette}
+          />
+        ))}
       </div>
 
       <CustomEffectInput
