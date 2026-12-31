@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { createShape } from '@fieldnotes/core';
-import { COMBATANT_TOKEN_KIND, movableTokenIdentity } from '../tokenIdentity';
+import {
+  COMBATANT_TOKEN_KIND,
+  movableTokenIdentity,
+  playerCanRemove,
+} from '../tokenIdentity';
 import { PLAYER_TOKEN_KIND } from '../PlayerTokenTool';
 
 function shape() {
@@ -39,5 +43,27 @@ describe('movableTokenIdentity', () => {
       characterId: 7,
     };
     expect(movableTokenIdentity(wrongTypeCharacterIdEl)).toBeNull();
+  });
+});
+
+describe('playerCanRemove', () => {
+  it('keeps combatant tokens, including DM-placed party tokens, out of player deletes', () => {
+    const party = {
+      ...shape(),
+      tokenKind: COMBATANT_TOKEN_KIND,
+      entityId: 'e-1',
+      characterId: 'c-1',
+    };
+    expect(playerCanRemove(party)).toBe(false);
+  });
+
+  it('lets players remove their own token and drawings', () => {
+    const own = {
+      ...shape(),
+      tokenKind: PLAYER_TOKEN_KIND,
+      characterId: 'c-1',
+    };
+    expect(playerCanRemove(own)).toBe(true);
+    expect(playerCanRemove(shape())).toBe(true);
   });
 });
