@@ -6,7 +6,9 @@ import { buildSeedBundle } from '../bundle';
 import {
   SEED_COMBATANT_TOKEN_KIND,
   SEED_MARKER_HTML_TYPE,
+  SEED_PLAYER_BAND_ORDER,
   SEED_STANDALONE_TOKEN_KIND,
+  seedPlayerLayerId,
 } from '../canvas';
 import {
   SEED_BATTLE_MAP_ID,
@@ -18,6 +20,9 @@ import { loadSeedSources } from '../server/loadSources';
 import { COMBATANT_TOKEN_KIND } from '@/components/ui/campaign/location-map/tokenIdentity';
 import { STANDALONE_TOKEN_KIND } from '@/components/ui/campaign/location-map/StandaloneTokenTool';
 import { MARKER_HTML_TYPE } from '@/components/ui/campaign/location-map/markerData';
+import { playerLayerId } from '@/components/ui/campaign/location-map/playerLayer';
+import { playerTokenCharacterId } from '@/components/ui/campaign/location-map/tokenIdentity';
+import { PLAYER_BAND_ORDER } from '@/lib/mapLayers';
 
 let canvases: Record<string, string>;
 
@@ -59,6 +64,31 @@ describe('seed canvas states', () => {
     expect(SEED_COMBATANT_TOKEN_KIND).toBe(COMBATANT_TOKEN_KIND);
     expect(SEED_STANDALONE_TOKEN_KIND).toBe(STANDALONE_TOKEN_KIND);
     expect(SEED_MARKER_HTML_TYPE).toBe(MARKER_HTML_TYPE);
+    expect(SEED_PLAYER_BAND_ORDER).toBe(PLAYER_BAND_ORDER);
+    expect(seedPlayerLayerId('pc-1')).toBe(playerLayerId('pc-1'));
+  });
+
+  it("links every party token to its character on that player's layer", () => {
+    const vp = makeViewport();
+    vp.loadJSON(canvases.battleMap);
+    const party = vp.store
+      .getAll()
+      .map(el => ({ el, characterId: playerTokenCharacterId(el) }))
+      .filter(
+        (entry): entry is { el: (typeof entry)['el']; characterId: string } =>
+          entry.characterId !== undefined
+      );
+    expect(party.map(p => p.characterId).sort()).toEqual([
+      'seed-pc-brakka',
+      'seed-pc-pip',
+      'seed-pc-sereth',
+      'seed-pc-wren',
+    ]);
+    for (const { el, characterId } of party) {
+      expect(el.layerId).toBe(playerLayerId(characterId));
+      const layer = vp.layerManager.getLayer(el.layerId);
+      expect(layer).toMatchObject({ locked: false, order: PLAYER_BAND_ORDER });
+    }
   });
 
   it.each(['battleMap', 'location'])(
@@ -78,7 +108,13 @@ describe('seed canvas states', () => {
           string,
           unknown
         >;
-        for (const key of ['tokenKind', 'entityId', 'label', 'htmlType']) {
+        for (const key of [
+          'tokenKind',
+          'entityId',
+          'characterId',
+          'label',
+          'htmlType',
+        ]) {
           expect(el[key], `${original.id}.${key}`).toEqual(original[key]);
         }
       }
