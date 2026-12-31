@@ -19,6 +19,8 @@ export interface UiPrefs {
   collapsed: Record<string, boolean>;
   /** Spell-slot tracker disclosure, shared by the Actions and Spells tabs. */
   spellSlotsExpanded: boolean;
+  /** Combat effect palette: one-line rules summaries next to each effect. */
+  effectDescriptions: boolean;
 }
 
 export const DEFAULT_UI_PREFS: UiPrefs = {
@@ -26,6 +28,7 @@ export const DEFAULT_UI_PREFS: UiPrefs = {
   abilityLayout: 'classic',
   collapsed: {},
   spellSlotsExpanded: false,
+  effectDescriptions: false,
 };
 
 type Validators = { [K in keyof UiPrefs]: (value: unknown) => boolean };
@@ -40,6 +43,7 @@ const VALIDATORS: Validators = {
     !Array.isArray(value) &&
     Object.values(value).every(item => typeof item === 'boolean'),
   spellSlotsExpanded: value => typeof value === 'boolean',
+  effectDescriptions: value => typeof value === 'boolean',
 };
 
 function parseObject(raw: string | null): Record<string, unknown> | null {

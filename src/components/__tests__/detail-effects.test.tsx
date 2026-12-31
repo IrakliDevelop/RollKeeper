@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { DetailEffects } from '@/components/ui/encounter/combat-screen/detail/DetailEffects';
 import { useDmStore } from '@/store/dmStore';
 import { useEncounterStore } from '@/store/encounterStore';
+import { UI_PREFS_KEY } from '@/hooks/useUiPrefs';
 import { createMockEncounter } from '@/test/helpers';
 import { DEFAULT_COMBAT_CONFIG } from '@/types/encounter';
 import type { CustomCondition, MonsterStatBlock } from '@/types/encounter';
@@ -19,7 +20,17 @@ vi.mock('@/hooks/usePaletteSpellEffects', () => ({
   usePaletteSpellEffects: () => ({ effects: [], loading: false }),
 }));
 
-afterEach(cleanup);
+// Most tests read the one-line summaries, so they run with descriptions on.
+beforeEach(() => {
+  localStorage.setItem(
+    UI_PREFS_KEY,
+    JSON.stringify({ effectDescriptions: true })
+  );
+});
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(UI_PREFS_KEY);
+});
 
 function makeActions(): EntityActions {
   return {
@@ -327,6 +338,43 @@ describe('DetailEffects — combatConfig.customConditions selector', () => {
     });
     render(<DetailEffects entity={entity} actions={makeActions()} />);
     expect(screen.queryByText('From creatures')).toBeNull();
+  });
+});
+
+describe('DetailEffects — compact palette', () => {
+  beforeEach(() => {
+    localStorage.removeItem(UI_PREFS_KEY);
+    useEncounterStore.setState({
+      combatConfig: {
+        ...DEFAULT_COMBAT_CONFIG,
+        customConditions: [
+          {
+            id: 'cc-web',
+            name: 'Webbed',
+            description: 'Restrained by sticky webbing.',
+            icon: 'link',
+            kind: 'debuff',
+          },
+        ],
+      },
+    });
+  });
+
+  it('shows effect names only by default and the summary on demand', async () => {
+    const user = userEvent.setup();
+    render(<DetailEffects entity={entity} actions={makeActions()} />);
+
+    expect(screen.queryByText('Restrained by sticky webbing.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Webbed' })).toHaveAttribute(
+      'title',
+      'Restrained by sticky webbing.'
+    );
+
+    await user.click(screen.getByRole('switch', { name: 'Show descriptions' }));
+    expect(screen.getByText('Restrained by sticky webbing.')).toBeVisible();
+    expect(
+      JSON.parse(localStorage.getItem(UI_PREFS_KEY) ?? '{}')
+    ).toMatchObject({ effectDescriptions: true });
   });
 });
 
